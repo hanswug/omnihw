@@ -8,12 +8,12 @@ import XCTest
 
 @MainActor
 final class ShellSettingsOptionRowTests: XCTestCase {
-    func testWorkspaceIndicatorChoiceTitlesRenderInChinese() throws {
+    func testWorkspaceIndicatorChoiceTitlesFallBackToEnglishInChinese() throws {
         let schema = try XCTUnwrap(ShellRootSettings.load(
             "workspaces", directories: [try XCTUnwrap(ShellDefaults.bundled)]
         ))
         var option = try XCTUnwrap(schema.options["indicator"])
-        let titles = ["胶囊", "下划线", "圆点", "数字", "极简"]
+        let titles = option.choices.map { ShellWidgetSettingsModel.title($0, locale: Locale(identifier: "en")) }
         XCTAssertEqual(option.choices, ["pills", "underline", "dots", "numbers", "minimal"])
         for (choice, title) in zip(option.choices, titles) {
             option.defaultValue = .string(choice)
@@ -28,28 +28,31 @@ final class ShellSettingsOptionRowTests: XCTestCase {
         }
     }
 
-    func testOptionTitlesRenderInChineseFromTheAppAndTheStyleStrings() throws {
+    func testOptionTitlesRenderAStylesOwnTranslationAndOtherwiseEnglish() throws {
         let schema = try XCTUnwrap(ShellRootSettings.load(
             "workspaces", directories: [try XCTUnwrap(ShellDefaults.bundled)]
         ))
-        let lake = try ShellStrings.load([try ShellStyleFixture.source("lake")], localization: chinese.identifier)
-        let cases: [(ShellComponentOption, String)] = [
-            (.init(kind: .boolean, title: "Show date"), "显示日期"),
-            (try XCTUnwrap(schema.options["indicator"]), "工作空间指示器"),
-            (
-                .init(kind: .number, title: "Low battery threshold (%)", minimum: 1, maximum: 100),
-                "低电量阈值 (%)"
-            ),
-            (.init(kind: .number, title: "Hover delay"), "悬停延迟"),
-            (.init(kind: .string, title: "Initial label"), "初始标签"),
-            (.init(kind: .string, title: "Selected tab color"), "选中选项卡颜色"),
-            (.init(kind: .strings, title: "Component regions"), "组件区域")
+        let translations = ["Show date": "显示日期", "Hover delay": "悬停延迟", "Component regions": "组件区域"]
+        let style = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: style) }
+        let folder = style.appendingPathComponent(ShellStrings.folder, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try ("return " + SettingsLuauValue.record(translations.mapValues(SettingsLuauValue.string)).literal())
+            .write(to: folder.appendingPathComponent("\(chinese.identifier).luau"), atomically: true, encoding: .utf8)
+        let strings = try ShellStrings.load([style], localization: chinese.identifier)
+        let options: [ShellComponentOption] = [
+            .init(kind: .boolean, title: "Show date"),
+            try XCTUnwrap(schema.options["indicator"]),
+            .init(kind: .number, title: "Low battery threshold (%)", minimum: 1, maximum: 100),
+            .init(kind: .number, title: "Hover delay"),
+            .init(kind: .string, title: "Initial label"),
+            .init(kind: .strings, title: "Component regions")
         ]
-        for (option, title) in cases {
+        for option in options {
             let key = option.title
             var expected = option
-            expected.title = title
-            let actualPixels = try snapshot(option, key: key, strings: lake)
+            expected.title = translations[key] ?? key
+            let actualPixels = try snapshot(option, key: key, strings: strings)
             let expectedPixels = try snapshot(expected, key: key)
             XCTAssertEqual(actualPixels, expectedPixels, key)
         }
