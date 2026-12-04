@@ -112,7 +112,7 @@ final class ShellDocumentationExampleTests: XCTestCase {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-            .appendingPathComponent("website/public/examples/omnishell")
+            .appendingPathComponent("Tests/Fixtures/ShellExamples")
     }
 
     func testClockRendersLocalizedDataAndDeclaredDateSetting() throws {

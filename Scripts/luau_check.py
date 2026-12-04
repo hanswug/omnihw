@@ -1,4 +1,3 @@
-import re
 import subprocess
 import sys
 import tempfile
@@ -6,12 +5,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFINITIONS = ROOT / "Sources/OmniWM/Resources/omniwm-config.d.luau"
-GUIDE = ROOT / "website/src/content/docs/config/init-luau.md"
+RECIPES = ROOT / "Tests/Fixtures/ConfigRecipes"
 FIXTURES = ROOT / "Tests/DevToolingTests/Fixtures/luau-check"
 STRICT = "--!strict"
-LUA = {"lua", "luau"}
-OPENING_FENCE = re.compile(r"^(?P<indent> {0,3})(?:(?P<fence>`{3,})(?P<info>[^`]*)|(?P<tilde>~{3,})(?P<tildeinfo>.*))$")
-LANGUAGE = re.compile(r"[A-Za-z0-9_+-]+")
 TYPE_ERRORS = 1
 REJECTIONS = {
     "argument-kind.luau": "None of the overloads for function that accept 1 arguments are compatible.",
@@ -24,42 +20,17 @@ REJECTIONS = {
 }
 
 
-def recipes(markdown):
-    blocks = []
-    opening = None
-    for line in markdown.splitlines(keepends=True):
-        text = line.rstrip("\n")
-        if opening is None:
-            match = OPENING_FENCE.match(text)
-            if match:
-                fence = match.group("fence") or match.group("tilde")
-                info = match.group("info") if match.group("fence") else match.group("tildeinfo")
-                language = LANGUAGE.match(info.strip())
-                lua = bool(language) and language.group(0).lower() in LUA
-                opening = (match.group("indent"), fence, lua, [])
-            continue
-        indent, fence, lua, body = opening
-        if re.fullmatch(rf" {{0,3}}{re.escape(fence[0])}{{{len(fence)},}}[ \t]*", text):
-            if lua:
-                blocks.append("".join(body))
-            opening = None
-        else:
-            body.append(line[len(indent):] if line.startswith(indent) else line.lstrip(" "))
-    if opening is not None:
-        raise ValueError("a fenced code block in the guide has no closing fence")
-    return blocks
-
-
 def run(command, files):
     return subprocess.run([*command, str(DEFINITIONS), *map(str, files)], capture_output=True, text=True)
 
 
-def check(command, guide=GUIDE, fixtures=FIXTURES, rejections=REJECTIONS):
+def check(command, recipes=RECIPES, fixtures=FIXTURES, rejections=REJECTIONS):
     problems = []
     with tempfile.TemporaryDirectory() as raw:
         clean = sorted((fixtures / "clean").glob("*.luau"))
-        for index, source in enumerate(recipes(guide.read_text()), 1):
-            path = Path(raw) / f"{guide.stem}-{index:02}.luau"
+        for recipe in sorted(recipes.glob("*.luau")):
+            source = recipe.read_text()
+            path = Path(raw) / recipe.name
             path.write_text(source if source.startswith(STRICT) else f"{STRICT}\n{source}")
             clean.append(path)
         result = run(command, clean)

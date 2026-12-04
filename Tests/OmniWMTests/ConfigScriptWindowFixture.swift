@@ -101,13 +101,13 @@ struct ConfigScriptWindowFixture {
     static func recipe(_ title: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-        let page = try String(
-            contentsOf: root.appendingPathComponent("website/src/content/docs/config/init-luau.md"), encoding: .utf8
+        let slug = title.lowercased()
+            .split { !($0.isASCII && ($0.isLetter || $0.isNumber)) }
+            .joined(separator: "-")
+        let source = try String(
+            contentsOf: root.appendingPathComponent("Tests/Fixtures/ConfigRecipes/\(slug).luau"), encoding: .utf8
         )
-        let heading = try XCTUnwrap(page.range(of: "**" + title))
-        let start = try XCTUnwrap(page.range(of: "```lua\n", range: heading.upperBound ..< page.endIndex))
-        let end = try XCTUnwrap(page.range(of: "\n```", range: start.upperBound ..< page.endIndex))
-        return String(page[start.upperBound ..< end.lowerBound])
+        return String(source.dropLast(source.hasSuffix("\n") ? 1 : 0))
     }
 
     private func run(_ command: HotkeyCommand) async throws {

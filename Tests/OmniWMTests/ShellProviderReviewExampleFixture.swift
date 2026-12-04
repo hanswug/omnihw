@@ -12,7 +12,7 @@ enum ShellProviderReviewExampleFixture {
         let folder = apps.appendingPathComponent("provider-review", isDirectory: true)
         try FileManager.default.createDirectory(at: apps, withIntermediateDirectories: true)
         try FileManager.default.copyItem(
-            at: repository.appendingPathComponent("website/public/examples/omnishell/apps/provider-review"),
+            at: repository.appendingPathComponent("Tests/Fixtures/ShellExamples/apps/provider-review"),
             to: folder
         )
         let executable = folder.appendingPathComponent("provider")
