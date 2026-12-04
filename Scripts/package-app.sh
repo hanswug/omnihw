@@ -109,7 +109,7 @@ elif [ "$SIGN_AND_NOTARIZE" = "dev" ]; then
     IDENTITY="$SIGNING_IDENTITY"
   else
     IDENTITY="-"
-    echo "No '$SIGNING_IDENTITY' certificate found; using ad-hoc signing. macOS may request permissions again after rebuilding. See CONTRIBUTING.md for certificate setup." >&2
+    echo "No '$SIGNING_IDENTITY' certificate found; using ad-hoc signing. macOS may request permissions again after rebuilding." >&2
   fi
   echo "Signing $APP_DIR for development (identity: $IDENTITY)..."
   codesign --force --sign "$IDENTITY" "$APP_DIR/Contents/Frameworks/libOmniWMNowPlaying.dylib"
