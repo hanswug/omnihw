@@ -212,10 +212,6 @@ class ReleaseManager:
     def info_plist(self):
         return self.main / "Info.plist"
 
-    @property
-    def website_version_file(self):
-        return self.main / "website" / "src" / "data" / "site.ts"
-
     def git(self, repo, *args, check=True):
         return self.runner.output(["git", *args], cwd=repo, check=check)
 
@@ -257,15 +253,6 @@ class ReleaseManager:
         value["CFBundleVersion"] = str(build)
         with self.info_plist.open("wb") as handle:
             plistlib.dump(value, handle, sort_keys=False)
-
-    def website_version(self):
-        text = self.website_version_file.read_text(encoding="utf-8")
-        match = re.fullmatch(r"export const version = '([^']+)';\n?", text)
-        require(match is not None, "website version file has an unsupported format")
-        return match.group(1)
-
-    def write_website_version(self, version):
-        self.website_version_file.write_text(f"export const version = '{version}';\n", encoding="utf-8")
 
     def tag(self, version):
         return f"v{version}"
@@ -828,7 +815,6 @@ class ReleaseManager:
             "previous_tag": previous_tag,
             "previous_version": previous_version,
             "current_version": str(plist["CFBundleShortVersionString"]),
-            "website_version": self.website_version(),
             "current_build": int(plist["CFBundleVersion"]),
             "next_build": int(plist["CFBundleVersion"]) + 1,
             "main": main_state,
@@ -859,7 +845,6 @@ class ReleaseManager:
             f"Info.plist: {plan['current_version']} build {plan['current_build']} "
             f"-> {plan['version']} build {plan['next_build']}"
         )
-        print(f"Website: {plan['website_version']} -> {plan['version']}")
         state = plan["main"]
         print(
             f"main: branch={state.branch} clean={state.clean} "
@@ -878,10 +863,6 @@ class ReleaseManager:
             print(f"- {commit}")
 
     def enforce_new_release_plan(self, plan, verify_ghostty=True):
-        require(
-            plan["website_version"] == plan["current_version"],
-            "website version differs from Info.plist",
-        )
         require(not plan["missing_tools"], f"missing tools: {', '.join(plan['missing_tools'])}")
         require(plan["signing_identity_found"], f"missing signing identity: {self.config.signing_identity}")
         require(
@@ -1101,11 +1082,10 @@ class ReleaseManager:
         if ghostty_build is not None:
             self.install_ghostty_build(version, ghostty_build)
         self.write_plist_version(version, plan["next_build"])
-        self.write_website_version(version)
         self.runner.run(["make", "verify"], cwd=self.main, capture=False)
         self.runner.run(["swift", "test"], cwd=self.main, capture=False)
         self.runner.run(["make", "test-shards"], cwd=self.main, capture=False)
-        release_files = ["Info.plist", "website/src/data/site.ts"]
+        release_files = ["Info.plist"]
         if ghostty_build is not None:
             release_files.extend(["Scripts/dev-tools.env", "Scripts/build-metadata.env"])
         self.run_git(self.main, "add", *release_files)
@@ -1468,7 +1448,6 @@ class ReleaseManager:
             "--staged",
             "--worktree",
             "Info.plist",
-            "website/src/data/site.ts",
         )
         paths = self.asset_paths(version)
         keep_dependency = self.ghostty_pins()["OMNIWM_GHOSTTY_DOWNLOAD_URL"] == self.ghostty_release_url(version)

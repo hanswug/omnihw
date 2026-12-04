@@ -63,7 +63,7 @@ class CITestPlanTests(unittest.TestCase):
         return groups[0]["pattern"]
 
     def test_tooling_and_docs_changes_skip_the_suite(self):
-        self.assertEqual(self.plan("docs/a.md", "README.md", "Scripts/x.py", "Tests/DevToolingTests/test_x.py"), [])
+        self.assertEqual(self.plan("README.md", "Scripts/x.py", "Tests/DevToolingTests/test_x.py"), [])
 
     def test_pushes_and_app_changes_run_every_group(self):
         self.assertEqual(self.plan("README.md", event="push"), plan_module.full(self.root))
@@ -156,7 +156,7 @@ class CITestPlanTests(unittest.TestCase):
 
     def test_outputs_keep_a_matrix_when_the_suite_is_skipped(self):
         result = subprocess.run(
-            [sys.executable, SCRIPT, "pull_request"], input="docs/a.md\n", capture_output=True, text=True, check=True
+            [sys.executable, SCRIPT, "pull_request"], input="README.md\n", capture_output=True, text=True, check=True
         )
         lines = dict(line.split("=", 1) for line in result.stdout.splitlines())
         self.assertEqual(lines["tests"], "false")
