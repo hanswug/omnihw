@@ -52,6 +52,25 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(try fixture.frames()[token]).minX, pageStart, accuracy: fixture.pixel)
     }
 
+    func testBalanceGivesTheColumnsOfEveryPageTheSameWidth() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5)
+        let engine = try XCTUnwrap(fixture.controller.niriEngine)
+        try fixture.focusColumn(visibleCount)
+
+        fixture.controller.niriLayoutHandler.balanceSizes()
+        try fixture.settle()
+
+        let widths = engine.columns(in: fixture.workspaceId).map(\.settledWidth)
+        for page in evenPages(columnCount: fixture.tokens.count, visibleCount: visibleCount) {
+            let pageWidths = widths[page]
+            let first = try XCTUnwrap(pageWidths.first)
+            for width in pageWidths {
+                XCTAssertEqual(width, first, accuracy: fixture.pixel)
+            }
+        }
+    }
+
     func testTwoPassesInARowLeaveEveryWidthUnchanged() throws {
         let fixture = try makeFixture(visibleCount: 3, windowCount: 5)
         let engine = try XCTUnwrap(fixture.controller.niriEngine)

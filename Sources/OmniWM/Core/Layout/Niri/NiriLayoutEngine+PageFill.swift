@@ -24,8 +24,7 @@ extension NiriLayoutEngine {
                 releasePageFit(Array(columns[page]), context: context, workspace: workspace)
                 continue
             }
-            let anchor = page.contains(activeIndex) && page.count > 1 ? activeIndex - page.lowerBound : nil
-            fillPage(Array(columns[page]), anchor: anchor, context: context, workspace: workspace)
+            fillPage(Array(columns[page]), context: context, workspace: workspace)
         }
         workspace.shrinkToFitGeometry = NiriShrinkToFitGeometry(
             context.workingFrame, gaps: context.gaps, orientation: context.orientation
@@ -54,11 +53,10 @@ extension NiriLayoutEngine {
 
     private func fillPage(
         _ page: [NiriProjectedColumn],
-        anchor: Int?,
         context: NiriInteractionContext,
         workspace: NiriWorkspaceState
     ) {
-        guard let targets = shrinkToFitTargets(page, resizedIndex: anchor, context: context) else { return }
+        guard let targets = shrinkToFitTargets(page, resizedIndex: nil, context: context) else { return }
         for index in page.indices {
             let column = page[index].column
             switch context.orientation {
