@@ -74,7 +74,10 @@ extension NiriLayoutEngine {
         )
         let activeColumn = prepared[activeIndex]
         let activePosition = activeColumn.position
-        let viewPosition = activePosition + sampling.viewOffset
+        let viewPosition = pixelAlignedViewPosition(
+            activePosition + sampling.viewOffset, prepared: prepared, area: context.area,
+            orientation: context.orientation
+        )
         let viewPositions = sampling.settledVisibilityOffset
             .map { [activePosition + $0, viewPosition] } ?? [viewPosition]
         let revealMargin: CGFloat = switch context.orientation {
@@ -94,6 +97,30 @@ extension NiriLayoutEngine {
             tuckContentFrame: sampling.isSettled || sampling.tucksStationaryEdges
                 ? settledContentFrame(context: context, activeSpan: activeColumn.span) : nil
         )
+    }
+
+    private func pixelAlignedViewPosition(
+        _ viewPosition: CGFloat,
+        prepared: borrowing [NiriPreparedLayoutColumn],
+        area: WorkingAreaContext,
+        orientation: Monitor.Orientation
+    ) -> CGFloat {
+        let horizontal = orientation == .horizontal
+        let origin = horizontal ? area.workingFrame.origin.x : area.workingFrame.origin.y
+        let viewEnd = viewPosition + (horizontal ? area.workingFrame.width : area.workingFrame.height)
+        let tolerance = 1 / area.scale
+        guard let first = prepared.indices.first(where: {
+            prepared[$0].position + prepared[$0].span > viewPosition
+        }) else { return viewPosition }
+        var edge = origin + prepared[first].position
+        if prepared[first].position < viewPosition - tolerance,
+           let last = prepared.indices.last(where: {
+               prepared[$0].position + prepared[$0].span <= viewEnd + tolerance
+           })
+        {
+            edge = origin + prepared[last].position + prepared[last].span
+        }
+        return viewPosition + edge.roundedToPhysicalPixel(scale: area.scale) - edge
     }
 
     private func settledContentFrame(context: NiriCalculationContext, activeSpan: CGFloat) -> CGRect {

@@ -48,21 +48,19 @@ extension WorkingAreaContext {
     ) -> CGRect {
         switch orientation {
         case .horizontal:
-            let width = span.roundedToPhysicalPixel(scale: scale)
             return CGRect(
                 x: workingFrame.origin.x + position,
                 y: workingFrame.origin.y,
-                width: width,
+                width: span,
                 height: workingFrame.height
-            ).roundedToPhysicalPixels(scale: scale)
+            ).edgesRoundedToPhysicalPixels(scale: scale)
         case .vertical:
-            let height = span.roundedToPhysicalPixel(scale: scale)
             return CGRect(
                 x: workingFrame.origin.x,
                 y: workingFrame.origin.y + position,
                 width: workingFrame.width,
-                height: height
-            ).roundedToPhysicalPixels(scale: scale)
+                height: span
+            ).edgesRoundedToPhysicalPixels(scale: scale)
         }
     }
 

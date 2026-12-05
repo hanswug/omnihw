@@ -400,7 +400,7 @@ extension NiriLayoutEngine {
         let frame = context.orientation == .horizontal
             ? CGRect(x: placed.minX + place.minX, y: place.minY, width: placed.width - place.minX, height: place.height)
             : CGRect(x: place.minX, y: placed.minX, width: place.width, height: placed.width)
-        return frame.roundedToPhysicalPixels(scale: displayScale(in: context.workspaceId))
+        return frame.edgesRoundedToPhysicalPixels(scale: displayScale(in: context.workspaceId))
     }
 
     func animateLiveViewShift(_ shift: CGFloat, context: NiriInteractionContext, state: inout ViewportState) {
