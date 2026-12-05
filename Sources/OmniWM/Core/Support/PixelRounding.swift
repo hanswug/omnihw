@@ -35,15 +35,4 @@ extension CGRect {
             size: size.roundedToPhysicalPixels(scale: scale)
         )
     }
-
-    func edgesRoundedToPhysicalPixels(scale: CGFloat) -> CGRect {
-        let minX = minX.roundedToPhysicalPixel(scale: scale)
-        let minY = minY.roundedToPhysicalPixel(scale: scale)
-        return CGRect(
-            x: minX,
-            y: minY,
-            width: maxX.roundedToPhysicalPixel(scale: scale) - minX,
-            height: maxY.roundedToPhysicalPixel(scale: scale) - minY
-        )
-    }
 }
