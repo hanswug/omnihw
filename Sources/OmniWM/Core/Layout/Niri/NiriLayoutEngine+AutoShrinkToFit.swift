@@ -67,7 +67,7 @@ extension NiriLayoutEngine {
         return columns
     }
 
-    private func pendingAutoFit(
+    func pendingAutoFit(
         context: NiriInteractionContext, columnCount: Int, paused: Bool
     ) -> (basisChanged: Bool, visibleCount: Int)? {
         let workspaceId = context.workspaceId

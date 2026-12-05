@@ -54,7 +54,7 @@ extension NiriLayoutEngine {
 
     func shrinkToFitTargets(
         _ onScreen: [NiriProjectedColumn],
-        resizedIndex: Int,
+        resizedIndex: Int?,
         context: NiriInteractionContext
     ) -> [CGFloat]? {
         let workingSpan = context.orientation == .horizontal ? context.workingFrame.width : context.workingFrame.height
@@ -77,13 +77,34 @@ extension NiriLayoutEngine {
             )
         }
         let others = onScreen.indices.filter { $0 != resizedIndex }
-        let othersMinimum = others.reduce(CGFloat(0)) { $0 + constrained(0, $1) }
         var targets = raw
-        targets[resizedIndex] = constrained(min(raw[resizedIndex], available - othersMinimum), resizedIndex)
+        var budget = available
+        if let resizedIndex {
+            let othersMinimum = others.reduce(CGFloat(0)) { $0 + constrained(0, $1) }
+            targets[resizedIndex] = constrained(min(raw[resizedIndex], available - othersMinimum), resizedIndex)
+            budget -= targets[resizedIndex]
+        }
+        guard Self.shareProportionally(others, raw: raw, budget: budget, into: &targets, constrained: constrained)
+        else { return nil }
+        let overflow = targets.reduce(0, +) - available
+        if overflow > 0, let resizedIndex {
+            targets[resizedIndex] = constrained(targets[resizedIndex] - overflow, resizedIndex)
+        }
+        let tolerance = available.ulp * CGFloat(onScreen.count * 4)
+        guard targets.reduce(0, +) <= available + tolerance else { return nil }
+        return targets
+    }
 
-        var free = others
-        var budget = available - targets[resizedIndex]
-        for _ in others.indices {
+    private static func shareProportionally(
+        _ indices: [Int],
+        raw: [CGFloat],
+        budget: CGFloat,
+        into targets: inout [CGFloat],
+        constrained: (CGFloat, Int) -> CGFloat
+    ) -> Bool {
+        var free = indices
+        var budget = budget
+        for _ in indices.indices {
             let weight = free.reduce(CGFloat(0)) { $0 + raw[$1] }
             guard weight > 0 else { break }
             let pinned = free.filter { constrained(raw[$0] * budget / weight, $0) != raw[$0] * budget / weight }
@@ -91,8 +112,7 @@ extension NiriLayoutEngine {
                 for index in free {
                     targets[index] = raw[index] * budget / weight
                 }
-                free = []
-                break
+                return true
             }
             for index in pinned {
                 targets[index] = constrained(raw[index] * budget / weight, index)
@@ -100,14 +120,7 @@ extension NiriLayoutEngine {
             }
             free.removeAll { pinned.contains($0) }
         }
-        guard free.isEmpty else { return nil }
-        let overflow = targets.reduce(0, +) - available
-        if overflow > 0 {
-            targets[resizedIndex] = constrained(targets[resizedIndex] - overflow, resizedIndex)
-        }
-        let tolerance = available.ulp * CGFloat(onScreen.count * 4)
-        guard targets.reduce(0, +) <= available + tolerance else { return nil }
-        return targets
+        return free.isEmpty
     }
 
     func dropStaleShrinkToFit(

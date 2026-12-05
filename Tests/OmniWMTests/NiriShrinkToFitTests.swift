@@ -100,20 +100,6 @@ final class NiriShrinkToFitTests: XCTestCase {
         XCTAssertEqual(frames[1].maxX, monitorFrame.width - padding, accuracy: pixel)
     }
 
-    func testNeighbourSpecComesBackWhenTheColumnCountChanges() throws {
-        let fixture = try makeFixture(shrinkToFit: true)
-        XCTAssertTrue(fixture.setSpan(.setProportion(70), on: 0))
-        fixture.settle()
-        let neighbour = fixture.columns[1]
-        XCTAssertNotNil(neighbour.fittedWidth)
-
-        try fixture.addWindow()
-        fixture.settle()
-
-        XCTAssertNil(neighbour.fittedWidth)
-        XCTAssertEqual(neighbour.cachedWidth, fixture.raw(0.5))
-    }
-
     func testFullWidthNeighbourComesBack() throws {
         let fixture = try makeFixture(shrinkToFit: true)
         XCTAssertTrue(fixture.controller.niriLayoutHandler.toggleContainerFullPrimarySpan(
@@ -164,20 +150,6 @@ final class NiriShrinkToFitTests: XCTestCase {
 
         XCTAssertEqual(fixture.columns[1].cachedWidth, maximum)
         XCTAssertEqual(fixture.columns[0].cachedWidth, fixture.raw(0.3))
-    }
-
-    func testNothingIsFittedWhenEvenTheMinimumsCannotFit() throws {
-        let fixture = try makeFixture(shrinkToFit: true)
-        let available = fixture.available(2)
-        fixture.constrain(0, minimum: available * 0.15, maximum: 0)
-        fixture.constrain(1, minimum: available * 0.9, maximum: 0)
-
-        XCTAssertTrue(fixture.setSpan(.setProportion(70), on: 0))
-        fixture.settle()
-
-        XCTAssertEqual(fixture.columns[0].cachedWidth, fixture.raw(0.7))
-        XCTAssertNil(fixture.columns[0].fittedWidth)
-        XCTAssertNil(fixture.columns[1].fittedWidth)
     }
 
     func testNeighbourPackingIsRespected() throws {

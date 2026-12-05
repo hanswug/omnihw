@@ -240,7 +240,7 @@ extension NiriLayoutHandler {
     ) -> [NiriProjectedColumn]? {
         guard pass.engine.shrinkToFit else { return nil }
         let columns = pass.engine.projectedColumns(in: pass.wsId)
-        pass.engine.autoFitIfRequested(context: pass.interactionContext, projection: columns.span, state: &state)
+        pass.engine.pageFillIfRequested(context: pass.interactionContext, projection: columns, state: &state)
         return columns
     }
 
