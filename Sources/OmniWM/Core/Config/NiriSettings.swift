@@ -213,8 +213,7 @@ final class NiriSettings {
 
     func visibleContainerCountUntracked(for monitor: Monitor) -> Int {
         let override = MonitorSettingsStore.get(for: monitor, in: _monitorOverrides)
-        guard override?.fitToVisibleContainerCount ?? _fitToVisibleContainerCount else { return 0 }
-        return override?.visibleContainerCount ?? _visibleContainerCount
+        return PagesLock.visibleContainerCount(override?.visibleContainerCount ?? _visibleContainerCount)
     }
 
     func update(_ settings: MonitorNiriSettings, for monitor: Monitor) {

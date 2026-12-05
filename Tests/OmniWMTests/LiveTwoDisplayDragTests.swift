@@ -345,34 +345,6 @@ extension CrossDisplayDragTests {
         )
     }
 
-    func testACarriedWindowWiderThanTheDisplayLandsAtThatDisplaysEdgePeekCap() throws {
-        let drag = try startLiveTwoDisplayDrag(residents: 2, edgePeekPercent: 5)
-        let fixture = drag.fixture
-        let start = try XCTUnwrap(fixture.handler.state.nativeTitleBarDrag?.adoptionStartFrame)
-        let wide = CGRect(x: start.minX + 30, y: start.minY, width: 3000, height: start.height)
-        fixture.handler.nativeWindowFrameProvider = { _ in wide }
-        let point = try dragOnto(drag.residents[0], .right, drag)
-        XCTAssertEqual(
-            fixture.columns(fixture.target),
-            [[drag.residents[0]], [drag.moved], [], [drag.residents[1]]]
-        )
-
-        fixture.handler.dispatchMouseUp(at: point)
-        settleStackDrop(in: fixture.target, fixture)
-        fixture.layout()
-
-        XCTAssertFalse(fixture.handler.isLiveColumnDragActive)
-        XCTAssertEqual(
-            fixture.columns(fixture.target),
-            [[drag.residents[0]], [drag.moved], [drag.residents[1]]]
-        )
-        let cap = try XCTUnwrap(carriedColumn(drag)?.edgePeekCap)
-        let fullWidth = fixture.controller.insetWorkingFrame(for: fixture.monitors[1]).width
-            - 2 * fixture.controller.innerGap(for: fixture.monitors[1])
-        XCTAssertLessThan(cap, fullWidth)
-        XCTAssertEqual(try XCTUnwrap(fixture.frame(drag.moved)).width, cap, accuracy: 0.5)
-    }
-
     func testComingBackOpensADropSpaceAtThePointerAndLandsThere() throws {
         let drag = try startLiveTwoDisplayDrag()
         let fixture = drag.fixture

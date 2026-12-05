@@ -640,7 +640,7 @@ final class WorkspaceBarActionsTests: XCTestCase {
         reconciler.reconcileNow()
 
         let widget = try ShellRenderedWidget(name: "visible-containers", source: source)
-        for count in counts.reversed() {
+        for count in counts.reversed() where count >= PagesLock.minimumVisibleContainerCount {
             if controller.setVisibleContainerCount(count) {
                 XCTAssertGreaterThanOrEqual(try XCTUnwrap(reconciler.pendingReconcileScope), .bordersAndBars)
                 reconciler.reconcileNow()
@@ -658,7 +658,7 @@ final class WorkspaceBarActionsTests: XCTestCase {
         controller.updateMonitorNiriSettings()
         XCTAssertGreaterThanOrEqual(try XCTUnwrap(reconciler.pendingReconcileScope), .bordersAndBars)
         reconciler.reconcileNow()
-        XCTAssertEqual(try barData().side.visibleContainers, counts.lowerBound)
+        XCTAssertEqual(try barData().side.visibleContainers, overrideCount)
 
         bars.cleanup()
         XCTAssertFalse(controller.visibleContainersDemanded)

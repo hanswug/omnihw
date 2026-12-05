@@ -819,60 +819,6 @@ final class NiriFusionEdgeResizeTests: NiriInteractionTestCase {
         XCTAssertEqual(fixture.phase, .awaitingCorrection)
     }
 
-    func testAnEdgeDragReleasedPastThePeekStopsAtIt() throws {
-        let fixture = try makeFixture(pid: 871_190)
-        fixture.controller.settings.niri.edgePeekPercent = 3
-        fixture.controller.updateNiriConfig(edgePeekShare: fixture.controller.edgePeekShare)
-        let blocker = blockRefreshes(fixture)
-        defer { unblockRefreshes(fixture, blocker: blocker) }
-        let resized = fixture.tokens[1]
-        let start = try fixture.frame(resized)
-        try fixture.beginDrag(resized)
-        fixture.drag(resized, to: grown(start, right: 5000))
-
-        fixture.release(at: grown(start, right: 5000))
-
-        let gap = fixture.controller.innerGap(for: fixture.monitor)
-        let cap = fixture.monitor.frame.width - 2 * ((fixture.monitor.frame.width * 0.03).rounded() + gap)
-        XCTAssertEqual(try fixture.frame(resized).width, cap, accuracy: 1)
-    }
-
-    func testPortraitPrimaryReleaseHonorsThePeekAndHeightConstraints() throws {
-        let fixture = try makeFixture(portrait: true, pid: 871_191)
-        fixture.controller.motionPolicy.animationsEnabled = false
-        fixture.controller.settings.niri.edgePeekPercent = 3
-        fixture.controller.updateNiriConfig(edgePeekShare: fixture.controller.edgePeekShare)
-        let blocker = blockRefreshes(fixture)
-        defer { unblockRefreshes(fixture, blocker: blocker) }
-        let resized = fixture.tokens[1]
-        let start = try fixture.frame(resized)
-        let gap = fixture.controller.innerGap(for: fixture.monitor)
-        let span = fixture.controller.insetWorkingFrame(for: fixture.monitor).height
-        let share = CGFloat(fixture.controller.settings.niri.edgePeekPercent) / 100
-        let view = fixture.monitor.frame
-        let working = fixture.controller.insetWorkingFrame(for: fixture.monitor)
-        let peek = (view.height * share).rounded()
-        let cap = min(working.maxY, view.maxY - peek) - max(working.minY, view.minY + peek) - 2 * gap
-        let observed = grown(start, top: span)
-        try fixture.resize(resized, to: observed)
-        XCTAssertEqual(try fixture.settledFrame(resized).height, cap, accuracy: fixture.pixel)
-
-        let minimum = start.height / 2
-        let maximum = start.height
-        try fixture.node(resized).constraints = WindowSizeConstraints(
-            minSize: CGSize(width: 0, height: minimum),
-            maxSize: CGSize(width: 0, height: maximum),
-            isFixed: false
-        )
-        fixture.handler.retireNativeTitleBarDragAtInputBoundary()
-        try fixture.resize(resized, to: grown(try fixture.frame(resized), top: span))
-        XCTAssertEqual(try fixture.settledFrame(resized).height, maximum, accuracy: fixture.pixel)
-        fixture.handler.retireNativeTitleBarDragAtInputBoundary()
-        let current = try fixture.frame(resized)
-        try fixture.resize(resized, to: grown(current, top: minimum / 2 - current.height))
-        XCTAssertEqual(try fixture.settledFrame(resized).height, minimum, accuracy: fixture.pixel)
-    }
-
     func testPortraitOptionPressesStayNativeAndOnlyResizeEdgesExcludeLiveMovement() throws {
         for index in 0 ..< 10 {
             let fixture = try makeFixture(portrait: true, pid: pid_t(871_200 + index))

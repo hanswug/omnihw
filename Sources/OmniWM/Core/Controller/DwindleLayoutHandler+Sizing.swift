@@ -126,7 +126,7 @@ extension DwindleLayoutHandler {
             if let smartSplit { engine.settings.smartSplit = smartSplit }
             if let defaultSplitRatio { engine.settings.defaultSplitRatio = defaultSplitRatio }
             if let splitWidthMultiplier { engine.settings.splitWidthMultiplier = splitWidthMultiplier }
-            if let singleWindowFit { engine.settings.singleWindowFit = singleWindowFit }
+            if singleWindowFit != nil { engine.settings.singleWindowFit = PagesLock.singleWindowFit }
             if let innerGap { engine.settings.innerGap = innerGap }
         }
         controller.workspaceManager.invalidateAllLayouts()

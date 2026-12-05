@@ -24,18 +24,6 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
         try assertFullSpanRestoresTheRightAlignedColumn(shrinkToFit: true, neighborMinimum: 980)
     }
 
-    func testFullSpanDoesNotRestoreAfterFocusingAwayAndBack() throws {
-        try assertFullSpanRestoresTheRightAlignedColumn(shrinkToFit: false, interrupt: .focus)
-    }
-
-    func testFullSpanDoesNotRestoreAfterNativeFocusLeavesTheStrip() throws {
-        try assertFullSpanRestoresTheRightAlignedColumn(shrinkToFit: false, interrupt: .externalFocus)
-    }
-
-    func testFullSpanDoesNotRestoreAfterScrollingWithoutChangingSelection() throws {
-        try assertFullSpanRestoresTheRightAlignedColumn(shrinkToFit: false, interrupt: .scroll)
-    }
-
     private enum FullSpanInterruption {
         case none, focus, externalFocus, scroll
     }

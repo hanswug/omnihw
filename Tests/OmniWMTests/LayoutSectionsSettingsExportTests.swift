@@ -16,8 +16,9 @@ final class LayoutSectionsSettingsExportTests: XCTestCase {
             "fullscreenUsesOuterGaps": .boolean(false),
             "outer": .record(["left": .integer(0), "right": .integer(0), "top": .integer(0), "bottom": .integer(0)])
         ]))
+        let visibleContainerCount = SettingsLuauValue.integer(Int64(PagesLock.minimumVisibleContainerCount))
         XCTAssertEqual(tree["niri"], .record([
-            "visibleContainerCount": .integer(2),
+            "visibleContainerCount": visibleContainerCount,
             "infiniteLoop": .boolean(false),
             "centerFocusedColumn": .string("never"),
             "alwaysCenterSingleColumn": .boolean(false),
@@ -31,7 +32,7 @@ final class LayoutSectionsSettingsExportTests: XCTestCase {
             "overscrollVisibleStripPercent": .integer(5),
             "shrinkToFit": .boolean(false),
             "edgePeekPercent": SettingsLuauFixture.number(BuiltInSettingsDefaults.niriEdgePeekPercent),
-            "fitToVisibleContainerCount": .boolean(false),
+            "fitToVisibleContainerCount": .boolean(true),
             "keepExistingWindowWidth": .boolean(false),
             "keepSizeOnUnstack": .boolean(false),
             "keepSizesOnDisplayMove": .boolean(false),
@@ -141,7 +142,6 @@ final class LayoutSectionsSettingsExportTests: XCTestCase {
             export: WritableKeyPath<SettingsExport.Niri, Bool?>,
             setting: ReferenceWritableKeyPath<NiriSettings, Bool>
         )] = [
-            ("fitToVisibleContainerCount", \.fitToVisibleContainerCount, \.fitToVisibleContainerCount),
             ("keepExistingWindowWidth", \.keepExistingWindowWidth, \.keepExistingWindowWidth),
             ("keepSizeOnUnstack", \.keepSizeOnUnstack, \.keepSizeOnUnstack),
             ("keepSizesOnDisplayMove", \.keepSizesOnDisplayMove, \.keepSizesOnDisplayMove),

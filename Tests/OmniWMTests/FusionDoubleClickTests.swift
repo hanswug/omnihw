@@ -1414,32 +1414,6 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
         }
     }
 
-    func testPortraitTitleBarRespectsThePeekAndHeightConstraints() throws {
-        let fixture = try makeFixture(pid: 941_221, portrait: true)
-        let token = fixture.tokens[1]
-        let column = try fixture.column(token)
-        let width = column.width
-        let percent: Double = 5
-        fixture.controller.settings.niri.edgePeekPercent = percent
-        fixture.controller.updateNiriConfig(edgePeekShare: fixture.controller.edgePeekShare)
-        try fixture.select(token)
-        let gap = fixture.controller.innerGap(for: fixture.monitor)
-        let peek = fixture.monitor.frame.height * CGFloat(percent) / 100
-        let cap = fixture.monitor.frame.height - 2 * (peek + gap)
-        XCTAssertTrue(fixture.doubleClick(at: try fixture.titleBar(token)))
-        XCTAssertEqual(column.settledHeight, cap, accuracy: fixture.tolerance)
-        XCTAssertTrue(fixture.doubleClick(at: try fixture.titleBar(token)))
-        let minimum = cap + gap
-        let window = try fixture.window(token)
-        window.constraints.minSize.height = minimum
-        column.invalidateCachedPrimarySpan(orientation: .vertical)
-        fixture.relayout()
-        try fixture.select(token)
-        XCTAssertTrue(fixture.doubleClick(at: try fixture.titleBar(token)))
-        XCTAssertGreaterThanOrEqual(column.settledHeight, minimum)
-        XCTAssertEqual(column.width, width)
-    }
-
     func testPortraitCycleUsesItsPresetsAndReturnsThroughThemInReverse() throws {
         let fixture = try makeFixture(pid: 941_222, portrait: true)
         let token = fixture.tokens[1]
@@ -1509,12 +1483,6 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
         fixture.relayout()
     }
 
-    func testARightEdgeStretchFromACentredRowStillReachesThePeek() async throws {
-        for keepsStripEnds in [false, true] {
-            try await checkARightEdgeStretchFromACentredRow(keepsStripEnds: keepsStripEnds)
-        }
-    }
-
     private func checkARightEdgeStretchFromACentredRow(keepsStripEnds: Bool) async throws {
         let fixture = try await makeCentredRowFixture(
             pid: keepsStripEnds ? 941_162 : 941_160, keepsStripEnds: keepsStripEnds
@@ -1536,12 +1504,6 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
 
         XCTAssertEqual(try fixture.frame(first).minX, start.minX, accuracy: 1)
         XCTAssertEqual(try fixture.frame(first).width, start.width, accuracy: 1)
-    }
-
-    func testALeftEdgeStretchFromACentredRowStillReachesThePeek() async throws {
-        for keepsStripEnds in [false, true] {
-            try await checkALeftEdgeStretchFromACentredRow(keepsStripEnds: keepsStripEnds)
-        }
     }
 
     private func checkALeftEdgeStretchFromACentredRow(keepsStripEnds: Bool) async throws {

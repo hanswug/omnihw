@@ -330,18 +330,6 @@ final class WindowMinimizationTests: XCTestCase {
         }
     }
 
-    func testMinimizingAndRestoringGivesTheScreenBack() throws {
-        for count in [5, 6, 7] {
-            for focusedFirst in 0 ..< count {
-                for minimized in 0 ..< count {
-                    try checkMinimizeAndRestore(
-                        count: count, focusedFirst: focusedFirst, minimized: minimized, keepsStripEnds: true
-                    )
-                }
-            }
-        }
-    }
-
     func testMinimizingAndRestoringGivesTheScreenBackWithStripEndsNotKeptOnScreen() throws {
         let count = 5
         for focusedFirst in 0 ..< count {
@@ -350,63 +338,6 @@ final class WindowMinimizationTests: XCTestCase {
                     count: count, focusedFirst: focusedFirst, minimized: minimized, keepsStripEnds: false
                 )
             }
-        }
-    }
-
-    func testMinimizingTheFocusedOneOfTwoCentredWindowsSlidesTheOtherFromWhereItIs() throws {
-        for minimized in [1, 0] {
-            let label = "minimized \(minimized)"
-            let controller = WindowAdmissionTestSupport.controller()
-            controller.settings.niri.alwaysCenterSingleColumn = true
-            controller.settings.niri.singleWindowFit = SingleWindowFit(mode: .containerPrimarySpan)
-            controller.motionPolicy.animationsEnabled = true
-            let workspaceId = try XCTUnwrap(
-                controller.workspaceManager.workspaceId(for: "1", createIfMissing: true)
-            )
-            _ = controller.workspaceManager.focusWorkspace(named: "1")
-            controller.niriLayoutHandler.enableNiriLayout()
-            let tokens = (0 ..< 2).map { WindowToken(pid: 688_070, windowId: 688_950 + $0) }
-            for token in tokens {
-                _ = WindowAdmissionTestSupport.track(token, in: workspaceId, controller: controller)
-            }
-            let engine = try XCTUnwrap(controller.niriEngine)
-            let monitor = try XCTUnwrap(controller.workspaceManager.monitor(for: workspaceId))
-            let geometry = controller.niriInteractionGeometry(for: monitor)
-            let context = NiriInteractionContext(
-                workspaceId: workspaceId,
-                motion: .disabled,
-                workingFrame: geometry.workingFrame,
-                gaps: geometry.innerGap,
-                orientation: .horizontal
-            )
-            relayout(controller, workspaceId)
-            controller.layoutRefreshController.layoutState.hasCompletedInitialRefresh = true
-            let columns = engine.columns(in: workspaceId)
-            for column in columns {
-                column.width = .proportion(0.3)
-            }
-            relayout(controller, workspaceId)
-            activate(try XCTUnwrap(columns[minimized].windowNodes.first), controller, workspaceId)
-            relayout(controller, workspaceId)
-            let stateBefore = controller.workspaceManager.niriViewportState(for: workspaceId)
-            let remaining = columns[1 - minimized]
-            let placeOf: (ViewportState) -> CGFloat? = { state in
-                engine.liveColumnStrip(context: context, state: state).first { $0.column === remaining }?.minX
-            }
-            let screenBefore = try XCTUnwrap(placeOf(stateBefore), label)
-
-            controller.workspaceManager.setWindowMinimized(
-                true,
-                token: try XCTUnwrap(columns[minimized].windowNodes.first).token
-            )
-            let plan = try XCTUnwrap(controller.workspaceManager.withEngineMutationScope {
-                controller.niriLayoutHandler.layoutWithNiriEngine(activeWorkspaces: [workspaceId]).first
-            }, label)
-            var start = try XCTUnwrap(plan.sessionPatch.viewportState, label)
-            start.viewOffset = stateBefore.viewOffset
-                + start.offsetTransition.rebaseDelta - stateBefore.offsetTransition.rebaseDelta
-
-            XCTAssertEqual(try XCTUnwrap(placeOf(start), label), screenBefore, accuracy: 1, label)
         }
     }
 

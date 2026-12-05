@@ -149,6 +149,7 @@ final class NiriInitialPlacementTests: XCTestCase {
     func testRailAndMinimumUseTheExistingFocusedColumnSizing() async throws {
         let fixture = try Fixture()
         defer { fixture.stop() }
+        await fixture.admit(fixture.window())
         let anchor = fixture.window()
         await fixture.admit(anchor)
         let before = try fixture.plan()

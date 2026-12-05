@@ -236,55 +236,25 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         let settings = fixture.controller.settings
         settings.quakeTerminal.enabled = false
         fixture.controller.applyPersistedSettings(settings, startServices: false)
-        XCTAssertEqual(fixture.engine.policies, NiriStripPolicies(fitsVisibleContainerCount: false))
+        XCTAssertEqual(fixture.engine.policies, NiriStripPolicies(fitsVisibleContainerCount: false).lockedForPages())
 
-        settings.niri.fitToVisibleContainerCount = true
+        settings.niri.fitToVisibleContainerCount = false
         settings.niri.opensNewWindowsAtAppWidth = true
         settings.niri.keepSizeOnUnstack = true
         settings.niri.keepSizesOnDisplayMove = true
         settings.niri.keepStripEndsOnScreen = true
         fixture.controller.applyPersistedSettings(settings, startServices: false)
         XCTAssertEqual(fixture.engine.policies, NiriStripPolicies(
-            fitsVisibleContainerCount: true,
+            fitsVisibleContainerCount: false,
             opensNewWindowsAtAppWidth: true,
             keepsSizeOnUnstack: true,
             keepsSizesOnDisplayMove: true,
             keepsStripEndsOnScreen: true
-        ))
+        ).lockedForPages())
 
         settings.niri.keepStripEndsOnScreen = false
         fixture.controller.applyNiriStripPolicies()
         XCTAssertFalse(fixture.engine.policies.keepsStripEndsOnScreen)
-    }
-
-    func testPeeksFollowTheirPercentage() throws {
-        let fixture = try makeFixture(pid: 938_191)
-        let settings = fixture.controller.settings
-        settings.quakeTerminal.enabled = false
-        let percent: Double = 3
-        settings.niri.edgePeekPercent = percent
-
-        fixture.controller.applyPersistedSettings(settings, startServices: false)
-        XCTAssertEqual(fixture.engine.edgePeekShare, CGFloat(percent / 100))
-
-        settings.niri.edgePeekPercent = 0
-        fixture.controller.applyPersistedSettings(settings, startServices: false)
-        XCTAssertNil(fixture.engine.edgePeekShare)
-    }
-
-    func testSettingChangesReachTheEngineAtOnce() throws {
-        let fixture = try makeFixture(pid: 938_192)
-        let settings = fixture.controller.settings
-
-        for percent: Double in [3, 2.5] {
-            settings.niri.edgePeekPercent = percent
-            fixture.controller.updateNiriConfig(edgePeekShare: fixture.controller.edgePeekShare)
-            XCTAssertEqual(fixture.engine.edgePeekShare, CGFloat(percent / 100), "\(percent)%")
-        }
-
-        settings.niri.edgePeekPercent = 0
-        fixture.controller.updateNiriConfig(edgePeekShare: fixture.controller.edgePeekShare)
-        XCTAssertNil(fixture.engine.edgePeekShare)
     }
 
     func testDwindleTitleBarDragsReorderWithoutStartingNiriMovement() throws {
@@ -842,34 +812,6 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
 
         XCTAssertNil(fixture.handler.state.deferredClickScroll)
         XCTAssertNotEqual(viewOrigin(fixture), before)
-    }
-
-    func testClickingAPeekFocusesItsColumnAndScrollsItIntoViewOnRelease() async throws {
-        let fixture = try makeFixture(pid: 938_190, windowCount: 5)
-        fixture.controller.settings.niri.edgePeekPercent = 3
-        fixture.controller.updateNiriConfig(edgePeekShare: fixture.controller.edgePeekShare)
-        let target = fixture.tokens[3]
-        try scroll(fixture, so: target, isHalfOffTheRightEdge: ())
-        let before = try fixture.settledFrame(target)
-
-        let press = try fixture.press(target, reportsWindowUnderPointer: true)
-        fixture.controller.axEventHandler.handleManagedAppActivation(
-            entry: try fixture.entry(target), isWorkspaceActive: true, appFullscreen: false
-        )
-        try await drainRefreshes(fixture)
-
-        XCTAssertEqual(try fixture.settledFrame(target).minX, before.minX, accuracy: 0.5)
-
-        fixture.handler.pressedMouseButtonsProvider = { 0 }
-        fixture.handler.dispatchMouseUp(at: press)
-        try await drainRefreshes(fixture)
-
-        let after = try fixture.settledFrame(target)
-        XCTAssertEqual(
-            fixture.manager.niriViewportState(for: fixture.workspaceId).selectedNodeId,
-            fixture.engine.findNode(for: target, in: fixture.workspaceId)?.id
-        )
-        XCTAssertLessThanOrEqual(after.maxX, workingFrame.maxX - (fixture.monitor.frame.width * 0.03).rounded() + 1)
     }
 
     func testALostMouseUpDoesNotKeepHoldingTheSelectionScroll() throws {

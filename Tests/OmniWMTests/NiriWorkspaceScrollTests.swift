@@ -7,51 +7,6 @@ import XCTest
 
 @MainActor
 final class NiriWorkspaceScrollTests: XCTestCase {
-    func testUnanimatedOffsetSurvivesCenteredReconcileUntilTheNextColumnTransition() throws {
-        let fixture = try NiriWorkspaceScrollFixture(center: .always, overscroll: true)
-        defer { fixture.stop() }
-        let before = fixture.state
-        let focus = fixture.manager.focusSessionSnapshot
-        let target = fixture.noncenteredOffset
-        let columns = fixture.engine.columns(in: fixture.workspace)
-        XCTAssertGreaterThan(before.activeColumnIndex, columns.startIndex)
-        XCTAssertLessThan(before.activeColumnIndex, columns.endIndex - 1)
-        XCTAssertNotEqual(target, before.viewOffset)
-        XCTAssertTrue(try fixture.scroll(to: target))
-        let plan = try fixture.reconcile()
-        XCTAssertEqual(plan.sessionPatch.rememberedFocusToken, fixture.selectedToken)
-        XCTAssertFalse(plan.animationDirectives.contains { directive in
-            if case .activateWindow = directive { return true }
-            return false
-        })
-        XCTAssertEqual(fixture.state.viewOffset, target)
-        XCTAssertEqual(fixture.state.activeColumnIndex, before.activeColumnIndex)
-        XCTAssertEqual(fixture.state.selectedNodeId, before.selectedNodeId)
-        XCTAssertEqual(fixture.manager.focusSessionSnapshot, focus)
-        XCTAssertTrue(fixture.state.preservesGestureOffset)
-        XCTAssertFalse(fixture.manager.animationDriver.hasMotion(in: fixture.workspace))
-
-        fixture.controller.niriLayoutHandler.focusColumnLastInNiri()
-        XCTAssertEqual(fixture.state.activeColumnIndex, columns.endIndex - 1)
-        XCTAssertFalse(fixture.state.preservesGestureOffset)
-    }
-
-    func testClampedOffsetSurvivesImmediateReconcileAndUsesNativeSpring() throws {
-        let fixture = try NiriWorkspaceScrollFixture(center: .always, overscroll: true)
-        defer { fixture.stop() }
-        let before = fixture.state
-        let focus = fixture.manager.focusSessionSnapshot
-        let expected = try fixture.clampedOffset()
-        fixture.controller.motionPolicy.animationsEnabled = true
-        XCTAssertTrue(try fixture.scroll(to: fixture.outOfBoundsOffset, animate: true))
-        XCTAssertTrue(fixture.manager.animationDriver.hasMotion(in: fixture.workspace))
-        _ = try fixture.reconcile()
-        XCTAssertEqual(fixture.state.viewOffset, expected)
-        XCTAssertEqual(fixture.state.activeColumnIndex, before.activeColumnIndex)
-        XCTAssertEqual(fixture.state.selectedNodeId, before.selectedNodeId)
-        XCTAssertEqual(fixture.manager.focusSessionSnapshot, focus)
-    }
-
     func testPoliciesThatWouldMoveTheTargetRefuseBeforeAnyMutation() throws {
         for policy: CenterFocusedColumn in [.always, .never] {
             let fixture = try NiriWorkspaceScrollFixture(center: policy)

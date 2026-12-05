@@ -219,34 +219,6 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         XCTAssertEqual(widths(fixture).right, [1 / CGFloat(globalCount), 1 / CGFloat(globalCount)])
     }
 
-    func testSetVisibleContainersZeroMatchesChoosingOffInSettings() throws {
-        let configure: (NiriSettings) -> Void = { niri in
-            niri.defaultContainerPrimarySpan = nil
-            niri.visibleContainerCount = 3
-            niri.fitToVisibleContainerCount = true
-        }
-        let command = try makeFixture(configure: configure)
-        let slider = try makeFixture(configure: configure)
-        for fixture in [command, slider] {
-            fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.leftWorkspaceId) {
-                fixture.engine.columns(in: fixture.leftWorkspaceId)[0].width = .proportion(0.4)
-            }
-        }
-        let before = widths(command)
-
-        XCTAssertEqual(command.controller.commandHandler.performCommand(.sizing(.setVisibleContainers(0))), .executed)
-        slider.controller.settings.niri.fitToVisibleContainerCount = false
-        slider.controller.applyNiriVisibleContainerSettings()
-
-        XCTAssertFalse(command.controller.settings.niri.fitToVisibleContainerCount)
-        XCTAssertEqual(command.controller.settings.niri.visibleContainerCount, 3)
-        XCTAssertFalse(command.engine.effectiveSettings(for: command.leftMonitor.id).fitsVisibleContainerCount)
-        XCTAssertEqual(widths(command).left, widths(slider).left)
-        XCTAssertEqual(widths(command).left, before.left)
-        XCTAssertEqual(widths(command).right, before.right)
-        XCTAssertEqual(command.controller.commandHandler.performCommand(.sizing(.setVisibleContainers(0))), .noChange)
-    }
-
     func testTheSetVisibleContainersCommandKeepsSizesWhenSettingsChangesKeepThem() throws {
         let fixture = try makeFixture { niri in
             niri.defaultContainerPrimarySpan = nil
@@ -518,6 +490,8 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
             autosaveEnabled: false
         )
         settings.animationsEnabled = false
+        settings.niri.visibleContainerCount = 2
+        settings.niri.fitToVisibleContainerCount = false
         settings.workspaces.defaultLayoutType = .niri
         settings.workspaces.configurations = [
             WorkspaceConfiguration(

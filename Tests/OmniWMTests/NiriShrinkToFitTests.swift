@@ -12,19 +12,6 @@ final class NiriShrinkToFitTests: XCTestCase {
     private let padding: CGFloat = 200
     private let gap: CGFloat = 10
 
-    func testOffLeavesTheNeighbourAlone() throws {
-        let fixture = try makeFixture(shrinkToFit: false)
-        let neighbour = fixture.columns[1]
-        let before = neighbour.cachedWidth
-
-        XCTAssertTrue(fixture.setSpan(.setProportion(70), on: 0))
-        fixture.settle()
-
-        XCTAssertEqual(neighbour.cachedWidth, before)
-        XCTAssertNil(neighbour.fittedWidth)
-        XCTAssertGreaterThan(fixture.columns[0].cachedWidth + before + 3 * gap, fixture.span)
-    }
-
     func testNeighbourFillsTheRestWithoutChangingItsSpec() throws {
         let fixture = try makeFixture(shrinkToFit: true)
         let neighbour = fixture.columns[1]
@@ -373,18 +360,6 @@ final class NiriShrinkToFitTests: XCTestCase {
         XCTAssertEqual(settings.export(), decoded.niri)
     }
 
-    func testEngineFollowsTheSettingWhenSettingsAreApplied() throws {
-        let fixture = try makeFixture(shrinkToFit: false)
-        let controller = fixture.controller
-        let engine = try XCTUnwrap(controller.niriEngine)
-        XCTAssertFalse(engine.shrinkToFit)
-
-        controller.settings.niri.shrinkToFit = true
-        controller.applyPersistedSettings(controller.settings, startServices: false)
-
-        XCTAssertTrue(engine.shrinkToFit)
-    }
-
     private func makeFixture(shrinkToFit: Bool, portrait: Bool = false) throws -> Fixture {
         let frame = portrait
             ? CGRect(x: 0, y: 0, width: monitorFrame.height, height: monitorFrame.width)
@@ -412,6 +387,7 @@ final class NiriShrinkToFitTests: XCTestCase {
         settings.gaps.outerGapTop = portrait ? Double(padding) : 0
         settings.gaps.outerGapBottom = portrait ? Double(padding) : 0
         settings.niri.edgeGaps = false
+        settings.niri.visibleContainerCount = 2
         settings.niri.shrinkToFit = shrinkToFit
         let monitor = Monitor(
             id: .init(displayId: 1),

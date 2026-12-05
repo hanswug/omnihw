@@ -214,6 +214,7 @@ final class FullscreenToggleRaiseTests: XCTestCase {
             ),
             autosaveEnabled: false
         )
+        settings.niri.visibleContainerCount = 2
         let controller = WMController(
             settings: settings,
             windowFocusOperations: WindowFocusOperations(

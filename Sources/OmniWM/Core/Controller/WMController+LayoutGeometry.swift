@@ -44,7 +44,7 @@ extension WMController {
             singleWindowFit: resolved.singleWindowFit,
             useGlobalGaps: resolved.useGlobalGaps,
             innerGap: max(resolved.innerGap, borderClearance(scale: scale))
-        )
+        ).lockedForPages()
     }
 
     func layoutFrames(

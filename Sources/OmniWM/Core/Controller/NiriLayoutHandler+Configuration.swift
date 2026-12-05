@@ -54,7 +54,7 @@ extension NiriLayoutHandler {
         let keepsSizes = controller.settings.niri.keepSizesOnSettingsChange
         controller.workspaceManager.withEngineMutationScope {
             for monitor in controller.workspaceManager.monitors {
-                let resolved = controller.settings.niri.resolved(for: monitor)
+                let resolved = controller.settings.niri.resolved(for: monitor).lockedForPages()
                 let previous = engine.effectiveSettings(for: monitor.id)
                 if rebalanceChangedSpans, previous.defaultContainerPrimarySpan != resolved.defaultContainerPrimarySpan {
                     changedSpanMonitors.append(monitor.id)
@@ -93,16 +93,16 @@ extension NiriLayoutHandler {
         guard let controller else { return }
         controller.workspaceManager.withEngineMutationScope {
             controller.niriEngine?.updateConfiguration(
-                visibleContainerCount: visibleContainerCount,
+                visibleContainerCount: visibleContainerCount.map(PagesLock.visibleContainerCount),
                 infiniteLoop: infiniteLoop,
-                centerFocusedColumn: centerFocusedColumn,
-                alwaysCenterSingleColumn: alwaysCenterSingleColumn,
-                singleWindowFit: singleWindowFit,
-                edgeOverscroll: edgeOverscroll,
+                centerFocusedColumn: centerFocusedColumn.map { _ in PagesLock.centerFocusedColumn },
+                alwaysCenterSingleColumn: alwaysCenterSingleColumn.map { _ in PagesLock.alwaysCenterSingleColumn },
+                singleWindowFit: singleWindowFit.map { _ in PagesLock.singleWindowFit },
+                edgeOverscroll: edgeOverscroll.map { _ in PagesLock.edgeOverscroll },
                 presetContainerPrimarySpans: containerPrimarySpanPresets?.map { .proportion($0) },
                 defaultContainerPrimarySpan: defaultContainerPrimarySpan.map { $0.map { CGFloat($0) } },
-                shrinkToFit: shrinkToFit,
-                edgePeekShare: edgePeekShare
+                shrinkToFit: shrinkToFit.map { _ in PagesLock.shrinkToFit },
+                edgePeekShare: edgePeekShare.map { _ -> CGFloat? in nil }
             )
         }
         refreshResolvedMonitorSettings(rebalanceChangedSpans: defaultContainerPrimarySpan != nil)
@@ -112,7 +112,7 @@ extension NiriLayoutHandler {
     func updateNiriStripPolicies(_ policies: NiriStripPolicies) {
         guard let controller else { return }
         controller.workspaceManager.withEngineMutationScope {
-            controller.niriEngine?.policies = policies
+            controller.niriEngine?.policies = policies.lockedForPages()
         }
         refreshResolvedMonitorSettings(rebalanceChangedSpans: true)
         controller.layoutRefreshController.requestRelayout(reason: .layoutConfigChanged)

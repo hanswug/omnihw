@@ -117,30 +117,6 @@ final class ClickFocusWithoutScrollingTests: XCTestCase {
         }
     }
 
-    func testSettingHasNoEffectWhenAlwaysCentering() throws {
-        var origins: [Bool: CGFloat] = [:]
-        for enabled in [false, true] {
-            try withFixture(clickFocusWithoutScrolling: enabled, centerFocusedColumn: .always) { fixture in
-                let before = try fixture.viewOrigin(of: fixture.state)
-                try fixture.activateTarget(afterClick: true)
-                let after = try fixture.viewOrigin(of: fixture.state)
-                XCTAssertNotEqual(after, before)
-                origins[enabled] = after
-            }
-        }
-        XCTAssertEqual(origins[true], origins[false])
-    }
-
-    func testSwitchingToAlwaysCenteringRevealsOnNextRelayout() throws {
-        try withFixture(clickFocusWithoutScrolling: true) { fixture in
-            try fixture.activateTarget(afterClick: true)
-            XCTAssertFalse(try fixture.isFullyVisible(fixture.target, in: fixture.relayout()))
-            fixture.controller.settings.niri.centerFocusedColumn = .always
-            fixture.controller.updateNiriConfig(centerFocusedColumn: .always)
-            XCTAssertTrue(try fixture.isFullyVisible(fixture.target, in: fixture.relayout()))
-        }
-    }
-
     func testActivationWithoutClickStillScrolls() throws {
         try withFixture(clickFocusWithoutScrolling: true) { fixture in
             try fixture.activateTarget(afterClick: false)

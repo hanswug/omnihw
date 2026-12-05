@@ -114,7 +114,7 @@ extension SettingsExport.Gaps {
 extension SettingsExport.Niri {
     static func defaults() -> Self {
         Self(
-            visibleContainerCount: 2,
+            visibleContainerCount: 1,
             infiniteLoop: false,
             centerFocusedColumn: .never,
             alwaysCenterSingleColumn: false,
@@ -128,7 +128,7 @@ extension SettingsExport.Niri {
             overscrollVisibleStripPercent: 5,
             shrinkToFit: false,
             edgePeekPercent: BuiltInSettingsDefaults.niriEdgePeekPercent,
-            fitToVisibleContainerCount: false,
+            fitToVisibleContainerCount: true,
             keepExistingWindowWidth: false,
             keepSizeOnUnstack: false,
             keepSizesOnDisplayMove: false,

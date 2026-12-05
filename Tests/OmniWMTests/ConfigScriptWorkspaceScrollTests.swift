@@ -9,38 +9,6 @@ import XCTest
 final class ConfigScriptWorkspaceScrollTests: XCTestCase {
     private let callbackName = "Scroll workspace"
 
-    func testScrollByNumberSurvivesTheScheduledRelayoutWithoutChangingFocus() async throws {
-        let fixture = try NiriWorkspaceScrollFixture(center: .always, overscroll: true)
-        defer { fixture.stop() }
-        let script = installScript(in: fixture)
-        defer { fixture.controller.stopConfigScript() }
-
-        let workspace = try XCTUnwrap(fixture.manager.descriptor(for: fixture.workspace)?.name)
-        let offset = fixture.noncenteredOffset
-        fixture.controller.motionPolicy.systemReducesMotion = false
-        fixture.controller.motionPolicy.animationsEnabled = true
-        let call = scrollCall(target: workspace, arguments: ["\(offset)", "{ animate = false }"])
-        let source = try await load(call, script: script, in: fixture)
-        await WindowAdmissionTestSupport.drainLayoutRefreshes(fixture.controller)
-
-        let before = fixture.state
-        let focus = fixture.manager.focusSessionSnapshot
-        let refresh = fixture.controller.layoutRefreshController
-        let builds = refresh.layoutBuildMetricsCounts()
-        XCTAssertNotEqual(offset, before.viewOffset)
-        try await invoke(script, in: fixture)
-        await WindowAdmissionTestSupport.drainLayoutRefreshes(fixture.controller)
-
-        XCTAssertNil(script.diagnostic)
-        XCTAssertGreaterThan(refresh.layoutBuildMetricsCounts().totalBuilds, builds.totalBuilds, source)
-        XCTAssertGreaterThan(refresh.layoutBuildMetricsCounts().completedRelayoutCycles, builds.completedRelayoutCycles)
-        XCTAssertEqual(fixture.state.viewOffset, offset)
-        XCTAssertEqual(fixture.state.activeColumnIndex, before.activeColumnIndex)
-        XCTAssertEqual(fixture.state.selectedNodeId, before.selectedNodeId)
-        XCTAssertEqual(fixture.manager.focusSessionSnapshot, focus)
-        XCTAssertFalse(fixture.manager.animationDriver.hasMotion(in: fixture.workspace))
-    }
-
     func testPolicyRefusalReportsTheDispatchLineAndPreservesTheViewport() async throws {
         let fixture = try NiriWorkspaceScrollFixture(center: .always)
         defer { fixture.stop() }
