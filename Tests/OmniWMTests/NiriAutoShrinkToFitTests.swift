@@ -471,6 +471,23 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
         XCTAssertEqual(frames[2].maxX, monitorFrame.width - sidePadding, accuracy: pixel)
     }
 
+    func testBalancingKeepsAWideMinimumAndTheOtherColumnFillsTheRest() throws {
+        let fixture = try makeFixture(windowCount: 2, visibleContainerCount: 3)
+        fixture.controller.settings.niri.shrinkToFit = true
+        fixture.controller.updateNiriConfig(shrinkToFit: true)
+        let minimum = ((monitorFrame.width - 2 * sidePadding) * 0.7).rounded()
+        setMinimumWidth(minimum, for: fixture.tokens[0], fixture: fixture)
+        _ = try settledFrames(fixture)
+
+        fixture.controller.niriLayoutHandler.balanceSizes()
+
+        let frames = try settledFrames(fixture)
+        let pixel = try pixel(fixture)
+        XCTAssertEqual(frames[0].width, minimum, accuracy: pixel)
+        XCTAssertEqual(frames[0].minX, sidePadding, accuracy: pixel)
+        XCTAssertEqual(frames[1].maxX, monitorFrame.width - sidePadding, accuracy: pixel)
+    }
+
     func testOffLeavesTheViewWhereItIsAfterAVisibleContainerChange() throws {
         let fixture = try makeFixture(windowCount: 3, visibleContainerCount: 3)
         try focusColumn(1, fixture)

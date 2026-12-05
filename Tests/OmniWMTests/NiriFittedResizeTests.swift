@@ -382,7 +382,7 @@ final class NiriFittedResizeTests: XCTestCase {
         }
     }
 
-    func testBalanceKeepsTheConfiguredSpansUntilCountChanges() throws {
+    func testBalanceFillsTheViewWithFewerColumnsThanTheCount() throws {
         for orientation in [Monitor.Orientation.horizontal, .vertical] {
             let fixture = fixture(orientation: orientation)
             _ = layout(fixture)
@@ -392,8 +392,11 @@ final class NiriFittedResizeTests: XCTestCase {
                 gaps: fixture.gap, orientation: orientation
             ))
 
-            try assertShownSpans(fixture, [400, 400])
-            try assertShownSpans(fixture, [400, 400])
+            let count = CGFloat(fixture.windows.count)
+            let span = orientation == .horizontal ? fixture.frame.width : fixture.frame.height
+            let filled = (span - (count + 1) * fixture.gap) / count
+            try assertShownSpans(fixture, [filled, filled])
+            try assertShownSpans(fixture, [filled, filled])
             XCTAssertEqual(fixture.specs, [.proportion(1.0 / 3), .proportion(1.0 / 3)])
         }
     }

@@ -596,7 +596,7 @@ final class NiriPortraitSizingTests: NiriInteractionTestCase {
             in: fixture.workspaceId,
             state: fixture.state
         )
-        XCTAssertEqual(try XCTUnwrap(frames[fixture.first.token]).height, 800)
+        XCTAssertEqual(try XCTUnwrap(frames[fixture.first.token]).height, portraitFrame.height)
         XCTAssertEqual(try XCTUnwrap(frames[fixture.first.token]).width, 450)
         XCTAssertEqual(try XCTUnwrap(frames[fixture.second.token]).width, 450)
         XCTAssertEqual(fixture.column.width, .fixed(700))

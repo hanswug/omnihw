@@ -261,6 +261,66 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         XCTAssertEqual(widths(fixture).right, before.right)
     }
 
+    func testBalanceSizesKeepsFewerColumnsThanTheCountFillingTheDisplay() throws {
+        let fixture = try makeBalanceFixture()
+        let filled = drawnWidths(fixture)
+        XCTAssertEqual(filled.reduce(0, +), availableWidth(fixture))
+
+        fixture.controller.niriLayoutHandler.balanceSizesAllWorkspaces()
+
+        XCTAssertEqual(drawnWidths(fixture), filled)
+    }
+
+    func testBalanceSizesAfterAManualResizeSplitsTheDisplayEvenly() throws {
+        let fixture = try makeBalanceFixture()
+        resizeFirstColumnByHand(to: availableWidth(fixture) / 4, fixture: fixture)
+
+        fixture.controller.niriLayoutHandler.balanceSizesAllWorkspaces()
+
+        let balanced = drawnWidths(fixture)
+        XCTAssertEqual(
+            balanced,
+            Array(repeating: availableWidth(fixture) / CGFloat(balanced.count), count: balanced.count)
+        )
+    }
+
+    func testBalanceSizesLeavesLaterChangesToTheAutomaticFill() throws {
+        let fixture = try makeBalanceFixture()
+        resizeFirstColumnByHand(to: availableWidth(fixture) / 4, fixture: fixture)
+        fixture.controller.niriLayoutHandler.balanceSizesAllWorkspaces()
+        let count = drawnWidths(fixture).count
+
+        let gap = fixture.controller.innerGap(for: fixture.leftMonitor) * 2
+        fixture.controller.settings.gaps.size = Double(gap)
+        fixture.controller.setGapSize(gap, publishChange: false)
+
+        XCTAssertEqual(drawnWidths(fixture), Array(repeating: availableWidth(fixture) / CGFloat(count), count: count))
+    }
+
+    private func makeBalanceFixture() throws -> Fixture {
+        try makeFixture { niri in
+            niri.defaultContainerPrimarySpan = nil
+            niri.visibleContainerCount = 3
+            niri.fitToVisibleContainerCount = true
+            niri.shrinkToFit = true
+        }
+    }
+
+    private func availableWidth(_ fixture: Fixture) -> CGFloat {
+        let gap = fixture.controller.innerGap(for: fixture.leftMonitor)
+        let count = CGFloat(fixture.engine.columns(in: fixture.leftWorkspaceId).count)
+        return fixture.controller.insetWorkingFrame(for: fixture.leftMonitor).width - (count + 1) * gap
+    }
+
+    private func resizeFirstColumnByHand(to width: CGFloat, fixture: Fixture) {
+        _ = drawnWidths(fixture)
+        fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.leftWorkspaceId) {
+            let column = fixture.engine.columns(in: fixture.leftWorkspaceId)[0]
+            fixture.engine.beginManualPrimarySpanResize(column, in: fixture.leftWorkspaceId, orientation: .horizontal)
+            column.width = .fixed(width)
+        }
+    }
+
     private func drawnWidths(_ fixture: Fixture) -> [CGFloat] {
         let gap = fixture.controller.innerGap(for: fixture.leftMonitor)
         fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.leftWorkspaceId) {
