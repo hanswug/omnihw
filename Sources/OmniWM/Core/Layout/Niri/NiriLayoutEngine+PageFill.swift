@@ -19,13 +19,13 @@ extension NiriLayoutEngine {
         let cut = pageCut(columns, visibleCount: request.visibleCount, context: context)
         let workspace = ensureState(for: context.workspaceId)
         let fullSpan = { (page: Range<Int>) in page.contains { self.spansFullPage(columns[$0], context.orientation) } }
-        for page in cut.pages where !fullSpan(page) {
+        for page in cut.pages {
+            guard !fullSpan(page) else {
+                releasePageFit(Array(columns[page]), context: context, workspace: workspace)
+                continue
+            }
             let anchor = page.contains(activeIndex) && page.count > 1 ? activeIndex - page.lowerBound : nil
             fillPage(Array(columns[page]), anchor: anchor, context: context, workspace: workspace)
-        }
-        switch context.orientation {
-        case .horizontal: workspace.manualWidthColumnCount = columns.count
-        case .vertical: workspace.manualHeightColumnCount = columns.count
         }
         workspace.shrinkToFitGeometry = NiriShrinkToFitGeometry(
             context.workingFrame, gaps: context.gaps, orientation: context.orientation
@@ -72,6 +72,30 @@ extension NiriLayoutEngine {
                 )
             }
             workspace.shrinkToFitColumnIds.insert(column.id)
+        }
+    }
+
+    private func releasePageFit(
+        _ page: [NiriProjectedColumn], context: NiriInteractionContext, workspace: NiriWorkspaceState
+    ) {
+        for projected in page where workspace.shrinkToFitColumnIds.remove(projected.column.id) != nil {
+            let raw = rawProjectedPrimarySpan(
+                for: projected, workingFrame: context.workingFrame, gap: context.gaps, orientation: context.orientation
+            )
+            let span = constrainedProjectedPrimarySpan(
+                raw, for: projected, workingFrame: context.workingFrame, gap: context.gaps,
+                orientation: context.orientation
+            )
+            switch context.orientation {
+            case .horizontal:
+                applyPrimarySpanFitWidth(
+                    span, fitted: false, to: projected.column, in: context.workspaceId, motion: context.motion
+                )
+            case .vertical:
+                applyPrimarySpanFitHeight(
+                    span, fitted: false, to: projected.column, in: context.workspaceId, motion: context.motion
+                )
+            }
         }
     }
 

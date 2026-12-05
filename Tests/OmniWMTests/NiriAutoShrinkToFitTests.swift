@@ -603,10 +603,8 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
 
         let after = engine.columns(in: fixture.workspaceId).map(\.settledWidth)
         XCTAssertGreaterThan(dragged, widths[0])
-        XCTExpectFailure("A dragged width is a chosen width; the page fill keeps chosen widths from task 4 step 4") {
-            XCTAssertEqual(after[0], dragged)
-            XCTAssertEqual(after[2], widths[2])
-        }
+        XCTAssertEqual(after[0], dragged)
+        XCTAssertEqual(after[2], widths[2])
     }
 
     func testAFullSpanColumnKeepsItsSpanWhenTheGapsChange() throws {

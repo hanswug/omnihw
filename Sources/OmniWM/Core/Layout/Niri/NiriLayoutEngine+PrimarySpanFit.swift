@@ -11,6 +11,7 @@ extension NiriLayoutEngine {
         orientation: Monitor.Orientation,
         motion: MotionSnapshot?
     ) {
+        guard !shrinkToFit else { return }
         let columns = columns(in: workspaceId)
         let workspace = ensureState(for: workspaceId)
         let manualCountKey: ReferenceWritableKeyPath<NiriWorkspaceState, Int?> = orientation == .horizontal
