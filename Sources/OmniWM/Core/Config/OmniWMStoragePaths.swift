@@ -21,7 +21,11 @@ struct OmniWMStoragePaths: Equatable {
         bundleIdentifier: String? = nil
     ) -> OmniWMStoragePaths {
         let homeDirectory = homeDirectory.standardizedFileURL
-        let directoryName = bundleIdentifier == "com.barut.OmniWM.dev" ? "omniwm-dev" : "omniwm"
+        let directoryName = switch bundleIdentifier {
+        case "com.hanswug.OmniHW": "omnihw"
+        case "com.barut.OmniWM.dev": "omniwm-dev"
+        default: "omniwm"
+        }
         return OmniWMStoragePaths(
             configDirectory: directory(
                 environmentKey: "XDG_CONFIG_HOME",

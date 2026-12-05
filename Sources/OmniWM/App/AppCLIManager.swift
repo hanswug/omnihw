@@ -36,6 +36,8 @@ enum AppCLIInstallError: LocalizedError, Equatable {
 }
 
 final class AppCLIManager {
+    static let executableName = "omnihwctl"
+
     private let fileManager: FileManager
     private let environmentProvider: () -> [String: String]
     private let bundleURLProvider: () -> URL
@@ -49,8 +51,8 @@ final class AppCLIManager {
         homeDirectoryURLProvider: @escaping () -> URL = { FileManager.default.homeDirectoryForCurrentUser },
         homebrewLinkURLsProvider: @escaping () -> [URL] = {
             [
-                URL(fileURLWithPath: "/opt/homebrew/bin/omniwmctl"),
-                URL(fileURLWithPath: "/usr/local/bin/omniwmctl")
+                URL(fileURLWithPath: "/opt/homebrew/bin/" + AppCLIManager.executableName),
+                URL(fileURLWithPath: "/usr/local/bin/" + AppCLIManager.executableName)
             ]
         }
     ) {
@@ -64,7 +66,7 @@ final class AppCLIManager {
     var bundledCLIURL: URL {
         bundleURLProvider()
             .appendingPathComponent("Contents/MacOS", isDirectory: true)
-            .appendingPathComponent("omniwmctl", isDirectory: false)
+            .appendingPathComponent(Self.executableName, isDirectory: false)
     }
 
     func exposureStatus() -> AppCLIExposureStatus {
@@ -133,7 +135,7 @@ final class AppCLIManager {
 
     private func preferredUserLinkURL() -> URL {
         preferredUserBinDirectory()
-            .appendingPathComponent("omniwmctl", isDirectory: false)
+            .appendingPathComponent(Self.executableName, isDirectory: false)
     }
 
     private func preferredUserBinDirectory() -> URL {

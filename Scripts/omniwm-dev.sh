@@ -2,8 +2,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEV_APP_NAME="${OMNIWM_DEV_APP_NAME:-OmniWM Dev}"
-DEV_BUNDLE_ID="com.barut.OmniWM.dev"
+DEV_APP_NAME="${OMNIWM_DEV_APP_NAME:-OmniHW}"
+DEV_BUNDLE_ID="com.hanswug.OmniHW"
+UPSTREAM_DEV_BUNDLE_ID="com.barut.OmniWM.dev"
 DEV_IDENTITY="${OMNIWM_SIGNING_IDENTITY:-OmniWM Dev}"
 INSTALL_DIR="${OMNIWM_DEV_INSTALL_DIR:-$HOME/Applications}"
 RELEASE_APP="${OMNIWM_RELEASE_APP:-/Applications/OmniWM.app}"
@@ -39,7 +40,7 @@ PYTHON
 }
 
 quit_other_copies() {
-  osascript -l JavaScript - "${1:-}" "$RELEASE_BUNDLE_ID" "$DEV_BUNDLE_ID" <<'JAVASCRIPT'
+  osascript -l JavaScript - "${1:-}" "$RELEASE_BUNDLE_ID" "$DEV_BUNDLE_ID" "$UPSTREAM_DEV_BUNDLE_ID" <<'JAVASCRIPT'
 ObjC.import("AppKit");
 function run(args) {
     const keepPath = ObjC.unwrap($(args[0]).stringByStandardizingPath.stringByResolvingSymlinksInPath);
@@ -64,7 +65,7 @@ JAVASCRIPT
 wait_for_no_other_omniwm() {
   local keep_pid="${1:-0}" pids status attempt
   for ((attempt = 0; attempt < 40; attempt++)); do
-    if pids="$(pgrep -x OmniWM)"; then
+    if pids="$(pgrep -x 'OmniWM|OmniHW')"; then
       [ "$pids" = "$keep_pid" ] && return 0
     else
       status=$?
@@ -83,7 +84,7 @@ seed_settings() {
     *) config_base="$HOME/.config" ;;
   esac
   local source="$config_base/omniwm/settings.luau"
-  local destination="$config_base/omniwm-dev"
+  local destination="$config_base/omnihw"
   if [ ! -e "$destination" ]; then
     mkdir -p "$destination"
     if [ -f "$source" ]; then

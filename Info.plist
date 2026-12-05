@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>OmniWM</string>
+	<string>OmniHW</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>OmniWM</string>
+	<string>OmniHW</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.barut.OmniWM</string>
+	<string>com.hanswug.OmniHW</string>
 	<key>CFBundleName</key>
-	<string>OmniWM</string>
+	<string>OmniHW</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

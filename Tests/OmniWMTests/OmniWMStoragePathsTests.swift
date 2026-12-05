@@ -3,16 +3,25 @@
 
 import Foundation
 @testable import OmniWM
+import OmniWMIPC
 import XCTest
 
 final class OmniWMStoragePathsTests: XCTestCase {
+    func testTheIPCSocketLivesInOmniHWsOwnSupportFolder() throws {
+        try XCTSkipIf(getenv(IPCSocketPath.environmentKey) != nil, "the socket override is set")
+        let socket = URL(fileURLWithPath: IPCSocketPath.resolvedPath())
+        XCTAssertEqual(socket.deletingLastPathComponent().lastPathComponent, "com.hanswug.OmniHW")
+        XCTAssertEqual(socket.deletingLastPathComponent().deletingLastPathComponent(), URL.applicationSupportDirectory)
+    }
+
     func testOnlySupportedDevBundleUsesDevDirectories() {
         let home = URL(fileURLWithPath: "/Users/contributor", isDirectory: true)
         let cases: [(String?, String)] = [
             (nil, "omniwm"),
             ("com.barut.OmniWM", "omniwm"),
             ("com.example.Other.dev", "omniwm"),
-            ("com.barut.OmniWM.dev", "omniwm-dev")
+            ("com.barut.OmniWM.dev", "omniwm-dev"),
+            ("com.hanswug.OmniHW", "omnihw")
         ]
 
         for (bundleIdentifier, directory) in cases {

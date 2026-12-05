@@ -62,7 +62,7 @@ enum ConflictingWindowManager: CaseIterable, Equatable {
     var bundleIdentifiers: [String] {
         switch self {
         case .omniWM:
-            ["com.barut.OmniWM"]
+            ["com.barut.OmniWM", "com.barut.OmniWM.dev"]
         case .aeroSpace:
             ["bobko.aerospace", "bobko.aerospace.debug"]
         case .amethyst:

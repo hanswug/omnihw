@@ -34,8 +34,8 @@ struct LauncherHelperExecutable: Sendable {
 
     private static func bundledExecutable() throws -> URL {
         let candidates = [
-            Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("omniwmctl"),
-            Bundle.module.bundleURL.deletingLastPathComponent().appendingPathComponent("omniwmctl")
+            Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent(AppCLIManager.executableName),
+            Bundle.module.bundleURL.deletingLastPathComponent().appendingPathComponent(AppCLIManager.executableName)
         ]
         guard let executable = candidates.compactMap({ $0 }).first(where: {
             FileManager.default.isExecutableFile(atPath: $0.path)

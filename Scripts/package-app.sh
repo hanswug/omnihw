@@ -4,8 +4,10 @@ set -euo pipefail
 CONFIG="${1:-release}"
 SIGN_AND_NOTARIZE="${2:-true}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_NAME="${OMNIWM_APP_NAME:-OmniWM}"
-BUNDLE_ID="${OMNIWM_BUNDLE_ID:-com.barut.OmniWM}"
+APP_NAME="${OMNIWM_APP_NAME:-OmniHW}"
+BUNDLE_ID="${OMNIWM_BUNDLE_ID:-com.hanswug.OmniHW}"
+APP_EXECUTABLE_NAME="OmniHW"
+CLI_NAME="omnihwctl"
 CANARY_TAG="${OMNIWM_CANARY_TAG:-}"
 if [[ -n "$CANARY_TAG" && ! "$CANARY_TAG" =~ ^canary-[0-9]{8}-[0-9]{4}-[0-9]+-[0-9]+$ ]]; then
   echo "package-app: invalid Canary release tag" >&2
@@ -46,15 +48,15 @@ rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR/Contents/MacOS"
 mkdir -p "$APP_DIR/Contents/Resources"
 
-cp "$EXECUTABLE" "$APP_DIR/Contents/MacOS/OmniWM"
-cp "$CLI_EXECUTABLE" "$APP_DIR/Contents/MacOS/omniwmctl"
+cp "$EXECUTABLE" "$APP_DIR/Contents/MacOS/$APP_EXECUTABLE_NAME"
+cp "$CLI_EXECUTABLE" "$APP_DIR/Contents/MacOS/$CLI_NAME"
 cp "$ROOT_DIR/Info.plist" "$APP_DIR/Contents/Info.plist"
 if command -v plutil >/dev/null 2>&1; then
   plutil -replace OMNIWMGitHash -string "$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo SNAPSHOT)" "$APP_DIR/Contents/Info.plist"
   if [[ -n "$CANARY_TAG" ]]; then
     plutil -replace OMNIWMCanaryTag -string "$CANARY_TAG" "$APP_DIR/Contents/Info.plist"
   fi
-  if [ "$APP_NAME" != "OmniWM" ] || [ "$BUNDLE_ID" != "com.barut.OmniWM" ]; then
+  if [ "$APP_NAME" != "OmniHW" ] || [ "$BUNDLE_ID" != "com.hanswug.OmniHW" ]; then
     plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$APP_DIR/Contents/Info.plist"
     plutil -replace CFBundleName -string "$APP_NAME" "$APP_DIR/Contents/Info.plist"
     plutil -replace CFBundleDisplayName -string "$APP_NAME" "$APP_DIR/Contents/Info.plist"
@@ -78,15 +80,15 @@ fi
 if [ "$SIGN_AND_NOTARIZE" = "true" ]; then
   echo "Signing $APP_DIR with hardened runtime..."
   codesign --force --options runtime --sign "$SIGNING_IDENTITY" --timestamp "$APP_DIR/Contents/Frameworks/libOmniWMNowPlaying.dylib"
-  codesign --force --options runtime --sign "$SIGNING_IDENTITY" --timestamp "$APP_DIR/Contents/MacOS/omniwmctl"
-  codesign --force --options runtime --entitlements "$ENTITLEMENTS" --sign "$SIGNING_IDENTITY" --timestamp "$APP_DIR/Contents/MacOS/OmniWM"
+  codesign --force --options runtime --sign "$SIGNING_IDENTITY" --timestamp "$APP_DIR/Contents/MacOS/$CLI_NAME"
+  codesign --force --options runtime --entitlements "$ENTITLEMENTS" --sign "$SIGNING_IDENTITY" --timestamp "$APP_DIR/Contents/MacOS/$APP_EXECUTABLE_NAME"
   codesign --force --options runtime --entitlements "$ENTITLEMENTS" --sign "$SIGNING_IDENTITY" --timestamp "$APP_DIR"
 
   echo "Verifying signature..."
   codesign --verify --verbose "$APP_DIR"
 
   echo "Creating ZIP for notarization..."
-  ZIP_PATH="$ROOT_DIR/dist/OmniWM.zip"
+  ZIP_PATH="$ROOT_DIR/dist/$APP_NAME.zip"
   rm -f "$ZIP_PATH"
   ditto -c -k --keepParent "$APP_DIR" "$ZIP_PATH"
 
@@ -113,8 +115,8 @@ elif [ "$SIGN_AND_NOTARIZE" = "dev" ]; then
   fi
   echo "Signing $APP_DIR for development (identity: $IDENTITY)..."
   codesign --force --sign "$IDENTITY" "$APP_DIR/Contents/Frameworks/libOmniWMNowPlaying.dylib"
-  codesign --force --sign "$IDENTITY" "$APP_DIR/Contents/MacOS/omniwmctl"
-  codesign --force --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" "$APP_DIR/Contents/MacOS/OmniWM"
+  codesign --force --sign "$IDENTITY" "$APP_DIR/Contents/MacOS/$CLI_NAME"
+  codesign --force --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" "$APP_DIR/Contents/MacOS/$APP_EXECUTABLE_NAME"
   codesign --force --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" "$APP_DIR"
   codesign --verify --verbose "$APP_DIR"
   echo "Done. Launch with 'open $APP_DIR' so LaunchServices assigns the app identity."
