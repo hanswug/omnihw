@@ -116,11 +116,99 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try fixture.shownColumns(), Array(0 ..< visibleCount))
     }
 
+    func testARuleWidthThatDoesNotFitBesideItsPageMatesOpensOnTheNextPageAndStaysThere() throws {
+        let ruleSpan = 0.6
+        let fixture = try makeFixture(visibleCount: 3, windowCount: 2, minimumFraction: 0.25)
+        try fixture.focusColumn(1)
+        let rule = try fixture.addWindow(id: 960, ruleSpan: ruleSpan)
+        try fixture.settle()
+        let ruleColumn = try fixture.columnIndex(of: rule)
+        XCTAssertEqual(try fixture.pages(), [0 ..< ruleColumn, ruleColumn ..< ruleColumn + 1])
+
+        try fixture.focusColumn(ruleColumn)
+        try fixture.addWindow(id: 961)
+        try fixture.settle()
+
+        XCTAssertEqual(try fixture.columnIndex(of: rule), ruleColumn)
+        XCTAssertEqual(try fixture.pages(), [0 ..< ruleColumn, ruleColumn ..< ruleColumn + 2])
+        XCTAssertEqual(try fixture.shownColumns(), Array(ruleColumn ..< ruleColumn + 2))
+        XCTAssertEqual(
+            try fixture.width(ofColumn: ruleColumn), try fixture.proportionalSpan(ruleSpan), accuracy: fixture.pixel
+        )
+    }
+
+    func testAResizedColumnKeepsItsWidthAndPushesTheOverflowPageByPage() throws {
+        let visibleCount = 3
+        let resizedSpan = 0.6
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 3 * visibleCount, minimumFraction: 0.25)
+        let resized = visibleCount + 1
+        XCTAssertEqual(try fixture.pages(), evenPages(columnCount: 3 * visibleCount, visibleCount: visibleCount))
+        try fixture.focusColumn(resized)
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.setContainerPrimarySpan(.setProportion(resizedSpan * 100)))
+        try fixture.settle()
+
+        try fixture.addWindow(id: 960)
+        try fixture.settle()
+
+        let columnCount = 3 * visibleCount + 1
+        XCTAssertEqual(
+            try fixture.pages(),
+            [
+                0 ..< visibleCount,
+                visibleCount ..< resized + 1,
+                resized + 1 ..< resized + 1 + visibleCount,
+                resized + 1 + visibleCount ..< columnCount
+            ]
+        )
+        XCTAssertEqual(try fixture.shownColumns(), Array(visibleCount ..< resized + 1))
+        XCTAssertEqual(
+            try fixture.width(ofColumn: resized), try fixture.proportionalSpan(resizedSpan), accuracy: fixture.pixel
+        )
+    }
+
+    func testBalanceForgetsAChosenWidth() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 2 * visibleCount, minimumFraction: 0.25)
+        try fixture.focusColumn(visibleCount)
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.setContainerPrimarySpan(.setProportion(60)))
+        try fixture.settle()
+        try fixture.addWindow(id: 960)
+        try fixture.settle()
+        let even = evenPages(columnCount: 2 * visibleCount + 1, visibleCount: visibleCount)
+        XCTAssertNotEqual(try fixture.pages(), even)
+
+        fixture.controller.niriLayoutHandler.balanceSizes()
+        try fixture.settle()
+
+        XCTAssertEqual(try fixture.pages(), even)
+    }
+
+    func testAVisibleContainersChangeRecutsAndFillsEveryPageAndKeepsAChosenWidth() throws {
+        let fixture = try makeFixture(visibleCount: 3, windowCount: 5, defaultSpan: nil)
+        try fixture.focusColumn(0)
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.setContainerPrimarySpan(.setProportion(30)))
+        try fixture.settle()
+        let visibleCount = 2
+
+        fixture.controller.settings.niri.visibleContainerCount = visibleCount
+        fixture.controller.applyNiriVisibleContainerSettings()
+        try fixture.settle()
+
+        let pages = evenPages(columnCount: fixture.tokens.count, visibleCount: visibleCount)
+        XCTAssertEqual(try fixture.pages(), pages)
+        for page in pages {
+            XCTAssertEqual(try fixture.filledSpan(of: page), try fixture.workingSpan(), accuracy: fixture.pixel)
+        }
+        XCTAssertEqual(try fixture.width(ofColumn: 0), try fixture.proportionalSpan(0.3), accuracy: fixture.pixel)
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }
 
-    private func makeFixture(visibleCount: Int, windowCount: Int) throws -> PageFillFixture {
+    private func makeFixture(
+        visibleCount: Int, windowCount: Int, minimumFraction: CGFloat? = nil, defaultSpan: Double? = 0.4
+    ) throws -> PageFillFixture {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("OmniWMNiriPageFillTests-\(UUID().uuidString)", isDirectory: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: root) }
@@ -142,7 +230,7 @@ final class NiriPageFillTests: XCTestCase {
         settings.niri.visibleContainerCount = visibleCount
         settings.niri.fitToVisibleContainerCount = true
         settings.niri.shrinkToFit = true
-        settings.niri.defaultContainerPrimarySpan = 0.4
+        settings.niri.defaultContainerPrimarySpan = defaultSpan
         let monitor = Monitor(
             id: .init(displayId: displayId), displayId: displayId, frame: monitorFrame, visibleFrame: monitorFrame,
             hasNotch: false, name: "Page Fill"
@@ -162,6 +250,9 @@ final class NiriPageFillTests: XCTestCase {
         let workspaceId = try XCTUnwrap(controller.workspaceManager.workspaceId(named: "1"))
         XCTAssertTrue(controller.workspaceManager.setActiveWorkspace(workspaceId, on: monitor.id))
         let fixture = PageFillFixture(controller: controller, workspaceId: workspaceId, monitor: monitor)
+        if let minimumFraction {
+            fixture.minimumWidth = try fixture.workingSpan() * minimumFraction
+        }
         for index in 0 ..< windowCount {
             try fixture.addWindow(id: 950 + index)
         }
@@ -178,6 +269,7 @@ private final class PageFillFixture {
     let workspaceId: WorkspaceDescriptor.ID
     let monitor: Monitor
     var tokens: [WindowToken] = []
+    var minimumWidth: CGFloat?
 
     init(controller: WMController, workspaceId: WorkspaceDescriptor.ID, monitor: Monitor) {
         self.controller = controller
@@ -189,14 +281,46 @@ private final class PageFillFixture {
         1 / (controller.niriEngine?.displayScale(in: workspaceId) ?? 1)
     }
 
-    func addWindow(id: Int) throws {
-        tokens.append(controller.workspaceManager.addWindow(
+    @discardableResult
+    func addWindow(id: Int, ruleSpan: Double? = nil) throws -> WindowToken {
+        let token = controller.workspaceManager.addWindow(
             AXWindowRef(element: AXUIElementCreateApplication(pid_t(id)), windowId: id),
             pid: pid_t(id),
             windowId: id,
-            to: workspaceId
-        ))
+            to: workspaceId,
+            ruleEffects: ManagedWindowRuleEffects(minWidth: minimumWidth.map(Double.init), minHeight: nil),
+            admissionHints: ManagedWindowAdmissionHints(initialNiriContainerPrimarySpan: ruleSpan)
+        )
+        tokens.append(token)
         _ = try frames()
+        return token
+    }
+
+    func columnIndex(of token: WindowToken) throws -> Int {
+        let columns = try XCTUnwrap(controller.niriEngine).columns(in: workspaceId)
+        return try XCTUnwrap(columns.firstIndex { $0.windowNodes.contains { $0.token == token } })
+    }
+
+    func width(ofColumn index: Int) throws -> CGFloat {
+        try XCTUnwrap(controller.niriEngine).columns(in: workspaceId)[index].settledWidth
+    }
+
+    func proportionalSpan(_ proportion: Double) throws -> CGFloat {
+        let gap = controller.niriInteractionGeometry(for: monitor).innerGap
+        return (try workingSpan() - gap) * CGFloat(proportion) - gap
+    }
+
+    func pages() throws -> [Range<Int>] {
+        let engine = try XCTUnwrap(controller.niriEngine)
+        let geometry = controller.niriInteractionGeometry(for: monitor)
+        return engine.pageCut(
+            engine.projectedColumns(in: workspaceId).filter { !$0.windows.isEmpty },
+            visibleCount: engine.pageVisibleCount(in: workspaceId),
+            geometry: NiriSizingGeometry(
+                workingFrame: geometry.workingFrame, gaps: geometry.innerGap, orientation: .horizontal
+            ),
+            in: workspaceId
+        ).pages
     }
 
     func focusColumn(_ index: Int) throws {

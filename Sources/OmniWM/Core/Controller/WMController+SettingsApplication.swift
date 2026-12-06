@@ -180,9 +180,6 @@ extension WMController {
     func applyNiriVisibleContainerSettings() {
         updateNiriConfig(visibleContainerCount: settings.niri.visibleContainerCount)
         applyNiriStripPolicies()
-        if settings.niri.fitToVisibleContainerCount {
-            rebalanceNiriSizesForVisibleContainerCountChange()
-        }
         noteVisibleContainersChanged()
     }
 

@@ -28,6 +28,7 @@ extension NiriLayoutHandler {
                 preferredFocusToken: preferredFocusToken
             )
         }
+        pass.engine.keepChosenOpeningSpans(in: pass.wsId)
         for window in pass.windows {
             pass.engine.updateWindowConstraints(
                 for: window.token,
@@ -86,11 +87,15 @@ extension NiriLayoutHandler {
     private func sizingStateForMissingWindow(
         _ token: WindowToken, pass: NiriLayoutPass, controller: WMController
     ) -> NiriContainerSizingState? {
-        if let kept = keptPrimarySpanSizingState(for: token, pass: pass) { return kept }
+        if let kept = keptPrimarySpanSizingState(for: token, pass: pass) {
+            pass.engine.noteChosenOpeningSpan(token)
+            return kept
+        }
         if let detached = controller.workspaceManager.restoreIntent(for: token)?.detachedNiriContainerSizingState {
             return detached
         }
         if let initial = controller.workspaceManager.admissionHints(for: token)?.initialNiriContainerPrimarySpan {
+            pass.engine.noteChosenOpeningSpan(token)
             return pass.engine.initialContainerSizingState(for: CGFloat(initial))
         }
         return nil

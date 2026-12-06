@@ -21,6 +21,7 @@ class NiriContainer: NiriNode {
     var savedWidth: ProportionalSize?
 
     var hasManualSingleWindowWidthOverride: Bool = false
+    var keepsChosenPrimarySpan = false
     var isLiveDropSpace = false
     struct LiveSlotSpan: Equatable {
         let span: CGFloat

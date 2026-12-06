@@ -254,6 +254,7 @@ extension NiriLayoutEngine {
         workspace.manualHeightColumnCount = nil
         for projectedColumn in columns {
             _ = releaseShrinkToFit(projectedColumn.column, in: workspace)
+            projectedColumn.column.keepsChosenPrimarySpan = false
         }
 
         let resolvedWidth = configuredContainerResetPrimarySpan(in: workspaceId)

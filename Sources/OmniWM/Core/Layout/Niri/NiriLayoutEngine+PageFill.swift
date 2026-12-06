@@ -42,14 +42,20 @@ extension NiriLayoutEngine {
         geometry: NiriSizingGeometry,
         in workspaceId: WorkspaceDescriptor.ID
     ) -> NiriPageCut {
-        let minimums = columns.map {
+        let latest = states[workspaceId]?.latestChosenColumnId
+        let needed = columns.map { column in
             constrainedProjectedPrimarySpan(
-                0, for: $0, workingFrame: geometry.workingFrame, gap: geometry.gaps, orientation: geometry.orientation
+                column.column.keepsChosenPrimarySpan && column.column.id == latest
+                    ? rawProjectedPrimarySpan(
+                        for: column, workingFrame: geometry.workingFrame, gap: geometry.gaps,
+                        orientation: geometry.orientation
+                    ) : 0,
+                for: column, workingFrame: geometry.workingFrame, gap: geometry.gaps, orientation: geometry.orientation
             )
         }
         let frame = geometry.workingFrame
         return NiriPageCut(
-            minimumSpans: minimums,
+            minimumSpans: needed,
             visibleCount: visibleCount,
             workingSpan: geometry.orientation == .horizontal ? frame.width : frame.height,
             gap: geometry.gaps,
@@ -86,7 +92,11 @@ extension NiriLayoutEngine {
         context: NiriInteractionContext,
         workspace: NiriWorkspaceState
     ) {
-        guard let targets = shrinkToFitTargets(page, resizedIndex: nil, context: context) else { return }
+        let latest = workspace.latestChosenColumnId
+        guard let targets = keepingChosenSpans(page, { $0.keepsChosenPrimarySpan }, context: context)
+            ?? keepingChosenSpans(page, { $0.keepsChosenPrimarySpan && $0.id == latest }, context: context)
+            ?? shrinkToFitTargets(page, resizedIndex: nil, context: context)
+        else { return }
         for index in page.indices {
             let column = page[index].column
             switch context.orientation {
@@ -101,6 +111,57 @@ extension NiriLayoutEngine {
             }
             workspace.shrinkToFitColumnIds.insert(column.id)
         }
+    }
+
+    private func keepingChosenSpans(
+        _ page: [NiriProjectedColumn], _ keeps: (NiriContainer) -> Bool, context: NiriInteractionContext
+    ) -> [CGFloat]? {
+        let chosen = page.indices.filter { keeps(page[$0].column) }
+        guard !chosen.isEmpty, chosen.count < page.count else { return nil }
+        let constrained = { (span: CGFloat, index: Int) -> CGFloat in
+            self.constrainedProjectedPrimarySpan(
+                span, for: page[index], workingFrame: context.workingFrame, gap: context.gaps,
+                orientation: context.orientation
+            )
+        }
+        let raw = page.map {
+            rawProjectedPrimarySpan(
+                for: $0, workingFrame: context.workingFrame, gap: context.gaps, orientation: context.orientation
+            )
+        }
+        let available = context.primarySpan - CGFloat(page.count + 1) * context.gaps
+        var targets = raw
+        var budget = available
+        for index in chosen {
+            targets[index] = constrained(raw[index], index)
+            budget -= targets[index]
+        }
+        let others = page.indices.filter { !chosen.contains($0) }
+        guard Self.shareProportionally(others, raw: raw, budget: budget, into: &targets, constrained: constrained),
+              targets.reduce(0, +) <= available + available.ulp * CGFloat(page.count * 4)
+        else { return nil }
+        return targets
+    }
+
+    func keepChosenPrimarySpan(of column: NiriContainer, in workspaceId: WorkspaceDescriptor.ID) {
+        column.keepsChosenPrimarySpan = true
+        ensureState(for: workspaceId).latestChosenColumnId = column.id
+    }
+
+    func noteChosenOpeningSpan(_ token: WindowToken) {
+        chosenOpeningWindows.insert(token)
+    }
+
+    func keepChosenOpeningSpans(in workspaceId: WorkspaceDescriptor.ID) {
+        assertSanctionedMutation()
+        guard !chosenOpeningWindows.isEmpty else { return }
+        for token in chosenOpeningWindows {
+            guard let column = findNode(for: token, in: workspaceId)?.parent as? NiriContainer,
+                  column.windowNodes.count == 1
+            else { continue }
+            keepChosenPrimarySpan(of: column, in: workspaceId)
+        }
+        chosenOpeningWindows.removeAll()
     }
 
     private func releasePageFit(

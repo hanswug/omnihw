@@ -71,9 +71,6 @@ struct MonitorNiriSettingsSection: View {
                             $0.visibleContainerCount = Int(newValue)
                         }
                     }
-                    if newValue > 0, let display = monitor.monitor {
-                        controller.rebalanceNiriSizesForVisibleContainerCountChange(on: display.id)
-                    }
                 },
                 onReset: {
                     updateSetting {

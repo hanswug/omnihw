@@ -115,6 +115,7 @@ final class NiriWorkspaceState {
     var manualWidthColumnCount: Int?
     var manualHeightColumnCount: Int?
     var shrinkToFitColumnIds: Set<NodeId> = []
+    var latestChosenColumnId: NodeId?
     var shrinkToFitGeometry: NiriShrinkToFitGeometry?
     var autoFitRequested = false
     var autoFitBasis: NiriAutoFitBasis?

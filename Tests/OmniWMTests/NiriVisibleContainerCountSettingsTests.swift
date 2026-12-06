@@ -122,43 +122,6 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         }
     }
 
-    func testAVisibleContainersChangeLeavesFittedColumnsAsDrawnOnlyWhileSizesAreKept() throws {
-        let storedSpans: [CGFloat] = [0.3, 0.2]
-        let newCount = 2
-        for keepsSizes in [false, true] {
-            let fixture = try makeFixture { niri in
-                niri.defaultContainerPrimarySpan = nil
-                niri.visibleContainerCount = 3
-                niri.fitToVisibleContainerCount = true
-            }
-            let settings = fixture.controller.settings.niri
-            fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.leftWorkspaceId) {
-                for (column, span) in zip(fixture.engine.columns(in: fixture.leftWorkspaceId), storedSpans) {
-                    column.width = .proportion(span)
-                    column.cachedWidth = 0
-                }
-            }
-            let fitted = drawnWidths(fixture)
-            XCTAssertTrue(fixture.engine.columns(in: fixture.leftWorkspaceId).allSatisfy { $0.fittedWidth != nil })
-            settings.keepSizesOnSettingsChange = keepsSizes
-
-            settings.visibleContainerCount = newCount
-            fixture.controller.applyNiriVisibleContainerSettings()
-
-            let drawn = drawnWidths(fixture)
-            if keepsSizes {
-                XCTAssertEqual(drawn, fitted)
-                XCTAssertEqual(widths(fixture).left, storedSpans)
-            } else {
-                XCTAssertNotEqual(drawn, fitted)
-                XCTAssertEqual(
-                    widths(fixture).left,
-                    Array(repeating: 1 / CGFloat(newCount), count: storedSpans.count)
-                )
-            }
-        }
-    }
-
     func testTheSetVisibleContainersCommandMatchesChoosingTheCountInSettings() throws {
         let command = try makeFixture { $0.defaultContainerPrimarySpan = nil }
         let slider = try makeFixture { $0.defaultContainerPrimarySpan = nil }
@@ -178,9 +141,10 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         XCTAssertEqual(settings.visibleContainerCount, count)
         XCTAssertEqual(command.engine.effectiveSettings(for: command.leftMonitor.id).visibleContainerCount, count)
         XCTAssertTrue(command.engine.effectiveSettings(for: command.leftMonitor.id).fitsVisibleContainerCount)
-        XCTAssertEqual(widths(command).left, widths(slider).left)
-        XCTAssertEqual(widths(command).right, widths(slider).right)
-        XCTAssertEqual(widths(command).left, [1 / CGFloat(count), 1 / CGFloat(count)])
+        XCTAssertEqual(
+            command.engine.effectiveSettings(for: command.leftMonitor.id),
+            slider.engine.effectiveSettings(for: slider.leftMonitor.id)
+        )
     }
 
     func testTheSetVisibleContainersCommandChangesNothingWhenTheCountIsAlreadySet() throws {
@@ -215,8 +179,6 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         let right = fixture.engine.effectiveSettings(for: fixture.rightMonitor.id).visibleContainerCount
         XCTAssertEqual(left, overrideCount)
         XCTAssertEqual(right, globalCount)
-        XCTAssertEqual(widths(fixture).left, [1 / CGFloat(overrideCount), 1 / CGFloat(overrideCount)])
-        XCTAssertEqual(widths(fixture).right, [1 / CGFloat(globalCount), 1 / CGFloat(globalCount)])
     }
 
     func testTheSetVisibleContainersCommandKeepsSizesWhenSettingsChangesKeepThem() throws {

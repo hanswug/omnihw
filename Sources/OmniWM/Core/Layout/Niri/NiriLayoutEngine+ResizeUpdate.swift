@@ -147,6 +147,7 @@ extension NiriLayoutEngine {
         let currentSpan = horizontal ? column.cachedWidth : column.cachedHeight
         guard span != currentSpan else { return false }
         beginManualPrimarySpanResize(column, in: resize.workspaceId, orientation: resize.orientation)
+        keepChosenPrimarySpan(of: column, in: resize.workspaceId)
         applyPrimarySpanResize(span, to: column, orientation: resize.orientation)
         if leadingEdge, let originalOffset = resize.originalViewOffset {
             viewportState { state in

@@ -95,7 +95,7 @@ extension NiriLayoutEngine {
         return targets
     }
 
-    private static func shareProportionally(
+    static func shareProportionally(
         _ indices: [Int],
         raw: [CGFloat],
         budget: CGFloat,

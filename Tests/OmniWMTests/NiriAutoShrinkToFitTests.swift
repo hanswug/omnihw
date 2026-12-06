@@ -366,7 +366,7 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(frames[2].minX, monitorFrame.width - sidePadding)
     }
 
-    func testARefusingNeighbourFitsWithFewerColumnsThanVisibleContainers() throws {
+    func testARefusingNeighbourOfAChosenWidthMovesToTheNextPage() throws {
         let fixture = try makeFixture(windowCount: 2, visibleContainerCount: 3)
         fixture.controller.settings.niri.shrinkToFit = true
         fixture.controller.updateNiriConfig(shrinkToFit: true)
@@ -379,9 +379,11 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
         learnMinimumWidth(refusedWidth, for: fixture.tokens[1], fixture: fixture)
 
         let frames = try settledFrames(fixture)
-        XCTAssertGreaterThanOrEqual(frames[1].width, refusedWidth)
+        let columns = try XCTUnwrap(fixture.controller.niriEngine).columns(in: fixture.workspaceId)
+        XCTAssertFalse(columns[0].isParked)
+        XCTAssertTrue(columns[1].isParked)
         XCTAssertEqual(frames[0].minX, sidePadding, accuracy: try pixel(fixture))
-        XCTAssertEqual(frames[1].maxX, monitorFrame.width - sidePadding, accuracy: try pixel(fixture))
+        XCTAssertEqual(frames[0].maxX, monitorFrame.width - sidePadding, accuracy: try pixel(fixture))
     }
 
     func testARefusalIsFittedInTheLayoutPassThatLearnsIt() throws {
@@ -726,12 +728,17 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
                 target: .window(handle)
             ))
         }
+        let engine = try XCTUnwrap(fixture.controller.niriEngine)
+        fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.workspaceId) {
+            for column in engine.columns(in: fixture.workspaceId) {
+                column.keepsChosenPrimarySpan = false
+            }
+        }
         fixture.controller.workspaceManager.withNiriViewportState(for: fixture.workspaceId) { state in
             state.activeColumnIndex = 0
             state.viewOffset = -innerGap
             state.clearOffsetTransition()
         }
-        let engine = try XCTUnwrap(fixture.controller.niriEngine)
         let first = try XCTUnwrap(engine.findNode(for: fixture.tokens[0], in: fixture.workspaceId))
         _ = fixture.controller.workspaceManager.commitWorkspaceSelection(
             nodeId: first.id,

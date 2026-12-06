@@ -230,6 +230,7 @@ extension NiriLayoutEngine {
         assertSanctionedMutation()
         guard !presetContainerPrimarySpans.isEmpty else { return }
         beginManualPrimarySpanResize(column, in: context.workspaceId, orientation: context.orientation)
+        keepChosenPrimarySpan(of: column, in: context.workspaceId)
         if context.orientation == .vertical {
             toggleContainerHeight(
                 column,
@@ -278,6 +279,7 @@ extension NiriLayoutEngine {
     ) {
         assertSanctionedMutation()
         beginManualPrimarySpanResize(column, in: context.workspaceId, orientation: context.orientation)
+        keepChosenPrimarySpan(of: column, in: context.workspaceId)
         switch context.orientation {
         case .horizontal:
             applyColumnWidth(column, width: span, presetIndex: presetIndex, context: context, state: &state)
@@ -349,6 +351,7 @@ extension NiriLayoutEngine {
     ) {
         assertSanctionedMutation()
         beginManualPrimarySpanResize(column, in: context.workspaceId, orientation: context.orientation)
+        keepChosenPrimarySpan(of: column, in: context.workspaceId)
         let horizontal = context.orientation == .horizontal
         let currentSpec = horizontal
             ? (column.isFullWidth ? .proportion(1) : column.width)
