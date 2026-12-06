@@ -202,12 +202,73 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try fixture.width(ofColumn: 0), try fixture.proportionalSpan(0.3), accuracy: fixture.pixel)
     }
 
+    func testALearnedMinimumRecutsThePages() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: visibleCount)
+        XCTAssertEqual(try fixture.pages(), [0 ..< visibleCount])
+        let minimum = try fixture.workingSpan() * 0.4
+        let engine = try XCTUnwrap(fixture.controller.niriEngine)
+        for column in engine.columns(in: fixture.workspaceId) {
+            for window in column.windowNodes {
+                fixture.controller.workspaceManager.setCachedConstraints(
+                    WindowSizeConstraints(
+                        minSize: CGSize(width: minimum, height: 1), maxSize: .zero, isFixed: false
+                    ),
+                    for: window.token
+                )
+            }
+        }
+        try fixture.settle()
+        try fixture.settle()
+
+        let pages = try fixture.pages()
+        XCTAssertEqual(pages, [0 ..< 2, 2 ..< visibleCount])
+        for page in pages {
+            XCTAssertEqual(try fixture.filledSpan(of: page), try fixture.workingSpan(), accuracy: fixture.pixel)
+        }
+    }
+
+    func testAHiddenAppsWindowTakesNoPageSlot() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: visibleCount + 1)
+        XCTAssertEqual(try fixture.pages().count, 2)
+        let engine = try XCTUnwrap(fixture.controller.niriEngine)
+        let hiddenColumn = 1
+        let hidden = try XCTUnwrap(engine.columns(in: fixture.workspaceId)[hiddenColumn].windowNodes.first).token
+
+        fixture.controller.workspaceManager.setAppHidden(true, pid: hidden.pid, source: .ax)
+        try fixture.settle()
+
+        let visible = engine.columns(in: fixture.workspaceId).indices.filter { $0 != hiddenColumn }
+        XCTAssertEqual(try fixture.pages(), [0 ..< visible.count])
+        XCTAssertEqual(try fixture.shownColumns().filter { $0 != hiddenColumn }, visible)
+        let innerGap = fixture.controller.niriInteractionGeometry(for: fixture.monitor).innerGap
+        let filled = visible.map { engine.columns(in: fixture.workspaceId)[$0].settledWidth }.reduce(0, +)
+            + CGFloat(visible.count + 1) * innerGap
+        XCTAssertEqual(filled, try fixture.workingSpan(), accuracy: fixture.pixel)
+    }
+
+    func testAPortraitDisplayPagesVertically() throws {
+        let visibleCount = 2
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 3, portrait: true)
+        let pages = evenPages(columnCount: fixture.tokens.count, visibleCount: visibleCount)
+        XCTAssertEqual(try fixture.pages(), pages)
+        for page in pages {
+            XCTAssertEqual(try fixture.filledSpan(of: page), try fixture.workingSpan(), accuracy: fixture.pixel)
+        }
+        XCTAssertEqual(try fixture.shownColumns(), Array(pages[0]))
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }
 
     private func makeFixture(
-        visibleCount: Int, windowCount: Int, minimumFraction: CGFloat? = nil, defaultSpan: Double? = 0.4
+        visibleCount: Int,
+        windowCount: Int,
+        minimumFraction: CGFloat? = nil,
+        defaultSpan: Double? = 0.4,
+        portrait: Bool = false
     ) throws -> PageFillFixture {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("OmniWMNiriPageFillTests-\(UUID().uuidString)", isDirectory: true)
@@ -231,9 +292,17 @@ final class NiriPageFillTests: XCTestCase {
         settings.niri.fitToVisibleContainerCount = true
         settings.niri.shrinkToFit = true
         settings.niri.defaultContainerPrimarySpan = defaultSpan
+        let frame = portrait ? CGRect(x: 0, y: 0, width: monitorFrame.height, height: monitorFrame.width) : monitorFrame
         let monitor = Monitor(
-            id: .init(displayId: displayId), displayId: displayId, frame: monitorFrame, visibleFrame: monitorFrame,
+            id: .init(displayId: displayId), displayId: displayId, frame: frame, visibleFrame: frame,
             hasNotch: false, name: "Page Fill"
+        )
+        let orientation: Monitor.Orientation = portrait ? .vertical : .horizontal
+        settings.monitors.updateOrientationSettings(
+            MonitorOrientationSettings(
+                monitorName: monitor.name, monitorDisplayId: monitor.displayId, orientation: orientation
+            ),
+            for: monitor
         )
         settings.workspaces.configurations = [
             WorkspaceConfiguration(
@@ -250,6 +319,7 @@ final class NiriPageFillTests: XCTestCase {
         let workspaceId = try XCTUnwrap(controller.workspaceManager.workspaceId(named: "1"))
         XCTAssertTrue(controller.workspaceManager.setActiveWorkspace(workspaceId, on: monitor.id))
         let fixture = PageFillFixture(controller: controller, workspaceId: workspaceId, monitor: monitor)
+        fixture.orientation = orientation
         if let minimumFraction {
             fixture.minimumWidth = try fixture.workingSpan() * minimumFraction
         }
@@ -270,6 +340,7 @@ private final class PageFillFixture {
     let monitor: Monitor
     var tokens: [WindowToken] = []
     var minimumWidth: CGFloat?
+    var orientation: Monitor.Orientation = .horizontal
 
     init(controller: WMController, workspaceId: WorkspaceDescriptor.ID, monitor: Monitor) {
         self.controller = controller
@@ -317,7 +388,7 @@ private final class PageFillFixture {
             engine.projectedColumns(in: workspaceId).filter { !$0.windows.isEmpty },
             visibleCount: engine.pageVisibleCount(in: workspaceId),
             geometry: NiriSizingGeometry(
-                workingFrame: geometry.workingFrame, gaps: geometry.innerGap, orientation: .horizontal
+                workingFrame: geometry.workingFrame, gaps: geometry.innerGap, orientation: orientation
             ),
             in: workspaceId
         ).pages
@@ -350,14 +421,16 @@ private final class PageFillFixture {
     }
 
     func workingSpan() throws -> CGFloat {
-        controller.niriInteractionGeometry(for: monitor).workingFrame.width
+        let frame = controller.niriInteractionGeometry(for: monitor).workingFrame
+        return orientation == .horizontal ? frame.width : frame.height
     }
 
     func filledSpan(of page: Range<Int>) throws -> CGFloat {
         let engine = try XCTUnwrap(controller.niriEngine)
         let columns = engine.columns(in: workspaceId)[page]
         let innerGap = controller.niriInteractionGeometry(for: monitor).innerGap
-        return columns.map(\.settledWidth).reduce(0, +) + CGFloat(columns.count + 1) * innerGap
+        return columns.map { $0[keyPath: orientation.settledSpanKeyPath] }.reduce(0, +)
+            + CGFloat(columns.count + 1) * innerGap
     }
 
     func frames() throws -> [WindowToken: CGRect] {
