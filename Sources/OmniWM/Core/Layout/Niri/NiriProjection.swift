@@ -403,6 +403,7 @@ extension NiriLayoutEngine {
             )
 
             projectedState.rebaseOffset(by: -singleOriginOffset)
+            snapGestureToPage(projectedColumns, previous: state, context: context, state: &projectedState)
             projectedState.preservesGestureOffset = effectiveSettings(in: context.workspaceId)
                 .edgeOverscroll != .disabled
             let projectedIndex = projectedState.activeColumnIndex

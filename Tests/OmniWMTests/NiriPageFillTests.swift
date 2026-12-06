@@ -308,6 +308,25 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try fixture.leadingEdge(ofColumn: secondPage[0]), pageStart, accuracy: fixture.pixel)
     }
 
+    func testOneSwipeMovesOnePageWhateverItsSpeed() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 3 * visibleCount)
+        let pageStart = try fixture.leadingEdge(ofColumn: 0)
+        let span = try fixture.workingSpan()
+
+        try fixture.swipe(by: span / 20)
+        XCTAssertEqual(try fixture.shownColumns(), Array(0 ..< visibleCount))
+        XCTAssertEqual(try fixture.leadingEdge(ofColumn: 0), pageStart, accuracy: fixture.pixel)
+
+        try fixture.swipe(by: 3 * span)
+        XCTAssertEqual(try fixture.shownColumns(), Array(visibleCount ..< 2 * visibleCount))
+        XCTAssertEqual(try fixture.leadingEdge(ofColumn: visibleCount), pageStart, accuracy: fixture.pixel)
+
+        try fixture.swipe(by: -3 * span)
+        XCTAssertEqual(try fixture.shownColumns(), Array(0 ..< visibleCount))
+        XCTAssertEqual(try fixture.leadingEdge(ofColumn: 0), pageStart, accuracy: fixture.pixel)
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }
@@ -477,6 +496,25 @@ private final class PageFillFixture {
         let column = try XCTUnwrap(controller.niriEngine).columns(in: workspaceId)[index]
         let token = try XCTUnwrap(column.windowNodes.first).token
         return try XCTUnwrap(try frames()[token]).minX
+    }
+
+    func swipe(by distance: CGFloat) throws {
+        let engine = try XCTUnwrap(controller.niriEngine)
+        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let context = NiriInteractionContext(
+            workspaceId: workspaceId, motion: controller.motionPolicy.snapshot(), workingFrame: geometry.workingFrame,
+            gaps: geometry.innerGap, orientation: orientation
+        )
+        controller.workspaceManager.withEngineMutationScope(in: workspaceId) {
+            controller.workspaceManager.withNiriViewportState(for: workspaceId) { state in
+                let current = Double(state.viewOffset)
+                _ = engine.endProjectedGesture(
+                    state: &state, context: context, currentOffset: current,
+                    projectedOffset: current + Double(distance)
+                )
+            }
+        }
+        try settle()
     }
 
     func shownColumns() throws -> [Int] {

@@ -88,6 +88,37 @@ extension NiriLayoutEngine {
         return true
     }
 
+    func snapGestureToPage(
+        _ projected: [NiriProjectedColumn],
+        previous: ViewportState,
+        context: NiriInteractionContext,
+        state: inout ViewportState
+    ) {
+        let start = projectedActiveColumnIndex(state: previous, columns: projected, in: context.workspaceId)
+        let geometry = context.sizingGeometry
+        guard let current = currentPage(of: projected, activeIndex: start, geometry: geometry, in: context.workspaceId)
+        else { return }
+        let snapped = state.activeColumnIndex
+        var target = start
+        if snapped >= current.columns.upperBound, current.columns.upperBound < projected.count {
+            target = current.columns.upperBound
+        } else if snapped < current.columns.lowerBound {
+            target = currentPage(
+                of: projected, activeIndex: current.columns.lowerBound - 1, geometry: geometry, in: context.workspaceId
+            )?.columns.lowerBound ?? current.columns.lowerBound - 1
+        }
+        state.retargetColumn(
+            to: target, columns: projected.map(\.column), gap: context.gaps, orientation: context.orientation
+        )
+        _ = alignViewportToPage(
+            ofColumnAt: target,
+            in: projected,
+            context: context,
+            state: &state,
+            animationConfig: nil
+        )
+    }
+
     func pageVisibleCount(in workspaceId: WorkspaceDescriptor.ID) -> Int {
         let monitor = states[workspaceId]?.attachedMonitorId.flatMap { monitors[$0] }
         guard monitor?.containsWorkspace(workspaceId) == true else { return visibleContainerCount }
