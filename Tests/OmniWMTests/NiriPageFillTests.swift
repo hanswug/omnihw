@@ -327,6 +327,21 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try fixture.leadingEdge(ofColumn: 0), pageStart, accuracy: fixture.pixel)
     }
 
+    func testCentringCommandsLeaveTheViewOnItsPage() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5)
+        let before = try fixture.frames()
+
+        fixture.controller.niriLayoutHandler.centerColumn()
+        try fixture.settle()
+        XCTAssertEqual(try fixture.frames(), before)
+
+        fixture.controller.niriLayoutHandler.centerVisibleColumns()
+        try fixture.settle()
+        XCTAssertEqual(try fixture.frames(), before)
+        XCTAssertEqual(try fixture.shownColumns(), Array(0 ..< visibleCount))
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }
