@@ -259,6 +259,55 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try fixture.shownColumns(), Array(pages[0]))
     }
 
+    func testFocusWithinAPageNeverMovesTheView() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5)
+        let before = try fixture.frames()
+        for _ in 1 ..< visibleCount {
+            try fixture.focus(.right)
+            XCTAssertEqual(try fixture.frames(), before)
+            XCTAssertEqual(try fixture.shownColumns(), Array(0 ..< visibleCount))
+        }
+    }
+
+    func testFocusAcrossAPageEdgeShowsExactlyTheTargetPage() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5)
+        let pageStart = try fixture.leadingEdge(ofColumn: 0)
+        let widths = try fixture.widths()
+        for _ in 0 ..< visibleCount {
+            try fixture.focus(.right)
+        }
+        XCTAssertEqual(try fixture.shownColumns(), Array(visibleCount ..< fixture.tokens.count))
+        XCTAssertEqual(try fixture.leadingEdge(ofColumn: visibleCount), pageStart, accuracy: fixture.pixel)
+
+        try fixture.focus(.left)
+
+        XCTAssertEqual(try fixture.shownColumns(), Array(0 ..< visibleCount))
+        XCTAssertEqual(try fixture.leadingEdge(ofColumn: 0), pageStart, accuracy: fixture.pixel)
+        XCTAssertEqual(try fixture.widths(), widths)
+    }
+
+    func testFocusAcrossAPageEdgeSkipsAHiddenAppsWindow() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 6)
+        let engine = try XCTUnwrap(fixture.controller.niriEngine)
+        let hiddenColumn = 1
+        let hidden = try XCTUnwrap(engine.columns(in: fixture.workspaceId)[hiddenColumn].windowNodes.first).token
+        fixture.controller.workspaceManager.setAppHidden(true, pid: hidden.pid, source: .ax)
+        try fixture.settle()
+        let visible = engine.columns(in: fixture.workspaceId).indices.filter { $0 != hiddenColumn }
+        let pageStart = try fixture.leadingEdge(ofColumn: visible[0])
+
+        for _ in 0 ..< visibleCount {
+            try fixture.focus(.right)
+        }
+
+        let secondPage = Array(visible[visibleCount...])
+        XCTAssertEqual(try fixture.shownColumns().filter { $0 != hiddenColumn }, secondPage)
+        XCTAssertEqual(try fixture.leadingEdge(ofColumn: secondPage[0]), pageStart, accuracy: fixture.pixel)
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }
@@ -413,6 +462,21 @@ private final class PageFillFixture {
         _ = engine.tickAllColumnAnimations(in: workspaceId, at: .infinity)
         _ = controller.workspaceManager.animationDriver.tick(in: workspaceId, at: .infinity)
         _ = try frames()
+    }
+
+    func focus(_ direction: Direction) throws {
+        XCTAssertEqual(controller.commandHandler.performCommand(.focus(direction)), .executed)
+        try settle()
+    }
+
+    func widths() throws -> [CGFloat] {
+        try XCTUnwrap(controller.niriEngine).columns(in: workspaceId).map(\.settledWidth)
+    }
+
+    func leadingEdge(ofColumn index: Int) throws -> CGFloat {
+        let column = try XCTUnwrap(controller.niriEngine).columns(in: workspaceId)[index]
+        let token = try XCTUnwrap(column.windowNodes.first).token
+        return try XCTUnwrap(try frames()[token]).minX
     }
 
     func shownColumns() throws -> [Int] {

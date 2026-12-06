@@ -301,9 +301,7 @@ extension NiriLayoutEngine {
               !projectedColumns.isEmpty,
               let targetColumn = column(of: node),
               let targetProjectedIndex = projectedColumns.firstIndex(where: { $0.column === targetColumn })
-        else {
-            return
-        }
+        else { return }
 
         withProjectedPrimarySpans(
             projectedColumns,
@@ -329,20 +327,25 @@ extension NiriLayoutEngine {
                 ?? fromContainerIndex.flatMap { durableIndex in
                     projectedColumns.firstIndex(where: { $0.durableIndex == durableIndex })
                 }
-            let settings = effectiveSettings(in: context.workspaceId)
-            projectedState.ensureContainerVisible(
-                containerIndex: targetProjectedIndex,
-                containers: containers,
-                context: context,
-                animate: true,
-                centerMode: settings.centerFocusedColumn,
-                alwaysCenterSingleColumn: settings.alwaysCenterSingleColumn,
-                animationConfig: animationConfig,
-                fromContainerIndex: projectedFromIndex,
-                edges: viewportEdgeRules(in: context.workspaceId),
-                scale: displayScale(in: context.workspaceId),
-                viewFrame: monitorForWorkspace(context.workspaceId)?.frame
-            )
+            if !alignViewportToPage(
+                ofColumnAt: targetProjectedIndex, in: projectedColumns, context: context,
+                state: &projectedState, animationConfig: animationConfig
+            ) {
+                let settings = effectiveSettings(in: context.workspaceId)
+                projectedState.ensureContainerVisible(
+                    containerIndex: targetProjectedIndex,
+                    containers: containers,
+                    context: context,
+                    animate: true,
+                    centerMode: settings.centerFocusedColumn,
+                    alwaysCenterSingleColumn: settings.alwaysCenterSingleColumn,
+                    animationConfig: animationConfig,
+                    fromContainerIndex: projectedFromIndex,
+                    edges: viewportEdgeRules(in: context.workspaceId),
+                    scale: displayScale(in: context.workspaceId),
+                    viewFrame: monitorForWorkspace(context.workspaceId)?.frame
+                )
+            }
             state = projectedState
             state.activeColumnIndex = projectedColumns[targetProjectedIndex].durableIndex
         }

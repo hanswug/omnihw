@@ -63,6 +63,31 @@ extension NiriLayoutEngine {
         )
     }
 
+    func alignViewportToPage(
+        ofColumnAt target: Int,
+        in projected: [NiriProjectedColumn],
+        context: NiriInteractionContext,
+        state: inout ViewportState,
+        animationConfig: SpringConfig?
+    ) -> Bool {
+        guard let page = currentPage(
+            of: projected, activeIndex: target, geometry: context.sizingGeometry, in: context.workspaceId
+        ) else { return false }
+        let containers = projected.map(\.column)
+        let keyPath = context.orientation.settledSpanKeyPath
+        let first = state.containerPosition(
+            at: page.columns.lowerBound, containers: containers, gap: context.gaps, sizeKeyPath: keyPath
+        )
+        let active = state.containerPosition(
+            at: state.activeColumnIndex, containers: containers, gap: context.gaps, sizeKeyPath: keyPath
+        )
+        state.animateToOffset(
+            first - context.gaps - active, motion: context.motion, config: animationConfig,
+            scale: displayScale(in: context.workspaceId)
+        )
+        return true
+    }
+
     func pageVisibleCount(in workspaceId: WorkspaceDescriptor.ID) -> Int {
         let monitor = states[workspaceId]?.attachedMonitorId.flatMap { monitors[$0] }
         guard monitor?.containsWorkspace(workspaceId) == true else { return visibleContainerCount }

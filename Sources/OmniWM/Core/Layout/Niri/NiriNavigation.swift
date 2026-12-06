@@ -228,11 +228,8 @@ extension NiriLayoutEngine {
         let containers = columns(in: context.workspaceId)
         guard !containers.isEmpty else { return }
 
-        guard let container = column(of: node),
-              let targetIdx = columnIndex(of: container, in: context.workspaceId)
-        else {
-            return
-        }
+        guard let container = column(of: node), let targetIdx = columnIndex(of: container, in: context.workspaceId)
+        else { return }
 
         let prevIdx = fromContainerIndex ?? state.activeColumnIndex
 
@@ -246,13 +243,16 @@ extension NiriLayoutEngine {
             previousPosition: previousActiveContainerPosition
         )
 
-        let settings = effectiveSettings(in: context.workspaceId)
+        guard !alignViewportToPage(
+            ofColumnAt: targetIdx, in: projectedColumns(in: context.workspaceId), context: context,
+            state: &state, animationConfig: animationConfig
+        ) else { return }
         state.ensureContainerVisible(
             containerIndex: targetIdx,
             containers: containers,
             context: context,
-            centerMode: settings.centerFocusedColumn,
-            alwaysCenterSingleColumn: settings.alwaysCenterSingleColumn,
+            centerMode: effectiveSettings(in: context.workspaceId).centerFocusedColumn,
+            alwaysCenterSingleColumn: effectiveSettings(in: context.workspaceId).alwaysCenterSingleColumn,
             animationConfig: animationConfig,
             fromContainerIndex: prevIdx,
             edges: viewportEdgeRules(in: context.workspaceId),
