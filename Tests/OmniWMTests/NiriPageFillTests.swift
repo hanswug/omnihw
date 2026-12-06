@@ -80,6 +80,42 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(engine.columns(in: fixture.workspaceId).map(\.settledWidth), filled)
     }
 
+    func testOnceSettledOnlyTheCurrentPagesColumnsAreShown() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5)
+        let firstPage = 0 ..< visibleCount
+        XCTAssertEqual(try fixture.shownColumns(), Array(firstPage))
+
+        try fixture.focusColumn(visibleCount)
+        try fixture.addWindow(id: 960)
+        try fixture.settle()
+
+        let columnCount = try XCTUnwrap(fixture.controller.niriEngine).columns(in: fixture.workspaceId).count
+        XCTAssertEqual(try fixture.shownColumns(), Array(visibleCount ..< columnCount))
+    }
+
+    func testAPageThatCannotFillLeavesAHoleRatherThanShowingTheNextPage() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5)
+        let maximum = try fixture.workingSpan() / CGFloat(visibleCount + 1)
+        let engine = try XCTUnwrap(fixture.controller.niriEngine)
+        let firstPage = engine.columns(in: fixture.workspaceId).prefix(visibleCount)
+        for token in firstPage.flatMap({ $0.windowNodes.map(\.token) }) {
+            fixture.controller.workspaceManager.setCachedConstraints(
+                WindowSizeConstraints(
+                    minSize: CGSize(width: 1, height: 1), maxSize: CGSize(width: maximum, height: 0), isFixed: false
+                ),
+                for: token
+            )
+        }
+        try fixture.settle()
+        fixture.controller.niriLayoutHandler.balanceSizes()
+        try fixture.settle()
+
+        XCTAssertLessThan(try fixture.filledSpan(of: 0 ..< visibleCount), try fixture.workingSpan() - maximum / 2)
+        XCTAssertEqual(try fixture.shownColumns(), Array(0 ..< visibleCount))
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }
@@ -182,6 +218,11 @@ private final class PageFillFixture {
         _ = engine.tickAllColumnAnimations(in: workspaceId, at: .infinity)
         _ = controller.workspaceManager.animationDriver.tick(in: workspaceId, at: .infinity)
         _ = try frames()
+    }
+
+    func shownColumns() throws -> [Int] {
+        let columns = try XCTUnwrap(controller.niriEngine).columns(in: workspaceId)
+        return columns.indices.filter { !columns[$0].isParked }
     }
 
     func workingSpan() throws -> CGFloat {

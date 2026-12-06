@@ -77,10 +77,16 @@ extension NiriLayoutEngine {
         let viewPosition = activePosition + sampling.viewOffset
         let viewPositions = sampling.settledVisibilityOffset
             .map { [activePosition + $0, viewPosition] } ?? [viewPosition]
-        let revealMargin: CGFloat = switch context.orientation {
-        case .horizontal: context.area.workingFrame.width * 0.25
-        case .vertical: context.area.workingFrame.height * 0.25
-        }
+        let page = sampling.isSettled ? currentPage(
+            of: columns, activeIndex: activeIndex,
+            geometry: NiriSizingGeometry(
+                workingFrame: context.area.workingFrame, gaps: context.primaryGap, orientation: context.orientation
+            ),
+            in: selection.workspaceId
+        ) : nil
+        let workingSpan = context.orientation == .horizontal
+            ? context.area.workingFrame.width : context.area.workingFrame.height
+        let revealMargin: CGFloat = page == nil ? workingSpan * 0.25 : 0
         return NiriColumnLayoutPass(
             context: context,
             viewport: NiriLayoutViewport(
@@ -92,7 +98,8 @@ extension NiriLayoutEngine {
             selectedNodeId: selection.state.selectedNodeId,
             isSettled: sampling.isSettled,
             tuckContentFrame: sampling.isSettled || sampling.tucksStationaryEdges
-                ? settledContentFrame(context: context, activeSpan: activeColumn.span) : nil
+                ? settledContentFrame(context: context, activeSpan: activeColumn.span) : nil,
+            currentPage: page
         )
     }
 
@@ -123,7 +130,7 @@ extension NiriLayoutEngine {
         pass: NiriColumnLayoutPass,
         result: inout LayoutResult
     ) {
-        let visibility = pass.viewport.columnVisibility(
+        var visibility = pass.viewport.columnVisibility(
             for: prepared, at: (index: index, isActive: index == pass.activeIndex), viewPosition: pass.viewPosition,
             hiddenPlacementMonitor: pass.context.hiddenPlacementMonitor,
             hiddenPlacementMonitors: pass.context.hiddenPlacementMonitors,
@@ -132,6 +139,12 @@ extension NiriLayoutEngine {
                 isActive: index == pass.activeIndex, isSettled: pass.isSettled
             ) : .none
         )
+        if let edge = pass.currentPage?.offPageEdge(at: index) {
+            visibility = NiriColumnVisibility(
+                canonicalRect: visibility.canonicalRect, visibleRect: visibility.visibleRect,
+                state: .hidden(edge), isEdgeHidden: false
+            )
+        }
         if pass.context.recordsPresentationGeometry {
             column.column.edgeHiddenFrame = visibility.isEdgeHidden ? visibility.visibleRect : nil
             if case .hidden = visibility.state {

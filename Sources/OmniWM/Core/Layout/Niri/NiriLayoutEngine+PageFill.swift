@@ -16,7 +16,9 @@ extension NiriLayoutEngine {
         else { return }
 
         let activeIndex = projectedActiveColumnIndex(state: state, columns: columns, in: context.workspaceId)
-        let cut = pageCut(columns, visibleCount: request.visibleCount, context: context)
+        let cut = pageCut(
+            columns, visibleCount: request.visibleCount, geometry: context.sizingGeometry, in: context.workspaceId
+        )
         let workspace = ensureState(for: context.workspaceId)
         let fullSpan = { (page: Range<Int>) in page.contains { self.spansFullPage(columns[$0], context.orientation) } }
         for page in cut.pages {
@@ -35,20 +37,48 @@ extension NiriLayoutEngine {
     }
 
     func pageCut(
-        _ columns: [NiriProjectedColumn], visibleCount: Int, context: NiriInteractionContext
+        _ columns: [NiriProjectedColumn],
+        visibleCount: Int,
+        geometry: NiriSizingGeometry,
+        in workspaceId: WorkspaceDescriptor.ID
     ) -> NiriPageCut {
         let minimums = columns.map {
             constrainedProjectedPrimarySpan(
-                0, for: $0, workingFrame: context.workingFrame, gap: context.gaps, orientation: context.orientation
+                0, for: $0, workingFrame: geometry.workingFrame, gap: geometry.gaps, orientation: geometry.orientation
             )
         }
+        let frame = geometry.workingFrame
         return NiriPageCut(
             minimumSpans: minimums,
             visibleCount: visibleCount,
-            workingSpan: context.orientation == .horizontal ? context.workingFrame.width : context.workingFrame.height,
-            gap: context.gaps,
-            tolerance: 1 / displayScale(in: context.workspaceId)
+            workingSpan: geometry.orientation == .horizontal ? frame.width : frame.height,
+            gap: geometry.gaps,
+            tolerance: 1 / displayScale(in: workspaceId)
         )
+    }
+
+    func pageVisibleCount(in workspaceId: WorkspaceDescriptor.ID) -> Int {
+        let monitor = states[workspaceId]?.attachedMonitorId.flatMap { monitors[$0] }
+        guard monitor?.containsWorkspace(workspaceId) == true else { return visibleContainerCount }
+        return monitor?.resolvedSettings?.visibleContainerCount ?? visibleContainerCount
+    }
+
+    func currentPage(
+        of columns: [NiriProjectedColumn],
+        activeIndex: Int,
+        geometry: NiriSizingGeometry,
+        in workspaceId: WorkspaceDescriptor.ID
+    ) -> NiriCurrentPage? {
+        let admitted = columns.indices.filter { !columns[$0].windows.isEmpty }
+        guard shrinkToFit, let active = admitted.firstIndex(of: activeIndex) else { return nil }
+        let cut = pageCut(
+            admitted.map { columns[$0] }, visibleCount: pageVisibleCount(in: workspaceId),
+            geometry: geometry, in: workspaceId
+        )
+        guard let page = cut.page(containing: active).map({ cut.pages[$0] }),
+              !page.contains(where: { spansFullPage(columns[admitted[$0]], geometry.orientation) })
+        else { return nil }
+        return NiriCurrentPage(columns: admitted[page.lowerBound] ..< admitted[page.upperBound - 1] + 1)
     }
 
     private func fillPage(
@@ -99,5 +129,15 @@ extension NiriLayoutEngine {
 
     private func spansFullPage(_ column: NiriProjectedColumn, _ orientation: Monitor.Orientation) -> Bool {
         orientation == .horizontal ? column.column.isFullWidth : column.column.isFullHeight
+    }
+}
+
+struct NiriCurrentPage {
+    let columns: Range<Int>
+
+    func offPageEdge(at index: Int) -> AxisHideEdge? {
+        if index < columns.lowerBound { return .minimum }
+        if index >= columns.upperBound { return .maximum }
+        return nil
     }
 }
