@@ -4785,6 +4785,12 @@
     "Apps turn it on to protect what you type: Terminal or iTerm with Secure Keyboard Entry, password managers, and browser password fields. If it stays on, quit the app that turned it on." : {
 
     },
+    "App reported by macOS: %@" : {
+
+    },
+    "App reported by macOS: unknown" : {
+
+    },
     "OmniWM updated its default shell files" : {
 
     },
