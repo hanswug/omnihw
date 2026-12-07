@@ -117,17 +117,17 @@ private struct GlobalNiriSettingsSection: View {
             }
             .id("Center Focused Column")
             .settingsField(.niriCenterFocusedColumn)
-            .disabled(true)
+            .lockedByPages()
 
             Toggle("Always Center Single Column", isOn: .constant(PagesLock.alwaysCenterSingleColumn))
                 .id("Always Center Single Column")
                 .settingsField(.niriAlwaysCenterSingleColumn)
-                .disabled(true)
+                .lockedByPages()
 
             Toggle("Keep Strip Ends on Screen", isOn: .constant(false))
                 .id("Keep Strip Ends on Screen")
                 .settingsField(.niriKeepStripEndsOnScreen)
-                .disabled(true)
+                .lockedByPages()
 
             SettingsSliderRow(
                 field: .init(.niriEdgePeekPercent),
@@ -139,7 +139,7 @@ private struct GlobalNiriSettingsSection: View {
                 valueWidth: 56
             )
             .id("Peripheral Vision")
-            .disabled(true)
+            .lockedByPages()
 
             SettingsCaption(PagesLockedText.scrolling)
 
@@ -154,7 +154,7 @@ private struct GlobalNiriSettingsSection: View {
             Toggle("Allow Overscroll", isOn: .constant(false))
                 .id("Allow Overscroll")
                 .settingsField(.niriAllowOverscroll)
-                .disabled(true)
+                .lockedByPages()
 
             SettingsSliderRow(
                 field: .init(.niriOverscrollVisibleStripPercent),
@@ -169,7 +169,7 @@ private struct GlobalNiriSettingsSection: View {
                 valueWidth: 48
             )
             .id("Overscroll Visible Strip")
-            .disabled(true)
+            .lockedByPages()
             SettingsCaption(PagesLockedText.scrolling)
 
             Toggle("Gaps at Screen Edges", isOn: Bindable(settings.niri).edgeGaps)
@@ -189,7 +189,7 @@ private struct GlobalNiriSettingsSection: View {
             Toggle("Shrink Columns to Fit", isOn: .constant(PagesLock.shrinkToFit))
                 .id("Shrink Columns to Fit")
                 .settingsField(.niriShrinkToFit)
-                .disabled(true)
+                .lockedByPages()
             SettingsCaption(PagesLockedText.fill)
 
             SingleWindowFitControls(
@@ -199,7 +199,7 @@ private struct GlobalNiriSettingsSection: View {
                 modes: SingleWindowFit.niriModes,
                 onChange: { _ in }
             )
-            .disabled(true)
+            .lockedByPages()
             SettingsCaption(PagesLockedText.singleWindow)
 
             LabeledContent("Resize Increment") {
@@ -416,17 +416,17 @@ private struct NiriKeptSizesSettingsSection: View {
             Toggle("Keep Size When Pulling Out or Gathering", isOn: .constant(false))
                 .id("Keep Size When Pulling Out or Gathering")
                 .settingsField(.niriKeepSizeOnUnstack)
-                .disabled(true)
+                .lockedByPages()
 
             Toggle("Keep Sizes When Moving a Workspace to Another Display", isOn: .constant(false))
                 .id("Keep Sizes When Moving a Workspace to Another Display")
                 .settingsField(.niriKeepSizesOnDisplayMove)
-                .disabled(true)
+                .lockedByPages()
 
             Toggle("Keep Sizes When Layout Settings Change", isOn: .constant(PagesLock.keepsSizesOnSettingsChange))
                 .id("Keep Sizes When Layout Settings Change")
                 .settingsField(.niriKeepSizesOnSettingsChange)
-                .disabled(true)
+                .lockedByPages()
 
             SettingsCaption(PagesLockedText.keptSizes)
         }

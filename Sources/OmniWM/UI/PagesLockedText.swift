@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
 
+import SwiftUI
+
+extension View {
+    func lockedByPages() -> some View {
+        disabled(true).foregroundStyle(.secondary)
+    }
+}
+
 enum PagesLockedText {
     static let visibleContainers = "Each page holds up to this many whole columns and fills the display."
     static let scrolling = "Not used: OmniHW shows whole pages."

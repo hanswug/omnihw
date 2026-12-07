@@ -101,7 +101,7 @@ struct MonitorNiriSettingsSection: View {
                 onChange: { newValue in updateSetting { $0.centerFocusedColumn = newValue } },
                 onReset: { updateSetting { $0.centerFocusedColumn = nil } }
             )
-            .disabled(true)
+            .lockedByPages()
 
             OverridableToggle(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "alwaysCenterSingleColumn"),
@@ -111,7 +111,7 @@ struct MonitorNiriSettingsSection: View {
                 onChange: { newValue in updateSetting { $0.alwaysCenterSingleColumn = newValue } },
                 onReset: { updateSetting { $0.alwaysCenterSingleColumn = nil } }
             )
-            .disabled(true)
+            .lockedByPages()
 
             OverridableToggle(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "allowOverscroll"),
@@ -121,7 +121,7 @@ struct MonitorNiriSettingsSection: View {
                 onChange: { newValue in updateSetting { $0.allowOverscroll = newValue } },
                 onReset: { updateSetting { $0.allowOverscroll = nil } }
             )
-            .disabled(true)
+            .lockedByPages()
 
             OverridableSlider(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "overscrollVisibleStripPercent"),
@@ -134,7 +134,7 @@ struct MonitorNiriSettingsSection: View {
                 onChange: { newValue in updateSetting { $0.overscrollVisibleStripPercent = Int(newValue) } },
                 onReset: { updateSetting { $0.overscrollVisibleStripPercent = nil } }
             )
-            .disabled(true)
+            .lockedByPages()
 
             SingleWindowFitControls(
                 label: String(localized: "Single Window"),
@@ -146,7 +146,7 @@ struct MonitorNiriSettingsSection: View {
                 onChange: { newValue in updateSetting { $0.singleWindowFit = newValue } },
                 onReset: { updateSetting { $0.singleWindowFit = nil } }
             )
-            .disabled(true)
+            .lockedByPages()
 
             OverridableSlider(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "edgePeekPercent"),
@@ -159,7 +159,7 @@ struct MonitorNiriSettingsSection: View {
                 onChange: { newValue in updateSetting { $0.edgePeekPercent = newValue } },
                 onReset: { updateSetting { $0.edgePeekPercent = nil } }
             )
-            .disabled(true)
+            .lockedByPages()
 
             SettingsCaption(PagesLockedText.scrolling)
         }

@@ -107,7 +107,7 @@ private struct GlobalDwindleSettingsSection: View {
                 modes: SingleWindowFit.dwindleModes,
                 onChange: { _ in }
             )
-            .disabled(true)
+            .lockedByPages()
             SettingsCaption(PagesLockedText.singleWindow)
 
             Toggle("Use Global Gap Settings", isOn: Bindable(settings.dwindle).useGlobalGaps)
@@ -188,7 +188,7 @@ private struct MonitorDwindleSettingsSection: View {
                 onChange: { newValue in updateSetting { $0.singleWindowFit = newValue } },
                 onReset: { updateSetting { $0.singleWindowFit = nil } }
             )
-            .disabled(true)
+            .lockedByPages()
 
             OverridableToggle(
                 field: .init(.monitorDwindleOverrides, row: row, leaf: "useGlobalGaps"),
