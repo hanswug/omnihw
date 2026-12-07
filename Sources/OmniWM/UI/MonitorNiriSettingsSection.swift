@@ -59,17 +59,15 @@ struct MonitorNiriSettingsSection: View {
                 label: String(localized: "Visible Containers"),
                 value: ms?.visibleContainerCount == nil && ms?.fitToVisibleContainerCount == nil
                     ? nil
-                    : resolved.fitsVisibleContainerCount ? Double(resolved.visibleContainerCount) : 0,
-                globalValue: settings.niri.fitToVisibleContainerCount ? Double(settings.niri.visibleContainerCount) : 0,
-                range: 0 ... 5,
+                    : Double(PagesLock.visibleContainerCount(resolved.visibleContainerCount)),
+                globalValue: Double(PagesLock.visibleContainerCount(settings.niri.visibleContainerCount)),
+                range: 1 ... 5,
                 step: 1,
-                formatter: { $0 > 0 ? "\(Int($0))" : String(localized: "Off") },
+                formatter: { "\(Int($0))" },
                 onChange: { newValue in
                     updateSetting {
-                        $0.fitToVisibleContainerCount = newValue > 0
-                        if newValue > 0 {
-                            $0.visibleContainerCount = Int(newValue)
-                        }
+                        $0.fitToVisibleContainerCount = true
+                        $0.visibleContainerCount = Int(newValue)
                     }
                 },
                 onReset: {
@@ -96,31 +94,34 @@ struct MonitorNiriSettingsSection: View {
             OverridablePicker(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "centerFocusedColumn"),
                 label: String(localized: "Center Focused Column"),
-                value: ms?.centerFocusedColumn,
-                globalValue: settings.niri.centerFocusedColumn,
+                value: nil,
+                globalValue: PagesLock.centerFocusedColumn,
                 options: CenterFocusedColumn.allCases,
                 displayName: { $0.localizedDisplayName },
                 onChange: { newValue in updateSetting { $0.centerFocusedColumn = newValue } },
                 onReset: { updateSetting { $0.centerFocusedColumn = nil } }
             )
+            .disabled(true)
 
             OverridableToggle(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "alwaysCenterSingleColumn"),
                 label: String(localized: "Always Center Single Column"),
-                value: ms?.alwaysCenterSingleColumn,
-                globalValue: settings.niri.alwaysCenterSingleColumn,
+                value: nil,
+                globalValue: PagesLock.alwaysCenterSingleColumn,
                 onChange: { newValue in updateSetting { $0.alwaysCenterSingleColumn = newValue } },
                 onReset: { updateSetting { $0.alwaysCenterSingleColumn = nil } }
             )
+            .disabled(true)
 
             OverridableToggle(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "allowOverscroll"),
                 label: String(localized: "Allow Overscroll"),
-                value: ms?.allowOverscroll,
-                globalValue: settings.niri.allowOverscroll,
+                value: nil,
+                globalValue: false,
                 onChange: { newValue in updateSetting { $0.allowOverscroll = newValue } },
                 onReset: { updateSetting { $0.allowOverscroll = nil } }
             )
+            .disabled(true)
 
             OverridableSlider(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "overscrollVisibleStripPercent"),
@@ -133,35 +134,34 @@ struct MonitorNiriSettingsSection: View {
                 onChange: { newValue in updateSetting { $0.overscrollVisibleStripPercent = Int(newValue) } },
                 onReset: { updateSetting { $0.overscrollVisibleStripPercent = nil } }
             )
-            .disabled(!(ms?.allowOverscroll ?? settings.niri.allowOverscroll) &&
-                (monitor.monitor != nil || ms?.overscrollVisibleStripPercent == nil))
+            .disabled(true)
 
             SingleWindowFitControls(
                 label: String(localized: "Single Window"),
                 field: .monitorNiriOverrides,
                 row: row,
-                fit: ms?.singleWindowFit ?? settings.niri.singleWindowFit,
+                fit: PagesLock.singleWindowFit,
                 modes: SingleWindowFit.niriModes,
-                isOverridden: ms?.singleWindowFit != nil,
+                isOverridden: false,
                 onChange: { newValue in updateSetting { $0.singleWindowFit = newValue } },
                 onReset: { updateSetting { $0.singleWindowFit = nil } }
             )
+            .disabled(true)
 
             OverridableSlider(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "edgePeekPercent"),
                 label: String(localized: "Peripheral Vision"),
-                value: ms?.edgePeekPercent,
-                globalValue: settings.niri.edgePeekPercent,
+                value: nil,
+                globalValue: 0,
                 range: 0 ... 10,
                 step: 0.5,
                 formatter: { $0.formatted(.number.precision(.fractionLength(0 ... 1))) + "%" },
                 onChange: { newValue in updateSetting { $0.edgePeekPercent = newValue } },
                 onReset: { updateSetting { $0.edgePeekPercent = nil } }
             )
+            .disabled(true)
 
-            SettingsCaption(
-                localized: "Keeps part of the next window in view at each strip edge that has more windows. Columns and resizes leave room for it unless a window needs more space. A share of the display’s width for horizontal strips or height for vertical strips; at 0%, peeking is off."
-            )
+            SettingsCaption(PagesLockedText.scrolling)
         }
         .id("Niri Layout")
 

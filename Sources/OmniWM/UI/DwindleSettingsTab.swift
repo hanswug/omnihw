@@ -103,16 +103,12 @@ private struct GlobalDwindleSettingsSection: View {
             SingleWindowFitControls(
                 label: String(localized: "Single Window"),
                 field: .dwindleSingleWindowFit,
-                fit: settings.dwindle.singleWindowFit,
+                fit: PagesLock.singleWindowFit,
                 modes: SingleWindowFit.dwindleModes,
-                onChange: { newValue in
-                    settings.dwindle.singleWindowFit = newValue
-                    controller.updateDwindleConfig(singleWindowFit: newValue)
-                }
+                onChange: { _ in }
             )
-            SettingsCaption(
-                localized: "How a lone window is sized: Full Screen fills the work area; Custom uses a fixed width × height"
-            )
+            .disabled(true)
+            SettingsCaption(PagesLockedText.singleWindow)
 
             Toggle("Use Global Gap Settings", isOn: Bindable(settings.dwindle).useGlobalGaps)
                 .id("Use Global Gap Settings")
@@ -186,12 +182,13 @@ private struct MonitorDwindleSettingsSection: View {
                 label: String(localized: "Single Window"),
                 field: .monitorDwindleOverrides,
                 row: row,
-                fit: ms.singleWindowFit ?? settings.dwindle.singleWindowFit,
+                fit: PagesLock.singleWindowFit,
                 modes: SingleWindowFit.dwindleModes,
-                isOverridden: ms.singleWindowFit != nil,
+                isOverridden: false,
                 onChange: { newValue in updateSetting { $0.singleWindowFit = newValue } },
                 onReset: { updateSetting { $0.singleWindowFit = nil } }
             )
+            .disabled(true)
 
             OverridableToggle(
                 field: .init(.monitorDwindleOverrides, row: row, leaf: "useGlobalGaps"),

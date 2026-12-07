@@ -35,6 +35,27 @@ final class PagesLockTests: XCTestCase {
         XCTAssertEqual(settings.niri.settings(for: monitor)?.centerFocusedColumn, scrollingCenter)
     }
 
+    func testTheKeptSizesOptionsAreOffWhateverTheSettingsSay() throws {
+        let (controller, settings, monitor) = try makeController()
+        let engine = try XCTUnwrap(controller.niriEngine)
+        XCTAssertFalse(engine.policies.keepsSizeOnUnstack)
+        XCTAssertFalse(engine.policies.keepsSizesOnDisplayMove)
+
+        var override = try XCTUnwrap(settings.niri.settings(for: monitor))
+        override.visibleContainerCount = overrideCount + 1
+        settings.niri.update(override, for: monitor)
+        controller.niriLayoutHandler.refreshResolvedMonitorSettings()
+
+        let workspaces = try XCTUnwrap(engine.monitors[monitor.id]).workspaceRoots.keys
+        XCTAssertFalse(workspaces.isEmpty)
+        for workspaceId in workspaces {
+            XCTAssertNil(engine.states[workspaceId]?.manualWidthColumnCount)
+        }
+        XCTAssertTrue(settings.niri.keepSizeOnUnstack)
+        XCTAssertTrue(settings.niri.keepSizesOnDisplayMove)
+        XCTAssertTrue(settings.niri.keepSizesOnSettingsChange)
+    }
+
     func testDwindleKeepsSingleWindowFitAtFillGloballyAndPerDisplay() throws {
         let (controller, settings, monitor) = try makeController()
         var override = settings.dwindle.settings(for: monitor) ?? MonitorDwindleSettings(monitorName: monitor.name)
@@ -85,6 +106,9 @@ final class PagesLockTests: XCTestCase {
         settings.niri.shrinkToFit = false
         settings.niri.fitToVisibleContainerCount = false
         settings.niri.keepStripEndsOnScreen = true
+        settings.niri.keepSizeOnUnstack = true
+        settings.niri.keepSizesOnDisplayMove = true
+        settings.niri.keepSizesOnSettingsChange = true
         settings.quakeTerminal.enabled = false
         let frame = CGRect(x: 0, y: 0, width: 1600, height: 900)
         let monitor = Monitor(

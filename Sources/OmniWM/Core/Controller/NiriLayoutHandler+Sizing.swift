@@ -239,7 +239,7 @@ extension NiriLayoutHandler {
 
     func balanceSizesAllWorkspaces(on monitorId: Monitor.ID? = nil, onlyAutomaticSpans: Bool = false) {
         guard let controller, let engine = controller.niriEngine,
-              !controller.settings.niri.keepSizesOnSettingsChange
+              !PagesLock.keepsSizesOnSettingsChange
         else { return }
         var changed: Set<WorkspaceDescriptor.ID> = []
         for descriptor in controller.workspaceManager.workspaces {

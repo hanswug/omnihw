@@ -85,19 +85,15 @@ private struct GlobalNiriSettingsSection: View {
                 field: .init(.niriVisibleContainerCount, .niriFitToVisibleContainerCount),
                 label: String(localized: "Visible Containers"),
                 value: Binding(
-                    get: { settings.niri.fitToVisibleContainerCount ? Double(settings.niri.visibleContainerCount) : 0 },
+                    get: { Double(PagesLock.visibleContainerCount(settings.niri.visibleContainerCount)) },
                     set: { newValue in
-                        settings.niri.fitToVisibleContainerCount = newValue > 0
-                        if newValue > 0 {
-                            settings.niri.visibleContainerCount = Int(newValue)
-                        }
+                        settings.niri.fitToVisibleContainerCount = true
+                        settings.niri.visibleContainerCount = Int(newValue)
                     }
                 ),
-                range: 0 ... 5,
+                range: 1 ... 5,
                 step: 1,
-                valueText: settings.niri.fitToVisibleContainerCount
-                    ? "\(settings.niri.visibleContainerCount)"
-                    : String(localized: "Off"),
+                valueText: "\(PagesLock.visibleContainerCount(settings.niri.visibleContainerCount))",
                 valueWidth: 32
             )
             .id("Visible Containers")
@@ -105,9 +101,7 @@ private struct GlobalNiriSettingsSection: View {
                 controller.applyNiriVisibleContainerSettings()
             }
 
-            SettingsCaption(
-                localized: "With fewer columns than this number, columns grow to fill the display. Off keeps their own widths in horizontal strips and heights in vertical strips."
-            )
+            SettingsCaption(PagesLockedText.visibleContainers)
 
             Toggle("Infinite Loop Navigation", isOn: Bindable(settings.niri).infiniteLoop)
                 .id("Infinite Loop Navigation")
@@ -116,54 +110,38 @@ private struct GlobalNiriSettingsSection: View {
                     controller.updateNiriConfig(infiniteLoop: newValue)
                 }
 
-            Picker("Center Focused Column", selection: Bindable(settings.niri).centerFocusedColumn) {
+            Picker("Center Focused Column", selection: .constant(PagesLock.centerFocusedColumn)) {
                 ForEach(CenterFocusedColumn.allCases, id: \.self) { mode in
                     Text(mode.localizedDisplayName).tag(mode)
                 }
             }
             .id("Center Focused Column")
             .settingsField(.niriCenterFocusedColumn)
-            .onChange(of: settings.niri.centerFocusedColumn) { _, newValue in
-                controller.updateNiriConfig(centerFocusedColumn: newValue)
-            }
+            .disabled(true)
 
-            Toggle("Always Center Single Column", isOn: Bindable(settings.niri).alwaysCenterSingleColumn)
+            Toggle("Always Center Single Column", isOn: .constant(PagesLock.alwaysCenterSingleColumn))
                 .id("Always Center Single Column")
                 .settingsField(.niriAlwaysCenterSingleColumn)
-                .onChange(of: settings.niri.alwaysCenterSingleColumn) { _, newValue in
-                    controller.updateNiriConfig(alwaysCenterSingleColumn: newValue)
-                }
+                .disabled(true)
 
-            SettingsCaption(localized: "Also centers a strip whose columns all fit on the display.")
-
-            Toggle("Keep Strip Ends on Screen", isOn: Bindable(settings.niri).keepStripEndsOnScreen)
+            Toggle("Keep Strip Ends on Screen", isOn: .constant(false))
                 .id("Keep Strip Ends on Screen")
                 .settingsField(.niriKeepStripEndsOnScreen)
-                .onChange(of: settings.niri.keepStripEndsOnScreen) {
-                    controller.applyNiriStripPolicies()
-                }
-
-            SettingsCaption(
-                localized: "Focusing or closing the first or last column leaves no empty space past the end of the strip."
-            )
+                .disabled(true)
 
             SettingsSliderRow(
                 field: .init(.niriEdgePeekPercent),
                 label: String(localized: "Peripheral Vision"),
-                value: Bindable(settings.niri).edgePeekPercent,
+                value: .constant(0),
                 range: 0 ... 10,
                 step: 0.5,
-                valueText: settings.niri.edgePeekPercent.formatted(.number.precision(.fractionLength(0 ... 1))) + "%",
+                valueText: "0%",
                 valueWidth: 56
             )
             .id("Peripheral Vision")
-            .onChange(of: settings.niri.edgePeekPercent) {
-                controller.updateNiriConfig(edgePeekShare: controller.edgePeekShare)
-            }
+            .disabled(true)
 
-            SettingsCaption(
-                localized: "Keeps part of the next window in view at each strip edge that has more windows. Columns and resizes leave room for it unless a window needs more space. A share of the display’s width for horizontal strips or height for vertical strips; at 0%, peeking is off."
-            )
+            SettingsCaption(PagesLockedText.scrolling)
 
             Toggle("Focus Clicked Windows Without Scrolling", isOn: Bindable(settings.focus).clickFocusWithoutScrolling)
                 .id("Focus Clicked Windows Without Scrolling")
@@ -173,12 +151,10 @@ private struct GlobalNiriSettingsSection: View {
                 localized: "A left click on a partially visible window focuses it without moving the viewport. Keyboard navigation, gestures, Cmd-Tab, and the Dock still scroll windows into view. Has no effect when Center Focused Column is Always."
             )
 
-            Toggle("Allow Overscroll", isOn: Bindable(settings.niri).allowOverscroll)
+            Toggle("Allow Overscroll", isOn: .constant(false))
                 .id("Allow Overscroll")
                 .settingsField(.niriAllowOverscroll)
-                .onChange(of: settings.niri.allowOverscroll) { _, _ in
-                    controller.updateNiriConfig(edgeOverscroll: settings.niri.edgeOverscroll)
-                }
+                .disabled(true)
 
             SettingsSliderRow(
                 field: .init(.niriOverscrollVisibleStripPercent),
@@ -193,13 +169,8 @@ private struct GlobalNiriSettingsSection: View {
                 valueWidth: 48
             )
             .id("Overscroll Visible Strip")
-            .disabled(!settings.niri.allowOverscroll)
-            .onChange(of: settings.niri.overscrollVisibleStripPercent) { _, _ in
-                controller.updateNiriConfig(edgeOverscroll: settings.niri.edgeOverscroll)
-            }
-            SettingsCaption(
-                localized: "Scroll past the first or last container to expose the desktop. The visible strip is a percentage of the edge container's primary span, capped at the viewport span."
-            )
+            .disabled(true)
+            SettingsCaption(PagesLockedText.scrolling)
 
             Toggle("Gaps at Screen Edges", isOn: Bindable(settings.niri).edgeGaps)
                 .id("Gaps at Screen Edges")
@@ -215,29 +186,21 @@ private struct GlobalNiriSettingsSection: View {
             .id("Stack Moved Window Into Adjacent Column")
             .settingsField(.niriMoveWindowStacksIntoColumn)
 
-            Toggle("Shrink Columns to Fit", isOn: Bindable(settings.niri).shrinkToFit)
+            Toggle("Shrink Columns to Fit", isOn: .constant(PagesLock.shrinkToFit))
                 .id("Shrink Columns to Fit")
                 .settingsField(.niriShrinkToFit)
-                .onChange(of: settings.niri.shrinkToFit) { _, newValue in
-                    controller.updateNiriConfig(shrinkToFit: newValue)
-                }
-            SettingsCaption(
-                localized: "Keyboard resizing also resizes the other visible columns to fill the view, and visible columns that would extend past it are fitted on their own."
-            )
+                .disabled(true)
+            SettingsCaption(PagesLockedText.fill)
 
             SingleWindowFitControls(
                 label: String(localized: "Single Window"),
                 field: .niriSingleWindowFit,
-                fit: settings.niri.singleWindowFit,
+                fit: PagesLock.singleWindowFit,
                 modes: SingleWindowFit.niriModes,
-                onChange: { newValue in
-                    settings.niri.singleWindowFit = newValue
-                    controller.updateNiriConfig(singleWindowFit: newValue)
-                }
+                onChange: { _ in }
             )
-            SettingsCaption(
-                localized: "How a lone window is sized: Full Screen fills the work area; Custom uses a fixed width × height; Container Primary Span keeps the configured primary span."
-            )
+            .disabled(true)
+            SettingsCaption(PagesLockedText.singleWindow)
 
             LabeledContent("Resize Increment") {
                 HStack {
@@ -450,34 +413,22 @@ private struct NiriKeptSizesSettingsSection: View {
                 localized: "A window already open when OmniWM first tiles it keeps its width in a horizontal strip or height in a vertical strip."
             )
 
-            Toggle("Keep Size When Pulling Out or Gathering", isOn: Bindable(settings.niri).keepSizeOnUnstack)
+            Toggle("Keep Size When Pulling Out or Gathering", isOn: .constant(false))
                 .id("Keep Size When Pulling Out or Gathering")
                 .settingsField(.niriKeepSizeOnUnstack)
-                .onChange(of: settings.niri.keepSizeOnUnstack) {
-                    controller.applyNiriStripPolicies()
-                }
+                .disabled(true)
 
-            SettingsCaption(
-                localized: "A window moved out of a stack, or gathered into a new column, takes the size of the column it came from."
-            )
+            Toggle("Keep Sizes When Moving a Workspace to Another Display", isOn: .constant(false))
+                .id("Keep Sizes When Moving a Workspace to Another Display")
+                .settingsField(.niriKeepSizesOnDisplayMove)
+                .disabled(true)
 
-            Toggle(
-                "Keep Sizes When Moving a Workspace to Another Display",
-                isOn: Bindable(settings.niri).keepSizesOnDisplayMove
-            )
-            .id("Keep Sizes When Moving a Workspace to Another Display")
-            .settingsField(.niriKeepSizesOnDisplayMove)
-            .onChange(of: settings.niri.keepSizesOnDisplayMove) {
-                controller.applyNiriStripPolicies()
-            }
-
-            Toggle("Keep Sizes When Layout Settings Change", isOn: Bindable(settings.niri).keepSizesOnSettingsChange)
+            Toggle("Keep Sizes When Layout Settings Change", isOn: .constant(PagesLock.keepsSizesOnSettingsChange))
                 .id("Keep Sizes When Layout Settings Change")
                 .settingsField(.niriKeepSizesOnSettingsChange)
+                .disabled(true)
 
-            SettingsCaption(
-                localized: "Changing Visible Containers or the default span leaves open columns as they are."
-            )
+            SettingsCaption(PagesLockedText.keptSizes)
         }
         .id("Kept Sizes")
     }

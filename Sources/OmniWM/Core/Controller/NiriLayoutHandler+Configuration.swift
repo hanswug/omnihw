@@ -51,7 +51,7 @@ extension NiriLayoutHandler {
         guard let controller, let engine = controller.niriEngine else { return }
 
         var changedSpanMonitors: [Monitor.ID] = []
-        let keepsSizes = controller.settings.niri.keepSizesOnSettingsChange
+        let keepsSizes = PagesLock.keepsSizesOnSettingsChange
         controller.workspaceManager.withEngineMutationScope {
             for monitor in controller.workspaceManager.monitors {
                 let resolved = controller.settings.niri.resolved(for: monitor).lockedForPages()

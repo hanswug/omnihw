@@ -9,6 +9,7 @@ enum PagesLock {
     static let singleWindowFit = SingleWindowFit.fullScreen
     static let edgeOverscroll = NiriEdgeOverscroll.disabled
     static let shrinkToFit = true
+    static let keepsSizesOnSettingsChange = false
     static let minimumVisibleContainerCount = 1
 
     static func visibleContainerCount(_ count: Int) -> Int {
@@ -38,6 +39,8 @@ extension NiriStripPolicies {
         var locked = self
         locked.fitsVisibleContainerCount = true
         locked.keepsStripEndsOnScreen = false
+        locked.keepsSizeOnUnstack = false
+        locked.keepsSizesOnDisplayMove = false
         return locked
     }
 }

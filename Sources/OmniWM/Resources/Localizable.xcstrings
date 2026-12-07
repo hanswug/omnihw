@@ -301,9 +301,6 @@
     "Resolve the reported file problem at %@, then reload or restart OmniWM." : {
 
     },
-    "With fewer columns than this number, columns grow to fill the display. Off keeps their own widths in horizontal strips and heights in vertical strips." : {
-
-    },
     "A new window keeps its app’s width in a horizontal strip or height in a vertical strip. A window with an opening-size rule keeps its rule." : {
 
     },
@@ -313,22 +310,7 @@
     "Undo and Redo" : {
 
     },
-    "Keeps part of the next window in view at each strip edge that has more windows. Columns and resizes leave room for it unless a window needs more space. A share of the display’s width for horizontal strips or height for vertical strips; at 0%, peeking is off." : {
-
-    },
-    "A window moved out of a stack, or gathered into a new column, takes the size of the column it came from." : {
-
-    },
-    "Also centers a strip whose columns all fit on the display." : {
-
-    },
     "Auto divides the primary axis by the Visible Containers setting, or uses Preset 1 when that is Off." : {
-
-    },
-    "Changing Visible Containers or the default span leaves open columns as they are." : {
-
-    },
-    "Focusing or closing the first or last column leaves no empty space past the end of the strip." : {
 
     },
     "Keep Size When Pulling Out or Gathering" : {
@@ -878,9 +860,6 @@
 
     },
     "Overscroll Visible Strip" : {
-
-    },
-    "Scroll past the first or last container to expose the desktop. The visible strip is a percentage of the edge container's primary span, capped at the viewport span." : {
 
     },
     "Stop" : {
@@ -2454,12 +2433,6 @@
     "Hovered Window Border" : {
 
     },
-    "How a lone window is sized: Full Screen fills the work area; Custom uses a fixed width × height" : {
-
-    },
-    "How a lone window is sized: Full Screen fills the work area; Custom uses a fixed width × height; Container Primary Span keeps the configured primary span." : {
-
-    },
     "How long a clicked icon stays revealed. The countdown pauses while its menu is open." : {
 
     },
@@ -3945,9 +3918,6 @@
 
     },
     "Shrink Columns to Fit" : {
-
-    },
-    "Keyboard resizing also resizes the other visible columns to fill the view, and visible columns that would extend past it are fitted on their own." : {
 
     },
     "Stack above" : {
