@@ -6,7 +6,7 @@ import Foundation
 import XCTest
 
 final class ShellWidgetSettingsModelTests: XCTestCase {
-    func testChoiceTitlesUseRequestedLocaleAndKeepFallbacks() {
+    func testChoiceTitlesUseEnglishNamesAndKeepFallbacks() {
         let choices = [
             ("icon_and_text", "Icon and Title"),
             ("icon_only", "Icon Only"),
@@ -44,17 +44,14 @@ final class ShellWidgetSettingsModelTests: XCTestCase {
             ("applications", "Applications"),
             ("files", "Files")
         ]
-        let chinese = Locale(identifier: "zh-Hans")
         for (value, english) in choices {
-            XCTAssertEqual(ShellWidgetSettingsModel.title(value, locale: chinese), english, value)
-            XCTAssertEqual(ShellWidgetSettingsModel.title(value, locale: Locale(identifier: "en")), english, value)
+            XCTAssertEqual(ShellWidgetSettingsModel.title(value), english, value)
         }
-        XCTAssertEqual(ShellWidgetSettingsModel.title("pills", locale: Locale(identifier: "fr")), "Pills")
         for (value, title) in [
             ("png", "Png"), ("jpeg", "Jpeg"), ("tiff", "Tiff"),
             ("my_custom-choice", "MY Custom Choice"), ("Custom %@ threshold 75%", "Custom %@ threshold 75%")
         ] {
-            XCTAssertEqual(ShellWidgetSettingsModel.title(value, locale: chinese), title, value)
+            XCTAssertEqual(ShellWidgetSettingsModel.title(value), title, value)
         }
     }
 

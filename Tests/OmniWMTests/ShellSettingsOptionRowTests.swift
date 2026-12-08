@@ -8,12 +8,12 @@ import XCTest
 
 @MainActor
 final class ShellSettingsOptionRowTests: XCTestCase {
-    func testWorkspaceIndicatorChoiceTitlesFallBackToEnglishInChinese() throws {
+    func testWorkspaceIndicatorChoicesRenderTheirEnglishNames() throws {
         let schema = try XCTUnwrap(ShellRootSettings.load(
             "workspaces", directories: [try XCTUnwrap(ShellDefaults.bundled)]
         ))
         var option = try XCTUnwrap(schema.options["indicator"])
-        let titles = option.choices.map { ShellWidgetSettingsModel.title($0, locale: Locale(identifier: "en")) }
+        let titles = ["Pills", "Underline", "Dots", "Numbers", "Minimal"]
         XCTAssertEqual(option.choices, ["pills", "underline", "dots", "numbers", "minimal"])
         for (choice, title) in zip(option.choices, titles) {
             option.defaultValue = .string(choice)
@@ -28,42 +28,31 @@ final class ShellSettingsOptionRowTests: XCTestCase {
         }
     }
 
-    func testOptionTitlesRenderAStylesOwnTranslationAndOtherwiseEnglish() throws {
+    func testNativeRowsRenderTheAuthoredTitle() throws {
         let schema = try XCTUnwrap(ShellRootSettings.load(
             "workspaces", directories: [try XCTUnwrap(ShellDefaults.bundled)]
         ))
-        let translations = ["Show date": "显示日期", "Hover delay": "悬停延迟", "Component regions": "组件区域"]
-        let style = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: style) }
-        let folder = style.appendingPathComponent(ShellStrings.folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try ("return " + SettingsLuauValue.record(translations.mapValues(SettingsLuauValue.string)).literal())
-            .write(to: folder.appendingPathComponent("\(chinese.identifier).luau"), atomically: true, encoding: .utf8)
-        let strings = try ShellStrings.load([style], localization: chinese.identifier)
-        let options: [ShellComponentOption] = [
-            .init(kind: .boolean, title: "Show date"),
-            try XCTUnwrap(schema.options["indicator"]),
-            .init(kind: .number, title: "Low battery threshold (%)", minimum: 1, maximum: 100),
-            .init(kind: .number, title: "Hover delay"),
-            .init(kind: .string, title: "Initial label"),
-            .init(kind: .strings, title: "Component regions")
+        let options: [(String, ShellComponentOption)] = [
+            ("showDate", .init(kind: .boolean, title: "Show date")),
+            ("indicator", try XCTUnwrap(schema.options["indicator"])),
+            ("threshold", .init(kind: .number, title: "Low battery threshold (%)", minimum: 1, maximum: 100)),
+            ("label", .init(kind: .string, title: "Initial label")),
+            ("selectedColor", .init(kind: .string, title: "Selected tab color")),
+            ("regions", .init(kind: .strings, title: "Component regions"))
         ]
-        for option in options {
-            let key = option.title
-            var expected = option
-            expected.title = translations[key] ?? key
-            let actualPixels = try snapshot(option, key: key, strings: strings)
-            let expectedPixels = try snapshot(expected, key: key)
-            XCTAssertEqual(actualPixels, expectedPixels, key)
+        for (key, option) in options {
+            var renamed = option
+            renamed.title = "Custom \(option.title)"
+            XCTAssertNotEqual(try snapshot(option, key: key), try snapshot(renamed, key: key), key)
         }
     }
 
     private let chinese = Locale(identifier: "zh-Hans")
 
-    private func snapshot(_ option: ShellComponentOption, key: String, strings: ShellStrings = .empty) throws -> Data {
+    private func snapshot(_ option: ShellComponentOption, key: String) throws -> Data {
         _ = NSApplication.shared
         let host = NSHostingView(rootView: Form {
-            ShellSettingsOptionRow(key: key, option: option, value: nil, strings: strings) { _ in }
+            ShellSettingsOptionRow(key: key, option: option, value: nil) { _ in }
         }
         .formStyle(.grouped)
         .environment(\.locale, chinese)
