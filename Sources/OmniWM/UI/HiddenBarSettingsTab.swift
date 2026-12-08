@@ -79,7 +79,7 @@ struct HiddenBarSettingsTab: View {
                     )
                 } else {
                     SettingsCaption(
-                        "Hidden Bar requires macOS 27 or later and Full Disk Access. After turning on OmniHW in Full Disk Access, quit and reopen OmniHW."
+                        "Hidden Bar requires Full Disk Access. After turning on OmniHW in Full Disk Access, quit and reopen OmniHW."
                     )
                     Button("Open Full Disk Access Settings", action: HiddenBarSettingsEdits.openFullDiskAccessSettings)
                         .id("Open Full Disk Access Settings")

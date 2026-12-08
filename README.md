@@ -26,7 +26,7 @@ Dwindle (BSP), the bar, scripting and the CLI work as in OmniWM. For those, [Omn
 
 ## Install
 
-You need an Apple Silicon Mac on macOS 26 or later.
+You need an Apple Silicon Mac on macOS 27 or later.
 
 **From a release.** Download `OmniHW.zip` from [Releases](https://github.com/hanswug/omnihw/releases), unzip it and move `OmniHW.app` to `~/Applications`. The app is self-signed, not notarized, so macOS blocks the first launch: clear the download flag with `xattr -dr com.apple.quarantine ~/Applications/OmniHW.app`, then open it. Grant Accessibility access when macOS asks.
 
