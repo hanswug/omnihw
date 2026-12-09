@@ -44,9 +44,10 @@ struct NiriSettingsTab: View {
         }
         .formStyle(.grouped)
         .onAppear { connectedMonitors = Monitor.current() }
-        .onReceive(NotificationCenter.default
-            .publisher(for: NSApplication.didChangeScreenParametersNotification))
-        { _ in
+        .onReceive(
+            NotificationCenter.default
+                .publisher(for: NSApplication.didChangeScreenParametersNotification)
+        ) { _ in
             connectedMonitors = Monitor.current()
         }
     }
@@ -390,7 +391,8 @@ struct NiriDefaultSpanSettingsSection: View {
                     "A new window keeps its app’s width in a horizontal strip or height in a vertical strip. A window with an opening-size rule keeps its rule."
                 )
             case .custom:
-                SettingsCaption("New or claimed containers start at this primary span until you resize them."
+                SettingsCaption(
+                    "New or claimed containers start at this primary span until you resize them."
                 )
             }
         }
