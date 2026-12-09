@@ -56,7 +56,7 @@ struct MonitorNiriSettingsSection: View {
                     leaf: "visibleContainerCount",
                     "fitToVisibleContainerCount"
                 ),
-                label: String(localized: "Visible Containers"),
+                label: "Visible Containers",
                 value: ms?.visibleContainerCount == nil && ms?.fitToVisibleContainerCount == nil
                     ? nil
                     : Double(PagesLock.visibleContainerCount(resolved.visibleContainerCount)),
@@ -84,7 +84,7 @@ struct MonitorNiriSettingsSection: View {
 
             OverridableToggle(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "infiniteLoop"),
-                label: String(localized: "Infinite Loop Navigation"),
+                label: "Infinite Loop Navigation",
                 value: ms?.infiniteLoop,
                 globalValue: settings.niri.infiniteLoop,
                 onChange: { newValue in updateSetting { $0.infiniteLoop = newValue } },
@@ -93,7 +93,7 @@ struct MonitorNiriSettingsSection: View {
 
             OverridablePicker(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "centerFocusedColumn"),
-                label: String(localized: "Center Focused Column"),
+                label: "Center Focused Column",
                 value: nil,
                 globalValue: PagesLock.centerFocusedColumn,
                 options: CenterFocusedColumn.allCases,
@@ -105,7 +105,7 @@ struct MonitorNiriSettingsSection: View {
 
             OverridableToggle(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "alwaysCenterSingleColumn"),
-                label: String(localized: "Always Center Single Column"),
+                label: "Always Center Single Column",
                 value: nil,
                 globalValue: PagesLock.alwaysCenterSingleColumn,
                 onChange: { newValue in updateSetting { $0.alwaysCenterSingleColumn = newValue } },
@@ -115,7 +115,7 @@ struct MonitorNiriSettingsSection: View {
 
             OverridableToggle(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "allowOverscroll"),
-                label: String(localized: "Allow Overscroll"),
+                label: "Allow Overscroll",
                 value: nil,
                 globalValue: false,
                 onChange: { newValue in updateSetting { $0.allowOverscroll = newValue } },
@@ -125,7 +125,7 @@ struct MonitorNiriSettingsSection: View {
 
             OverridableSlider(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "overscrollVisibleStripPercent"),
-                label: String(localized: "Overscroll Visible Strip"),
+                label: "Overscroll Visible Strip",
                 value: ms?.overscrollVisibleStripPercent.map(Double.init),
                 globalValue: Double(settings.niri.overscrollVisibleStripPercent),
                 range: 1 ... 100,
@@ -137,7 +137,7 @@ struct MonitorNiriSettingsSection: View {
             .lockedByPages()
 
             SingleWindowFitControls(
-                label: String(localized: "Single Window"),
+                label: "Single Window",
                 field: .monitorNiriOverrides,
                 row: row,
                 fit: PagesLock.singleWindowFit,
@@ -150,7 +150,7 @@ struct MonitorNiriSettingsSection: View {
 
             OverridableSlider(
                 field: .init(.monitorNiriOverrides, row: row, leaf: "edgePeekPercent"),
-                label: String(localized: "Peripheral Vision"),
+                label: "Peripheral Vision",
                 value: nil,
                 globalValue: 0,
                 range: 0 ... 10,

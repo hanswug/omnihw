@@ -83,7 +83,7 @@ private struct GlobalNiriSettingsSection: View {
         Section("Niri Layout") {
             SettingsSliderRow(
                 field: .init(.niriVisibleContainerCount, .niriFitToVisibleContainerCount),
-                label: String(localized: "Visible Containers"),
+                label: "Visible Containers",
                 value: Binding(
                     get: { Double(PagesLock.visibleContainerCount(settings.niri.visibleContainerCount)) },
                     set: { newValue in
@@ -131,7 +131,7 @@ private struct GlobalNiriSettingsSection: View {
 
             SettingsSliderRow(
                 field: .init(.niriEdgePeekPercent),
-                label: String(localized: "Peripheral Vision"),
+                label: "Peripheral Vision",
                 value: .constant(0),
                 range: 0 ... 10,
                 step: 0.5,
@@ -148,7 +148,7 @@ private struct GlobalNiriSettingsSection: View {
                 .settingsField(.focusClickFocusWithoutScrolling)
 
             SettingsCaption(
-                localized: "A left click on a partially visible window focuses it without moving the viewport. Keyboard navigation, gestures, Cmd-Tab, and the Dock still scroll windows into view. Has no effect when Center Focused Column is Always."
+                "A left click on a partially visible window focuses it without moving the viewport. Keyboard navigation, gestures, Cmd-Tab, and the Dock still scroll windows into view. Has no effect when Center Focused Column is Always."
             )
 
             Toggle("Allow Overscroll", isOn: .constant(false))
@@ -158,7 +158,7 @@ private struct GlobalNiriSettingsSection: View {
 
             SettingsSliderRow(
                 field: .init(.niriOverscrollVisibleStripPercent),
-                label: String(localized: "Overscroll Visible Strip"),
+                label: "Overscroll Visible Strip",
                 value: Binding(
                     get: { Double(settings.niri.overscrollVisibleStripPercent) },
                     set: { settings.niri.overscrollVisibleStripPercent = Int($0) }
@@ -193,7 +193,7 @@ private struct GlobalNiriSettingsSection: View {
             SettingsCaption(PagesLockedText.fill)
 
             SingleWindowFitControls(
-                label: String(localized: "Single Window"),
+                label: "Single Window",
                 field: .niriSingleWindowFit,
                 fit: PagesLock.singleWindowFit,
                 modes: SingleWindowFit.niriModes,
@@ -232,7 +232,7 @@ private struct GlobalNiriSettingsSection: View {
             LayoutHistoryHotkeyRow(actionId: "redo", anchor: "Redo", settings: settings, controller: controller)
 
             SettingsCaption(
-                localized: "Undo takes back the last change to the windows in this workspace, such as a move, a stack, a resize or tabs, up to 20 changes. Redo puts it back."
+                "Undo takes back the last change to the windows in this workspace, such as a move, a stack, a resize or tabs, up to 20 changes. Redo puts it back."
             )
         }
 
@@ -291,7 +291,7 @@ private struct GlobalNiriSettingsSection: View {
                 .id("Reset Cycle Presets")
             }
             .settingsField(.niriContainerPrimarySpanPresets)
-            SettingsCaption(localized: "Span-cycling commands use these presets in order. Duplicates are allowed.")
+            SettingsCaption("Span-cycling commands use these presets in order. Duplicates are allowed.")
         }
         .id(settings.niri.containerPrimarySpanPresets.count)
     }
@@ -380,18 +380,17 @@ struct NiriDefaultSpanSettingsSection: View {
 
             switch mode {
             case .useGlobal:
-                SettingsCaption(localized: "Follows the span setting for All Displays.")
+                SettingsCaption("Follows the span setting for All Displays.")
             case .auto:
                 SettingsCaption(
-                    localized: "Auto divides the primary axis by the Visible Containers setting, or uses Preset 1 when that is Off."
+                    "Auto divides the primary axis by the Visible Containers setting, or uses Preset 1 when that is Off."
                 )
             case .app:
                 SettingsCaption(
-                    localized: "A new window keeps its app’s width in a horizontal strip or height in a vertical strip. A window with an opening-size rule keeps its rule."
+                    "A new window keeps its app’s width in a horizontal strip or height in a vertical strip. A window with an opening-size rule keeps its rule."
                 )
             case .custom:
-                SettingsCaption(
-                    localized: "New or claimed containers start at this primary span until you resize them."
+                SettingsCaption("New or claimed containers start at this primary span until you resize them."
                 )
             }
         }
@@ -410,7 +409,7 @@ private struct NiriKeptSizesSettingsSection: View {
                 .settingsField(.niriKeepExistingWindowWidth)
 
             SettingsCaption(
-                localized: "A window already open when OmniWM first tiles it keeps its width in a horizontal strip or height in a vertical strip."
+                "A window already open when OmniWM first tiles it keeps its width in a horizontal strip or height in a vertical strip."
             )
 
             Toggle("Keep Size When Pulling Out or Gathering", isOn: .constant(false))
