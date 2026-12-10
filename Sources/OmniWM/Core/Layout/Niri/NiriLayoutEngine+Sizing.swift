@@ -57,7 +57,8 @@ extension NiriLayoutEngine {
         presetIndex: Int?,
         context: NiriInteractionContext,
         state: inout ViewportState,
-        recoversSettledCoverage: Bool = true
+        recoversSettledCoverage: Bool = true,
+        rechecksObservedWidth: Bool = false
     ) {
         cancelInteractiveResize(for: column, in: context.workspaceId)
 
@@ -66,6 +67,11 @@ extension NiriLayoutEngine {
         column.isFullWidth = false
         column.savedWidth = nil
         column.hasManualSingleWindowWidthOverride = true
+        column.centreCycle = nil
+        column.widthPresetRecheck = rechecksObservedWidth ? .init(workspaceId: context.workspaceId) : nil
+        if rechecksObservedWidth {
+            widthPresetRecheckWorkspaces.insert(context.workspaceId)
+        }
 
         let targetPixels = column.resolvedWidthPixels(
             newWidth,
@@ -266,7 +272,8 @@ extension NiriLayoutEngine {
             width: newWidth,
             presetIndex: nextIdx,
             context: context,
-            state: &state
+            state: &state,
+            rechecksObservedWidth: true
         )
     }
 
@@ -275,14 +282,18 @@ extension NiriLayoutEngine {
         to span: ProportionalSize,
         presetIndex: Int?,
         context: NiriInteractionContext,
-        state: inout ViewportState
+        state: inout ViewportState,
+        rechecksObservedWidth: Bool = false
     ) {
         assertSanctionedMutation()
         beginManualPrimarySpanResize(column, in: context.workspaceId, orientation: context.orientation)
         keepChosenPrimarySpan(of: column, in: context.workspaceId)
         switch context.orientation {
         case .horizontal:
-            applyColumnWidth(column, width: span, presetIndex: presetIndex, context: context, state: &state)
+            applyColumnWidth(
+                column, width: span, presetIndex: presetIndex, context: context, state: &state,
+                rechecksObservedWidth: rechecksObservedWidth
+            )
         case .vertical:
             applyContainerHeight(column, height: span, context: context, state: &state)
         }
