@@ -1030,13 +1030,13 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
         )
     }
 
-    private func addColumnGestureWindows(to fixture: Fixture) throws {
+    private func addColumnGestureWindows(to fixture: Fixture, sameApp: Bool = false) throws {
         let engine = try XCTUnwrap(fixture.controller.niriEngine)
         for index in 0 ..< 3 {
             let token = addManagedWindow(
                 to: fixture.ws1,
                 controller: fixture.controller,
-                pid: pid_t(7_001 + index),
+                pid: pid_t(sameApp ? 7_001 : 7_001 + index),
                 windowId: 7_101 + index
             )
             _ = engine.addWindow(token: token, to: fixture.ws1, afterSelection: nil)
@@ -1663,12 +1663,15 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
 
         for style in TrackpadScrollStyle.allCases {
             var focusedWindowIds: [UInt32] = []
+            var submittedWindowIds: [UInt32] = []
+            var raiseCount = 0
             let fixture = try makeFixture(
                 scrollGestureEnabled: true,
                 windowFocusOperations: WindowFocusOperations(
                     activateApp: { _ in },
                     focusSpecificWindow: { _, windowId, _ in focusedWindowIds.append(windowId) },
-                    raiseWindow: { _ in }
+                    submitFocusSpecificWindow: { _, windowId, _ in submittedWindowIds.append(windowId) },
+                    raiseWindow: { _ in raiseCount += 1 }
                 )
             )
             fixture.controller.settings.gestures.trackpadScrollStyle = style
@@ -1698,8 +1701,13 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
             let finalState = manager.niriViewportState(for: fixture.ws1)
             finalOffsets[style] = finalState.viewOffset
             finalIndexes[style] = finalState.activeColumnIndex
-            XCTAssertEqual(focusedWindowIds, [UInt32(7_101 + finalState.activeColumnIndex)])
-            XCTAssertEqual(fixture.controller.intentLedger.activeManagedRequest?.origin, .pointerHover)
+            XCTAssertTrue(focusedWindowIds.isEmpty)
+            XCTAssertEqual(raiseCount, 0)
+            XCTAssertEqual(submittedWindowIds, [UInt32(7_101 + finalState.activeColumnIndex)])
+            let ledger = fixture.controller.intentLedger
+            let request = try XCTUnwrap(ledger.activeManagedRequest)
+            XCTAssertEqual(request.origin, .pointerHover)
+            XCTAssertTrue(ledger.defersRetryRaise(for: request))
         }
 
         let snapOffset = try XCTUnwrap(finalOffsets[.snap])
@@ -1715,6 +1723,132 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
                 + CGFloat.rounding(operations: 16, at: expectedOffset)
         )
         XCTAssertNotEqual(snapOffset, momentumOffset)
+    }
+
+    func testSnapReleaseRaisesTheSelectedWindowWithOrWithoutMotion() throws {
+        for (animates, sameApp) in [(true, false), (true, true), (false, false)] {
+            var focusedWindowIds: [UInt32] = []
+            var submittedWindowIds: [UInt32] = []
+            var synchronousRaises = 0
+            var queuedRaises: [(token: WindowToken, job: RunLoopJob, allowsParkedWindow: Bool)] = []
+            let fixture = try makeFixture(
+                scrollGestureEnabled: true,
+                windowFocusOperations: WindowFocusOperations(
+                    activateApp: { _ in },
+                    focusSpecificWindow: { _, windowId, _ in focusedWindowIds.append(windowId) },
+                    submitFocusSpecificWindow: { _, windowId, _ in submittedWindowIds.append(windowId) },
+                    raiseWindow: { _ in synchronousRaises += 1 },
+                    enqueueRetryRaise: { pid, window, job, allowsParkedWindow, _ in
+                        queuedRaises.append((WindowToken(pid: pid, windowId: window.windowId), job, allowsParkedWindow))
+                        return true
+                    }
+                )
+            )
+            let controller = fixture.controller
+            let manager = controller.workspaceManager
+            controller.settings.gestures.trackpadScrollStyle = .snap
+            controller.motionPolicy.animationsEnabled = animates
+            controller.warpMouseCursorPosition = { _ in XCTFail("Gesture focus warped the mouse") }
+            try addColumnGestureWindows(to: fixture, sameApp: sameApp)
+            let source = WindowToken(pid: 7_001, windowId: 7_101)
+            let target = WindowToken(pid: sameApp ? 7_001 : 7_003, windowId: 7_103)
+            XCTAssertTrue(manager.setManagedFocus(source, in: fixture.ws1))
+            manager.setHiddenState(
+                HiddenState(proportionalPosition: .zero, referenceMonitorId: nil, reason: .layoutTransient(.right)),
+                for: target
+            )
+
+            let time = beginCommittedColumnGesture(fixture)
+            sendFrame(fixture, phase: .ended, fingers: 0, x: 0, y: 0, at: time + 0.01)
+
+            XCTAssertEqual(manager.animationDriver.hasMotion(in: fixture.ws1), animates)
+            let request = try XCTUnwrap(controller.intentLedger.activeManagedRequest)
+            XCTAssertEqual(request.token, target)
+            XCTAssertEqual(submittedWindowIds, animates ? [UInt32(target.windowId)] : [])
+            XCTAssertEqual(focusedWindowIds, animates ? [] : [UInt32(target.windowId)])
+            XCTAssertEqual(synchronousRaises, animates ? 0 : 1)
+            XCTAssertEqual(queuedRaises.map(\.token), animates ? [target] : [])
+            guard animates else { continue }
+
+            let queued = try XCTUnwrap(queuedRaises.first)
+            XCTAssertEqual(queued.allowsParkedWindow, !sameApp)
+            let entry = try XCTUnwrap(manager.entry(for: target))
+            controller.axEventHandler.handleManagedAppActivation(
+                entry: entry, isWorkspaceActive: true, appFullscreen: false, activeRequestId: request.requestId
+            )
+            XCTAssertEqual(manager.nativeManagedFocusToken, target)
+            XCTAssertNil(controller.intentLedger.activeManagedRequest)
+            XCTAssertEqual(queued.job.isCancelled, sameApp)
+        }
+    }
+
+    func testSnapGestureUsesMonitorCenteringOverridesWithOverscroll() throws {
+        for columnCount in [1, 3] {
+            let fixture = try makeFixture(workspaceSwipeEnabled: false, scrollGestureEnabled: true)
+            let controller = fixture.controller
+            defer { controller.layoutRefreshController.resetState() }
+            controller.settings.gestures.trackpadScrollStyle = .snap
+            controller.settings.niri.allowOverscroll = true
+            controller.settings.niri.singleWindowFit = SingleWindowFit(mode: .containerPrimarySpan)
+            controller.settings.niri.centerFocusedColumn = .never
+            controller.settings.niri.alwaysCenterSingleColumn = false
+            controller.settings.niri.update(
+                MonitorNiriSettings(
+                    monitorName: fixture.monitor.name,
+                    centerFocusedColumn: columnCount == 3 ? .always : .never,
+                    alwaysCenterSingleColumn: columnCount == 1
+                ),
+                for: fixture.monitor
+            )
+            controller.updateNiriConfig(
+                centerFocusedColumn: .never, alwaysCenterSingleColumn: false,
+                singleWindowFit: SingleWindowFit(mode: .containerPrimarySpan),
+                edgeOverscroll: controller.settings.niri.edgeOverscroll
+            )
+            let engine = try XCTUnwrap(controller.niriEngine)
+            for index in 0 ..< columnCount {
+                let token = addManagedWindow(
+                    to: fixture.ws1, controller: controller, pid: pid_t(7_001 + index), windowId: 7_101 + index
+                )
+                _ = engine.addWindow(token: token, to: fixture.ws1, afterSelection: nil)
+            }
+            controller.niriLayoutHandler.syncMonitorsToNiriEngine()
+            let geometry = controller.niriInteractionGeometry(for: fixture.monitor)
+            let first = try XCTUnwrap(engine.columns(in: fixture.ws1).first?.windowNodes.first)
+            controller.workspaceManager.withNiriViewportState(for: fixture.ws1) { state in
+                state.selectedNodeId = first.id
+                engine.ensureSelectionVisible(
+                    node: first,
+                    context: NiriInteractionContext(
+                        workspaceId: fixture.ws1, motion: .disabled, workingFrame: geometry.workingFrame,
+                        gaps: geometry.innerGap, orientation: .horizontal
+                    ),
+                    state: &state
+                )
+            }
+            controller.layoutRefreshController.resetState()
+            try withBlockedLayoutRefreshes(fixture) {
+                let time = beginCommittedColumnGesture(fixture)
+                sendFrame(fixture, phase: .ended, fingers: 0, x: 0, y: 0, at: time + 0.01)
+                let state = controller.workspaceManager.niriViewportState(for: fixture.ws1)
+                let selected = try XCTUnwrap(state.selectedNodeId.flatMap {
+                    engine.findNode(by: $0, in: fixture.ws1) as? NiriWindow
+                })
+                let frames = engine.calculateLayout(
+                    state: state, workspaceId: fixture.ws1, monitorFrame: fixture.monitor.frame,
+                    gaps: (horizontal: geometry.innerGap, vertical: geometry.innerGap),
+                    workingArea: WorkingAreaContext(
+                        workingFrame: geometry.workingFrame, viewFrame: fixture.monitor.frame, scale: geometry.scale
+                    ),
+                    orientation: .horizontal
+                )
+                let rendered = try XCTUnwrap(frames[selected.token])
+                XCTAssertTrue(state.preservesGestureOffset)
+                XCTAssertEqual(
+                    rendered.midX, geometry.workingFrame.midX, accuracy: 1 / geometry.scale, "\(columnCount) columns"
+                )
+            }
+        }
     }
 
     func testColumnViewportHoldsDuringDragAndSwitchesToLandingOnRelease() throws {
