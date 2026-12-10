@@ -42,6 +42,9 @@ extension NiriLayoutEngine {
                 edgePeeks: alignment == .center ? nil : edgePeekSpans(in: context.workspaceId)
             )
             projectedState.preservesGestureOffset = false
+            if targetOffset != projectedState.viewOffset {
+                projectedState.fullscreenViewportRestore = nil
+            }
             projectedState.explicitlyAlignedNodeId = alignment != .center
                 && effectiveSettings(in: context.workspaceId).centerFocusedColumn == .always
                 ? projectedState.selectedNodeId : nil
@@ -88,6 +91,9 @@ extension NiriLayoutEngine {
             ) else { return false }
             cancelInteractiveResize(for: columns[activeIndex], in: context.workspaceId)
 
+            if targetOffset != projectedState.viewOffset {
+                projectedState.fullscreenViewportRestore = nil
+            }
             projectedState.animateToOffset(targetOffset, motion: context.motion, scale: scale)
             projectedState.ensureContainerVisible(
                 containerIndex: activeIndex,
