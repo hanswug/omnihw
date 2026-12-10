@@ -144,6 +144,14 @@ private struct GlobalNiriSettingsSection: View {
 
             SettingsCaption(PagesLockedText.scrolling)
 
+            Toggle("Show Previews at Shared Display Edges", isOn: Bindable(settings.niri).showSharedEdgePreviews)
+                .id("Show Previews at Shared Display Edges")
+                .settingsField(.niriShowSharedEdgePreviews)
+                .onChange(of: settings.niri.showSharedEdgePreviews) {
+                    controller.pruneEdgePictures()
+                    controller.layoutRefreshController.requestRelayout(reason: .layoutConfigChanged)
+                }
+
             Toggle("Focus Clicked Windows Without Scrolling", isOn: Bindable(settings.focus).clickFocusWithoutScrolling)
                 .id("Focus Clicked Windows Without Scrolling")
                 .settingsField(.focusClickFocusWithoutScrolling)
