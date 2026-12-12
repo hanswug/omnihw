@@ -79,23 +79,20 @@ final class CommandPaletteShellFailureTests: XCTestCase {
     func testTerminalFailureClosesReleasesInputAndReopensFromTheBundledPalette() throws {
         let app = NSRunningApplication.current
         var focusRequests: [pid_t] = []
-        var clipboardObserved = false
-        let fixture = CommandPaletteFocusFixture(initialMode: .clipboard) { environment in
+        let fixture = CommandPaletteFocusFixture(initialMode: .commands) { environment in
             environment.frontmostApplication = { app }
             environment.ownBundleIdentifier = { app.bundleIdentifier }
             environment.runningApplication = { pid in
                 focusRequests.append(pid)
                 return nil
             }
-            environment.observeClipboardItems = { _, callback in clipboardObserved = callback != nil }
         }
         defer { fixture.cleanup() }
-        let panel = try fixture.show(mode: .clipboard)
+        let panel = try fixture.show(mode: .commands)
         let failed = try XCTUnwrap(fixture.palette.presentation.shell)
         let target = try XCTUnwrap(fixture.palette.focusSession.restoreFocusTarget)
-        XCTAssertTrue(clipboardObserved)
         XCTAssertEqual(fixture.controller.focusPolicyEngine.activeLease?.owner, .commandPalette)
-        let chord = try CommandPaletteTestShortcuts.chord(.mode(.clipboard))
+        let chord = try CommandPaletteTestShortcuts.chord(.mode(.commands))
         XCTAssertTrue(fixture.controller.hotkeys.yieldsToPalette(chord))
         fixture.palette.prewarmShell(from: fixture.controller.workspaceBarManager)
         XCTAssertNotNil(fixture.palette.deferredShellSource)
@@ -107,15 +104,14 @@ final class CommandPaletteShellFailureTests: XCTestCase {
         XCTAssertNil(fixture.palette.deferredShellSource)
         XCTAssertNil(fixture.controller.focusPolicyEngine.activeLease)
         XCTAssertFalse(fixture.controller.hotkeys.yieldsToPalette(chord))
-        XCTAssertFalse(clipboardObserved)
         XCTAssertEqual(focusRequests, [target.app.processIdentifier])
         XCTAssertNil(fixture.palette.focusSession.restoreFocusTarget)
         XCTAssertTrue(fixture.palette.searchText.isEmpty)
-        let reopenedPanel = try fixture.show(mode: .clipboard)
+        let reopenedPanel = try fixture.show(mode: .commands)
         let reopened = try XCTUnwrap(fixture.palette.presentation.shell)
         XCTAssertFalse(reopened === failed)
         XCTAssertTrue(reopened.fallback)
-        let placeholder = CommandPalettePresentation.searchPlaceholder(for: .clipboard)
+        let placeholder = CommandPalettePresentation.searchPlaceholder(for: .commands)
         try awaitPaletteTree(reopened) {
             guard let field = reopened.surface.layout.handle(forKey: CommandPaletteShellPresenter.queryKey) else {
                 return false

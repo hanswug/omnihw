@@ -42,8 +42,6 @@ extension SettingsLuauDocument {
                         id = string
                     } else if parent == ["appRules"], export.appRules.indices.contains(index) {
                         id = export.appRules[index].id.uuidString
-                    } else if parent == ["launcher", "entries"], export.launcher.entries.indices.contains(index) {
-                        id = export.launcher.entries[index].id.uuidString
                     } else {
                         continue
                     }

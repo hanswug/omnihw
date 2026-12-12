@@ -368,7 +368,6 @@ final class ConfigScriptDefinitionsTests: XCTestCase {
               case let .record(gaps) = root["gaps"]?.shape,
               case let .list(.record(hotkey)) = root["hotkeys"]?.shape,
               case let .alternatives(binding) = hotkey["binding"]?.shape,
-              case let .record(palette) = root["commandPalette"]?.shape,
               case let .record(niri) = root["niri"]?.shape,
               case let .alternatives(span) = niri["defaultContainerPrimarySpan"]?.shape
         else {
@@ -384,7 +383,6 @@ final class ConfigScriptDefinitionsTests: XCTestCase {
             guard case let .record(fields) = form else { return false }
             return fields["keyCode"]?.shape == .scalar("number")
         })
-        XCTAssertEqual(palette["searchedModes"]?.shape, .list(.names(CommandPaletteMode.allCases.map(\.rawValue))))
         XCTAssertTrue(span.contains(.scalar("number")))
         XCTAssertTrue(span.contains(.names(["auto"])))
         XCTAssertTrue(span.contains(.names(["app"])))

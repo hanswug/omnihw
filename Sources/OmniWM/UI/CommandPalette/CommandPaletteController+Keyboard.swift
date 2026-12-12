@@ -7,21 +7,16 @@ import Carbon
 @MainActor
 extension CommandPaletteController {
     func handleKeyDown(_ event: NSEvent) -> Bool {
-        guard sessionModesEnabled else { return true }
         let modifiers = event.modifierFlags.intersection([.shift, .command, .control, .option])
-        let action = shortcuts.paletteAction(
-            keyCode: event.keyCode, modifiers: modifiers, mode: isUnifiedSearch ? nil : selectedMode
-        )
+        let action = shortcuts.paletteAction(keyCode: event.keyCode, modifiers: modifiers, mode: selectedMode)
         if action != nil || Self.isEditingKey(event.keyCode),
            let inputClient = presentation.panel?.firstResponder as? NSTextInputClient,
            inputClient.hasMarkedText()
         {
             return false
         }
-        if !isUnifiedSearch, handleLauncherScopeKey(event, modifiers: modifiers) { return true }
         if let action, handlePaletteShortcut(action) { return true }
         guard modifiers.isEmpty else { return false }
-        if !isUnifiedSearch, handleLauncherEditingKey(event.keyCode) { return true }
         return handleBareKey(event.keyCode)
     }
 
@@ -46,44 +41,12 @@ extension CommandPaletteController {
         switch action {
         case .nextResult,
              .previousResult:
-            moveKeySelection(by: action == .nextResult ? 1 : -1)
-        case .nextGroup,
-             .previousGroup:
-            guard isUnifiedSearch else { return navigateMode(for: action) }
-            jumpUnifiedSection(by: action == .nextGroup ? 1 : -1)
-        case .mode:
-            return navigateMode(for: action)
-        case let .topHit(index):
-            openUnifiedTopHit(at: index)
-        case .setMark,
-             .removeMark:
-            return handleMarkShortcut(action)
-        case .togglePreview,
-             .quickLook:
-            return handleLauncherPreviewShortcut(action)
-        case .reveal:
-            selectCurrent(trigger: .reveal)
-        case .alternate:
-            selectCurrent(trigger: .alternate)
+            moveSelection(by: action == .nextResult ? 1 : -1)
+        case let .mode(mode):
+            guard isModeAvailable(mode) else { return false }
+            selectedMode = mode
         }
         return true
-    }
-
-    private func navigateMode(for action: PaletteShortcut) -> Bool {
-        guard let target = CommandPalettePresentation.modeNavigationTarget(
-            for: action, currentMode: selectedMode,
-            isMenuModeAvailable: isMenuModeAvailable, enabledModes: enabledModes
-        ) else { return false }
-        if !isUnifiedSearch { selectedMode = target }
-        return true
-    }
-
-    private func moveKeySelection(by step: Int) {
-        if !isUnifiedSearch, isLauncherMode {
-            moveLauncherSelectionVertically(by: step)
-        } else {
-            moveSelection(by: step)
-        }
     }
 
     private func handleBareKey(_ keyCode: UInt16) -> Bool {
@@ -91,31 +54,14 @@ extension CommandPaletteController {
         case kVK_Escape:
             dismiss(reason: .cancel)
         case kVK_UpArrow:
-            moveKeySelection(by: -1)
+            moveSelection(by: -1)
         case kVK_DownArrow:
-            moveKeySelection(by: 1)
+            moveSelection(by: 1)
         case kVK_Return,
              kVK_ANSI_KeypadEnter:
             selectCurrent(trigger: .primary)
         default:
             return false
-        }
-        return true
-    }
-
-    private func handleMarkShortcut(_ action: PaletteShortcut) -> Bool {
-        if isUnifiedSearch {
-            guard case .window? = selectedItemID else { return false }
-        }
-        guard isExpanded else {
-            expandResults()
-            actionFeedbackText = "Select a window row before changing its marks."
-            return true
-        }
-        if action == .setMark {
-            setMarkOnSelectedWindow()
-        } else {
-            removeMarkFromSelectedWindow()
         }
         return true
     }

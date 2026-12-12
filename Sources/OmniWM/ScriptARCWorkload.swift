@@ -61,7 +61,6 @@ final class ScriptARCFixture {
         settings.hotkeyBindings = [native]
         controller = WMController(
             settings: settings,
-            clipboardHistoryDirectory: directory,
             diagnosticsDirectory: directory,
             ownedWindowRegistry: ownedWindowRegistry
         )

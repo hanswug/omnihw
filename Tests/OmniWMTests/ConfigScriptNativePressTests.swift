@@ -55,7 +55,6 @@ final class ConfigScriptNativePressTests: XCTestCase {
 
         let controller = WMController(
             settings: settings,
-            clipboardHistoryDirectory: directory,
             diagnosticsDirectory: directory
         )
         controller.workspaceManager

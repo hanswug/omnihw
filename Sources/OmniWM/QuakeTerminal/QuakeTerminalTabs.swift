@@ -66,10 +66,6 @@ final class QuakeTerminalTabs: QuakeTerminalTabBarDelegate {
         window = nil
     }
 
-    var launcherSurfaces: [GhosttySurfaceView] {
-        tabs.flatMap { $0.splitContainer.allSurfaceViews() }.filter(\.keepsCommandOutput)
-    }
-
     var isEmpty: Bool {
         tabs.isEmpty
     }

@@ -55,13 +55,9 @@ struct SettingsExport: Equatable {
     var slideWorkspaceSwitches = false
     var focusBorderFadeIn = false
     var focusBorderFadeInDuration = FocusBorderFadeDuration.defaultValue
-    var pausePalettePasteDuringSecureInput = true
     var showSecureInputExplanation = true
 
-    var launcher = LauncherConfiguration()
     var commandPalette = CommandPalette()
-
-    var clipboard: Clipboard
 
     var quakeTerminal: QuakeTerminal
 
@@ -256,45 +252,6 @@ struct SettingsExport: Equatable {
     struct Scratchpads: Codable, Equatable {
         var labels: [String: String]
     }
-
-    struct Clipboard: Codable, Equatable {
-        var historyEnabled: Bool
-        var maxItems: Int
-        var maxItemBytes: Int
-        var maxTotalBytes: Int
-        var ignoredTypes: [String]
-
-        init(
-            historyEnabled: Bool,
-            maxItems: Int,
-            maxItemBytes: Int,
-            maxTotalBytes: Int,
-            ignoredTypes: [String] = []
-        ) {
-            self.historyEnabled = historyEnabled
-            self.maxItems = maxItems
-            self.maxItemBytes = maxItemBytes
-            self.maxTotalBytes = maxTotalBytes
-            self.ignoredTypes = ignoredTypes
-        }
-
-        init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: ClipboardCodingKey.self)
-            historyEnabled = try container.decode(Bool.self, forKey: .historyEnabled)
-            maxItems = try container.decode(Int.self, forKey: .maxItems)
-            maxItemBytes = try container.decode(Int.self, forKey: .maxItemBytes)
-            maxTotalBytes = try container.decode(Int.self, forKey: .maxTotalBytes)
-            ignoredTypes = try container.decodeIfPresent([String].self, forKey: .ignoredTypes) ?? []
-        }
-    }
-}
-
-private enum ClipboardCodingKey: String, CodingKey {
-    case historyEnabled
-    case maxItems
-    case maxItemBytes
-    case maxTotalBytes
-    case ignoredTypes
 }
 
 extension SettingsExport.MouseWarp {

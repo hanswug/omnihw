@@ -6,18 +6,6 @@ import ApplicationServices
 import Carbon
 import Observation
 
-struct CommandPaletteWindowItem: Identifiable {
-    let id: WindowToken
-    let handle: WindowHandle
-    let title: String
-    let appName: String
-    let workspaceName: String
-    let isAppHidden: Bool
-    let markNames: [String]
-    var bundleIdentifier: String?
-    var hostedSymbol: String?
-}
-
 struct CommandPaletteCommandItem: Identifiable {
     let spec: ActionSpec
     let shortcut: String
@@ -56,11 +44,6 @@ struct CommandPaletteAppSnapshot: Equatable {
     }
 }
 
-struct CommandPaletteSummonAnchor: Equatable {
-    let token: WindowToken
-    let workspaceId: WorkspaceDescriptor.ID
-}
-
 struct CommandPaletteFocusTarget {
     let app: CommandPaletteAppSnapshot
     let focusedWindow: AXUIElement?
@@ -68,40 +51,9 @@ struct CommandPaletteFocusTarget {
 }
 
 enum CommandPaletteSelectionID: Hashable {
-    case window(WindowToken)
-    case menu(UUID)
-    case clipboard(UUID)
     case command(String)
-    case application(LauncherSectionID, String)
-    case launcherEntry(UUID)
-    case executable(String)
-    case file(LauncherSectionID, String)
-    case showAll(CommandPaletteMode)
-}
-
-extension CommandPaletteSelectionID {
-    var mode: CommandPaletteMode? {
-        switch self {
-        case .window: .windows
-        case .menu: .menu
-        case .clipboard: .clipboard
-        case .command: .commands
-        case .launcherEntry,
-             .application,
-             .executable: .applications
-        case .file: .files
-        case .showAll: nil
-        }
-    }
 }
 
 enum CommandPaletteSelectionTrigger: Equatable {
     case primary
-    case alternate
-    case reveal
-}
-
-struct CommandPaletteClipboardPasteTarget {
-    let focusTarget: CommandPaletteFocusTarget
-    let expectedWindowId: CGWindowID
 }

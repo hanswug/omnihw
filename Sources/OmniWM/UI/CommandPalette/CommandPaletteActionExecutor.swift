@@ -86,7 +86,6 @@ final class CommandPaletteActionExecutor {
 
     private enum FocusedAction {
         case command(WMController, HotkeyCommand)
-        case paste(WMController)
     }
 
     private struct PendingFocusAction {
@@ -100,7 +99,6 @@ final class CommandPaletteActionExecutor {
     private let focusSession: CommandPaletteFocusSession
     private var pendingAction: PendingFocusAction?
     private var activationObserver: NSObjectProtocol?
-    private var ownKeyObserver: NSObjectProtocol?
     private var focusSignalObserver: NSObjectProtocol?
     private var focusAXObserver: AXObserver?
     private var focusAppElement: AXUIElement?
@@ -118,92 +116,13 @@ final class CommandPaletteActionExecutor {
     }
 
     enum Action {
-        case navigateWindow(WMController, WindowHandle)
-        case summonWindowRight(WMController, WindowHandle, CommandPaletteSummonAnchor)
-        case summonMarkedWindowRight(WMController, WindowHandle, CommandPaletteSummonAnchor?)
-        case moveWindowToWorkspace(WMController, WindowHandle, WorkspaceDescriptor.ID)
-        case pressMenu(CommandPaletteFocusTarget, AXUIElement)
-        case copyClipboard(WMController, UUID)
-        case pasteClipboard(WMController, UUID, CommandPaletteClipboardPasteTarget?, Bool)
         case command(WMController, HotkeyCommand, CommandPaletteFocusTarget?)
-        case openApplication(WMController, LauncherApplicationResult, String)
-        case launchEntry(WMController, LauncherEntry, String)
-        case openFile(WMController, LauncherFileResult, String)
-        case revealApplication(URL)
-        case revealFile(URL)
     }
 
-    @discardableResult
-    func perform(_ action: Action) -> WindowSummonRightOutcome? {
+    func perform(_ action: Action) {
         switch action {
-        case let .summonMarkedWindowRight(wmController, handle, anchor):
-            return environment.summonWindowRightOutcome(wmController, handle, anchor)
-        case let .moveWindowToWorkspace(wmController, handle, workspaceId):
-            return environment.moveWindowToWorkspace(wmController, handle, workspaceId)
-                ? .movedToWorkspace
-                : .moveFailed
-        case let .navigateWindow(wmController, handle):
-            environment.navigateToWindow(wmController, handle)
-        case let .summonWindowRight(wmController, handle, summonAnchor):
-            environment.summonWindowRight(
-                wmController,
-                handle,
-                summonAnchor.token,
-                summonAnchor.workspaceId
-            )
-        case let .pressMenu(target, element):
-            _ = focusSession.focus(target: target)
-            environment.scheduleMenuAction { [environment] in
-                environment.performMenuAction(element)
-            }
-        case let .copyClipboard(wmController, id):
-            Task { @MainActor [environment] in
-                _ = await environment.copyClipboardItem(wmController, id)
-            }
-        case let .pasteClipboard(wmController, id, target, withoutFormatting):
-            pasteClipboard(wmController, id: id, target: target, withoutFormatting: withoutFormatting)
         case let .command(wmController, command, target):
             performCommand(command, controller: wmController, target: target)
-        case .openApplication,
-             .launchEntry,
-             .openFile,
-             .revealApplication,
-             .revealFile:
-            performLauncherAction(action)
-        }
-        return nil
-    }
-
-    private func pasteClipboard(
-        _ wmController: WMController,
-        id: UUID,
-        target: CommandPaletteClipboardPasteTarget?,
-        withoutFormatting: Bool
-    ) {
-        cancelPendingCommand()
-        let requestGeneration = activationGeneration
-        Task { @MainActor [weak self, environment] in
-            let didCopy = if withoutFormatting {
-                await environment.copyClipboardItemPlainText(wmController, id)
-            } else {
-                await environment.copyClipboardItem(wmController, id)
-            }
-            guard didCopy,
-                  let self,
-                  self.activationGeneration == requestGeneration,
-                  let target,
-                  !environment.isLockScreenActive(wmController),
-                  environment.isAccessibilityTrusted(),
-                  !(environment.isSecureInputActive() && wmController.settings.pausePalettePasteDuringSecureInput)
-            else {
-                return
-            }
-            self.beginFocusedAction(
-                .paste(wmController),
-                target: target.focusTarget,
-                expectedWindowID: target.expectedWindowId,
-                restoreFocus: { self.focusSession.focus(target: target.focusTarget) }
-            )
         }
     }
 
@@ -212,10 +131,6 @@ final class CommandPaletteActionExecutor {
         if let activationObserver {
             environment.applicationActivationNotifications.removeObserver(activationObserver)
             self.activationObserver = nil
-        }
-        if let ownKeyObserver {
-            NotificationCenter.default.removeObserver(ownKeyObserver)
-            self.ownKeyObserver = nil
         }
         if let focusSignalObserver {
             NotificationCenter.default.removeObserver(focusSignalObserver)
@@ -271,10 +186,6 @@ extension CommandPaletteActionExecutor {
             if case .command = action { reportCommandFailure(.targetUnavailable) }
             return
         }
-        let needsInputFocus = switch action {
-        case .paste: true
-        case .command: false
-        }
         activationGeneration &+= 1
         let generation = activationGeneration
         pendingAction = PendingFocusAction(
@@ -284,16 +195,8 @@ extension CommandPaletteActionExecutor {
             generation: generation
         )
         observeActivation(generation: generation)
-        if needsInputFocus {
-            observeOwnKey(generation: generation)
-        }
-        if expectedWindowID != nil || needsInputFocus {
-            observeFocus(
-                pid: target.app.processIdentifier,
-                generation: generation,
-                expectedWindowID: expectedWindowID,
-                needsInputFocus: needsInputFocus
-            )
+        if let expectedWindowID {
+            observeFocus(pid: target.app.processIdentifier, generation: generation, expectedWindowID: expectedWindowID)
         }
         activationDeadline = Task { @MainActor [weak self] in
             do {
@@ -303,12 +206,12 @@ extension CommandPaletteActionExecutor {
             }
             guard let self, self.pendingAction?.generation == generation else { return }
             self.cancelPendingCommand()
-            if !needsInputFocus { self.reportCommandFailure(.focusTimedOut) }
+            self.reportCommandFailure(.focusTimedOut)
         }
 
         guard restoreFocus() else {
             cancelPendingCommand()
-            if !needsInputFocus { reportCommandFailure(.focusNotRestored) }
+            reportCommandFailure(.focusNotRestored)
             return
         }
         if environment.frontmostApplication()?.processIdentifier == target.app.processIdentifier {
@@ -332,24 +235,7 @@ extension CommandPaletteActionExecutor {
         }
     }
 
-    private func observeOwnKey(generation: UInt64) {
-        ownKeyObserver = NotificationCenter.default.addObserver(
-            forName: NSWindow.didResignKeyNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.completePendingAction(generation: generation)
-            }
-        }
-    }
-
-    private func observeFocus(
-        pid: pid_t,
-        generation: UInt64,
-        expectedWindowID: CGWindowID?,
-        needsInputFocus: Bool
-    ) {
+    private func observeFocus(pid: pid_t, generation: UInt64, expectedWindowID: CGWindowID) {
         focusSignalObserver = NotificationCenter.default.addObserver(
             forName: CommandPaletteFocusSignal.name,
             object: nil,
@@ -368,25 +254,13 @@ extension CommandPaletteActionExecutor {
         }
         let appElement = AXUIElementCreateApplication(pid)
         var notifications: [CFString] = []
-        if expectedWindowID != nil,
-           AXObserverAddNotification(
-               observer,
-               appElement,
-               kAXFocusedWindowChangedNotification as CFString,
-               nil
-           ) == .success
-        {
+        if AXObserverAddNotification(
+            observer,
+            appElement,
+            kAXFocusedWindowChangedNotification as CFString,
+            nil
+        ) == .success {
             notifications.append(kAXFocusedWindowChangedNotification as CFString)
-        }
-        if needsInputFocus,
-           AXObserverAddNotification(
-               observer,
-               appElement,
-               kAXFocusedUIElementChangedNotification as CFString,
-               nil
-           ) == .success
-        {
-            notifications.append(kAXFocusedUIElementChangedNotification as CFString)
         }
         guard !notifications.isEmpty else { return }
         CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
@@ -435,25 +309,10 @@ extension CommandPaletteActionExecutor {
         {
             return
         }
-        if case .paste = pendingAction.action {
-            guard !environment.isOwnWindowKey(),
-                  environment.focusedInputProcessIdentifier() == pendingAction.target.processIdentifier
-            else {
-                return
-            }
-        }
         cancelPendingCommand()
         switch pendingAction.action {
         case let .command(controller, command):
             reportCommandResult(environment.performCommand(controller, command), for: command)
-        case let .paste(controller):
-            guard !environment.isLockScreenActive(controller),
-                  environment.isAccessibilityTrusted(),
-                  !(environment.isSecureInputActive() && controller.settings.pausePalettePasteDuringSecureInput)
-            else {
-                return
-            }
-            _ = environment.postPasteShortcut()
         }
     }
 

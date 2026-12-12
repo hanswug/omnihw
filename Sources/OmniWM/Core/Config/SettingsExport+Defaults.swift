@@ -45,22 +45,9 @@ extension SettingsExport {
             hiddenBar: HiddenBar.defaults(),
             animationsEnabled: true,
             animationSpeed: 1,
-            clipboard: Clipboard.defaults(),
             quakeTerminal: QuakeTerminal.defaults(),
             tabRailAppIcons: false,
             tabRailMode: .reserved
-        )
-    }
-}
-
-extension SettingsExport.Clipboard {
-    static func defaults() -> Self {
-        Self(
-            historyEnabled: false,
-            maxItems: 200,
-            maxItemBytes: 8_388_608,
-            maxTotalBytes: 67_108_864,
-            ignoredTypes: []
         )
     }
 }

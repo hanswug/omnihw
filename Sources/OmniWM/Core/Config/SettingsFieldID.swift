@@ -2,8 +2,8 @@
 // Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
 
 enum SettingsFieldID: String, CaseIterable {
-    case appRules, appearance, borders, clipboard, commandPalette, dwindle, focus, gaps, general, gestures, hiddenBar
-    case hotkeys, island, keyboardModes, launcher, monitorBarOverrides, monitorBorderOverrides, monitorDwindleOverrides
+    case appRules, appearance, borders, commandPalette, dwindle, focus, gaps, general, gestures, hiddenBar, hotkeys
+    case island, keyboardModes, monitorBarOverrides, monitorBorderOverrides, monitorDwindleOverrides
     case monitorGapOverrides, monitorNiriOverrides, monitorOrientationOverrides, monitors, mouseWarp, niri, overview
     case quakeTerminal, routing, scratchpads, shellPermissions, statusBar, statusMenu, workspaceBar, workspaces
     case appearanceTabRailAppIcons = "appearance.tabRailAppIcons"
@@ -33,15 +33,7 @@ enum SettingsFieldID: String, CaseIterable {
     case bordersInactiveWindowDimmingEnabled = "borders.inactiveWindowDimming.enabled"
     case bordersInactiveWindowDimmingStrength = "borders.inactiveWindowDimming.strength"
     case bordersWidth = "borders.width"
-    case clipboardHistoryEnabled = "clipboard.historyEnabled"
-    case clipboardIgnoredTypes = "clipboard.ignoredTypes"
-    case clipboardMaxItemBytes = "clipboard.maxItemBytes"
-    case clipboardMaxItems = "clipboard.maxItems"
-    case clipboardMaxTotalBytes = "clipboard.maxTotalBytes"
-    case commandPaletteDisabledModes = "commandPalette.disabledModes"
     case commandPaletteOpenExpanded = "commandPalette.openExpanded"
-    case commandPaletteSearchedModes = "commandPalette.searchedModes"
-    case commandPaletteUnifiedSearch = "commandPalette.unifiedSearch"
     case dwindleDefaultSplitRatio = "dwindle.defaultSplitRatio"
     case dwindleMoveToRootStable = "dwindle.moveToRootStable"
     case dwindleSingleWindowFit = "dwindle.singleWindowFit"
@@ -75,7 +67,6 @@ enum SettingsFieldID: String, CaseIterable {
     case generalHotkeysEnabled = "general.hotkeysEnabled"
     case generalHyperKeyModifiers = "general.hyperKeyModifiers"
     case generalIpcEnabled = "general.ipcEnabled"
-    case generalPausePalettePasteDuringSecureInput = "general.pausePalettePasteDuringSecureInput"
     case generalPreventSleepEnabled = "general.preventSleepEnabled"
     case generalRestoreReopenedAppWindows = "general.restoreReopenedAppWindows"
     case generalShowSecureInputExplanation = "general.showSecureInputExplanation"
@@ -109,12 +100,6 @@ enum SettingsFieldID: String, CaseIterable {
     case hiddenBarRehideIntervalSeconds = "hiddenBar.rehideIntervalSeconds"
     case islandEnabled = "island.enabled"
     case keyboardModesPauseTimeoutSeconds = "keyboardModes.pauseTimeoutSeconds"
-    case launcherAppFolders = "launcher.appFolders"
-    case launcherCliFolders = "launcher.cliFolders"
-    case launcherEntries = "launcher.entries"
-    case launcherShell = "launcher.shell"
-    case launcherShellExecutable = "launcher.shellExecutable"
-    case launcherTerminal = "launcher.terminal"
     case monitorsRanking = "monitors.ranking"
     case mouseWarpConstrainToArrangement = "mouseWarp.constrainToArrangement"
     case mouseWarpCrossingAlignment = "mouseWarp.crossingAlignment"

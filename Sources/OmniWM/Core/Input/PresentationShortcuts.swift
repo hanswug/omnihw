@@ -7,37 +7,15 @@ import Carbon
 struct PresentationShortcuts: Equatable {
     private enum Context: Hashable {
         case palette(CommandPaletteMode)
-        case unified
         case overview
 
-        static let all = CommandPaletteMode.allCases.map(Self.palette) + [.unified, .overview]
+        static let all = CommandPaletteMode.allCases.map(Self.palette) + [.overview]
 
         func accepts(_ command: HotkeyCommand) -> Bool {
             switch (self, command) {
-            case (.overview, .overviewShortcut):
+            case (.overview, .overviewShortcut),
+                 (.palette, .paletteShortcut):
                 true
-            case (.palette, .paletteShortcut(.mode)):
-                true
-            case (.unified, .paletteShortcut(.topHit)):
-                true
-            case (.palette(.files), .paletteShortcut(.togglePreview)),
-                 (.palette(.files), .paletteShortcut(.quickLook)),
-                 (.palette(.windows), .paletteShortcut(.setMark)),
-                 (.palette(.windows), .paletteShortcut(.removeMark)),
-                 (.unified, .paletteShortcut(.setMark)),
-                 (.unified, .paletteShortcut(.removeMark)):
-                true
-            case (.palette, .paletteShortcut(let action)),
-                 (.unified, .paletteShortcut(let action)):
-                switch action {
-                case .nextGroup,
-                     .previousGroup,
-                     .nextResult,
-                     .previousResult,
-                     .reveal,
-                     .alternate: true
-                default: false
-                }
             default:
                 false
             }
@@ -88,7 +66,6 @@ struct PresentationShortcuts: Equatable {
                 for (chord, command) in map {
                     if case let .paletteShortcut(action) = command, case .mode = action { modeFallback[chord] = action }
                 }
-            case .unified: palette.formUnion(map.keys)
             }
         }
         self.maps = maps
@@ -135,10 +112,10 @@ struct PresentationShortcuts: Equatable {
     func paletteAction(
         keyCode: UInt16, modifiers: NSEvent.ModifierFlags, mode: CommandPaletteMode?
     ) -> PaletteShortcut? {
-        let context = mode.map(Context.palette) ?? .unified
         let chord = Self.eventChord(keyCode: keyCode, modifiers: modifiers)
-        if case let .paletteShortcut(action)? = maps[context]?[chord] { return action }
-        return mode == nil ? modeFallback[chord] : nil
+        guard let mode else { return modeFallback[chord] }
+        if case let .paletteShortcut(action)? = maps[.palette(mode)]?[chord] { return action }
+        return nil
     }
 
     func overviewAction(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> OverviewShortcut? {
@@ -260,7 +237,6 @@ extension PresentationShortcuts {
                  kVK_F19,
                  kVK_F20:
                 return true
-            case kVK_Space: return command == .paletteShortcut(.quickLook)
             default: return false
             }
         }
@@ -280,14 +256,9 @@ extension PresentationShortcuts {
             keyCodes = letterKeyCodes(letter, fallback: fallback, layout: layout)
         }
         switch row.command {
-        case .paletteShortcut(.reveal):
-            keyCodes += [UInt16(kVK_Return), UInt16(kVK_ANSI_KeypadEnter)]
-        case .paletteShortcut(.alternate): keyCodes = [fallback, UInt16(kVK_ANSI_KeypadEnter)]
         case let .paletteShortcut(.mode(mode)):
             let digit = CommandPaletteMode.allCases.firstIndex(of: mode) ?? 0
             keyCodes = digitKeyCodes(digit, fallback: fallback, layout: layout)
-        case let .paletteShortcut(.topHit(index)):
-            keyCodes = digitKeyCodes(index, fallback: fallback, layout: layout)
         default: break
         }
         return keyCodes.map { KeyBinding(keyCode: UInt32($0), modifiers: primary.modifiers) }
@@ -297,8 +268,6 @@ extension PresentationShortcuts {
         switch command {
         case .paletteShortcut(.nextResult): "n"
         case .paletteShortcut(.previousResult): "p"
-        case .paletteShortcut(.togglePreview): "y"
-        case .paletteShortcut(.reveal): "r"
         case .overviewShortcut(.closeSelection): "w"
         default: nil
         }

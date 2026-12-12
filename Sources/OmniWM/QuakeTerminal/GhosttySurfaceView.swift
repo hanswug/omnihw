@@ -52,7 +52,6 @@ final class GhosttySurfaceView: NSView {
         windowInteraction.isInteracting
     }
 
-    let keepsCommandOutput: Bool
     var onCommandExit: (@MainActor () -> Void)?
     private var pendingProtectedClipboardRequests: [GhosttyProtectedClipboardRequest] = []
     var onFrameChanged: ((NSRect) -> Void)?
@@ -67,10 +66,8 @@ final class GhosttySurfaceView: NSView {
 
     init(
         ghosttyApp: ghostty_app_t,
-        callbackContext: GhosttySurfaceCallbackContext,
-        launch: LauncherLaunchRequest? = nil
+        callbackContext: GhosttySurfaceCallbackContext
     ) {
-        keepsCommandOutput = launch != nil
         super.init(frame: NSRect(x: 0, y: 0, width: 800, height: 400))
 
         callbackContext.view = self
@@ -86,11 +83,7 @@ final class GhosttySurfaceView: NSView {
         config.scale_factor = Double(initialScale)
         config.userdata = retainedContext.toOpaque()
 
-        let surface = if let launch {
-            Self.makeLaunchSurface(app: ghosttyApp, config: &config, launch: launch)
-        } else {
-            ghostty_surface_new(ghosttyApp, &config)
-        }
+        let surface = ghostty_surface_new(ghosttyApp, &config)
         guard let surface else {
             Log.terminal.error("Failed to create surface")
             retainedContext.release()
@@ -114,7 +107,6 @@ final class GhosttySurfaceView: NSView {
         occlusionHandlerForTests: @escaping (Bool) -> Void,
         displayHooksForTests: GhosttySurfaceDisplayTestHooks? = nil
     ) {
-        keepsCommandOutput = false
         self.occlusionHandlerForTests = occlusionHandlerForTests
         self.displayHooksForTests = displayHooksForTests
         super.init(frame: .zero)

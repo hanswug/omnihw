@@ -142,8 +142,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         let controller = WMController(
             settings: settings,
-            hiddenBarController: hiddenBarController,
-            clipboardHistoryDirectory: storagePaths.stateDirectory
+            hiddenBarController: hiddenBarController
         )
         controller.workspaceBarManager.menuBarHold = menuBarHold
         controller.workspaceBarManager.installNativeObservers()
@@ -341,17 +340,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         return action
     }
-
-    private func confirmQuitWithoutSavingClipboardHistory(_ error: Error) -> Bool {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = "Clipboard History Could Not Be Saved"
-        alert.informativeText = "\(error.localizedDescription)\n\nQuit anyway? Unsaved clipboard history will be lost."
-        alert.addButton(withTitle: "Keep OmniWM Open")
-        alert.addButton(withTitle: "Quit Without Saving")
-        NSApplication.shared.activate(ignoringOtherApps: true)
-        return alert.runModal() == .alertSecondButtonReturn
-    }
 }
 
 extension AppDelegate {
@@ -433,7 +421,6 @@ extension AppDelegate {
             ) { [weak controller] _ in
                 Task { @MainActor [weak controller] in
                     guard let controller else { return }
-                    LauncherIconStore.shared.clear()
                     controller.workspaceBarManager.refreshShellIcons()
                 }
             }
@@ -445,10 +432,7 @@ extension AppDelegate {
         return deferTermination(
             stop: { completion in
                 Task { @MainActor in
-                    guard await self.prepareShellForQuit(
-                        controller: controller,
-                        confirmDiscard: self.confirmQuitWithoutSavingClipboardHistory
-                    ) else {
+                    guard await self.prepareShellForQuit(controller: controller) else {
                         self.terminationPending = false
                         application.reply(toApplicationShouldTerminate: false)
                         return

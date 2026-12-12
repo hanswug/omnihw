@@ -4,10 +4,5 @@
 import Foundation
 
 enum CommandPaletteMode: String, CaseIterable, Codable {
-    case windows
-    case menu
-    case clipboard
     case commands
-    case applications
-    case files
 }

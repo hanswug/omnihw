@@ -21,9 +21,7 @@ struct SettingsFileModel: Codable, Equatable {
     var statusBar: SettingsExport.StatusBar
     var statusMenu: SettingsExport.StatusMenu
     var hiddenBar: SettingsExport.HiddenBar
-    var launcher: LauncherConfiguration
     var commandPalette: SettingsExport.CommandPalette
-    var clipboard: SettingsExport.Clipboard
     var quakeTerminal: SettingsExport.QuakeTerminal
     var scratchpads: SettingsExport.Scratchpads
     var appearance: Appearance
@@ -50,7 +48,6 @@ struct SettingsFileModel: Codable, Equatable {
         var slideWorkspaceSwitches: Bool?
         var focusBorderFadeIn: Bool?
         var focusBorderFadeInDuration: Double?
-        var pausePalettePasteDuringSecureInput: Bool?
         var showSecureInputExplanation: Bool?
         var workspaceAutoBackAndForth: Bool?
         var workspaceSwitchWrapAround: Bool?
@@ -81,7 +78,6 @@ extension SettingsFileModel.General {
             slideWorkspaceSwitches: export.slideWorkspaceSwitches,
             focusBorderFadeIn: export.focusBorderFadeIn,
             focusBorderFadeInDuration: FocusBorderFadeDuration.normalized(export.focusBorderFadeInDuration),
-            pausePalettePasteDuringSecureInput: export.pausePalettePasteDuringSecureInput,
             showSecureInputExplanation: export.showSecureInputExplanation,
             workspaceAutoBackAndForth: export.workspaceAutoBackAndForth,
             workspaceSwitchWrapAround: export.workspaceSwitchWrapAround,
@@ -138,9 +134,7 @@ extension SettingsFileModel {
         statusBar = try container.decode(SettingsExport.StatusBar.self, forKey: .statusBar)
         statusMenu = try Self.decodeStatusMenu(from: container)
         hiddenBar = try container.decode(SettingsExport.HiddenBar.self, forKey: .hiddenBar)
-        launcher = try container.decodeIfPresent(LauncherConfiguration.self, forKey: .launcher) ?? .init()
         commandPalette = try Self.decodeOptionalTable(.commandPalette, from: container) ?? .init()
-        clipboard = try container.decode(SettingsExport.Clipboard.self, forKey: .clipboard)
         quakeTerminal = try container.decode(SettingsExport.QuakeTerminal.self, forKey: .quakeTerminal)
         scratchpads = try container.decode(SettingsExport.Scratchpads.self, forKey: .scratchpads)
         appearance = try container.decode(Appearance.self, forKey: .appearance)
@@ -187,9 +181,7 @@ extension SettingsFileModel {
         statusBar = export.statusBar
         statusMenu = export.statusMenu
         hiddenBar = export.hiddenBar
-        launcher = export.launcher
         commandPalette = export.commandPalette
-        clipboard = export.clipboard
         quakeTerminal = export.quakeTerminal
         scratchpads = export.scratchpads
         appearance = Appearance(
@@ -245,11 +237,8 @@ extension SettingsFileModel {
             animationsEnabled: general.animationsEnabled,
             animationSpeed: AnimationSpeed.normalized(general.animationSpeed ?? 1),
             slideWorkspaceSwitches: general.slideWorkspaceSwitches ?? false,
-            pausePalettePasteDuringSecureInput: general.pausePalettePasteDuringSecureInput ?? true,
             showSecureInputExplanation: general.showSecureInputExplanation ?? true,
-            launcher: launcher,
             commandPalette: commandPalette,
-            clipboard: clipboard,
             quakeTerminal: quakeTerminal,
             shellPermissions: shellPermissions
         )

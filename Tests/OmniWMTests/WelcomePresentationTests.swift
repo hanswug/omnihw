@@ -359,7 +359,7 @@ final class WelcomePresentationTests: XCTestCase {
             content(.commandPalette, bindings),
             WelcomeFeatureContent(
                 shortcut: .assigned(palette),
-                detail: "Search windows, apps, files, the clipboard, app menus and OmniWM commands. Press \(palette) to try it now."
+                detail: "Search windows, apps, files, app menus and OmniWM commands. Press \(palette) to try it now."
             )
         )
         XCTAssertEqual(
@@ -398,7 +398,7 @@ final class WelcomePresentationTests: XCTestCase {
                 content(.commandPalette, bindings),
                 WelcomeFeatureContent(
                     shortcut: .unassigned(unassigned),
-                    detail: "Search windows, apps, files, the clipboard, app menus and OmniWM commands."
+                    detail: "Search windows, apps, files, app menus and OmniWM commands."
                 )
             )
             XCTAssertEqual(
@@ -498,7 +498,6 @@ private final class Fixture {
         )
         controller = WMController(
             settings: settings,
-            clipboardHistoryDirectory: root.appendingPathComponent("clipboard"),
             diagnosticsDirectory: root.appendingPathComponent("diagnostics"),
             ownedWindowRegistry: OwnedWindowRegistry()
         )

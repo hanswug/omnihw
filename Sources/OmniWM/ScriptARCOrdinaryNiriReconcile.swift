@@ -96,7 +96,6 @@ private struct OrdinaryNiriReconcileFixture {
         )
         let controller = WMController(
             settings: settings,
-            clipboardHistoryDirectory: directory,
             diagnosticsDirectory: directory,
             windowFocusOperations: WindowFocusOperations(
                 activateApp: { _ in },

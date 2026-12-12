@@ -27,7 +27,6 @@ enum SettingsListIdentity {
         let namespace: UInt8
         switch path {
         case ["appRules"]: namespace = 1
-        case ["launcher", "entries"]: namespace = 2
         default: return rows
         }
         guard rows.contains(where: { $0["id"] == nil }) else { return rows }
@@ -85,9 +84,7 @@ enum SettingsListIdentity {
     }
 
     private static func usesEditablePositions(_ path: [String]) -> Bool {
-        path == ["niri", "containerPrimarySpanPresets"] ||
-            path == ["launcher", "appFolders"] || path == ["launcher", "cliFolders"] ||
-            (path.starts(with: ["launcher", "entries"]) && path.last == "arguments")
+        path == ["niri", "containerPrimarySpanPresets"]
     }
 
     static func key(for row: SettingsLuauValue, in path: [String]) -> SettingsLuauValue {

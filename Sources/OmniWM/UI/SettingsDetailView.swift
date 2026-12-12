@@ -69,8 +69,6 @@ struct SettingsDetailView: View {
             MouseTrackpadSettingsTab(settings: settings, controller: controller)
         case .commandPalette:
             CommandPaletteSettingsTab(settings: settings)
-        case .launcher:
-            LauncherSettingsPage(settings: settings, controller: controller, navigation: navigation)
         case .quakeTerminal:
             QuakeTerminalSettingsTab(settings: settings, controller: controller)
         case .diagnostics:

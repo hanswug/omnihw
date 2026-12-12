@@ -6,15 +6,8 @@ import Foundation
 extension CommandPaletteController {
     func shellRowKey(_ selection: CommandPaletteSelectionID) -> String {
         if let key = shellRowKeys[selection] { return key }
-        let key: String
-        switch selection {
-        case let .window(token): key = Self.shellRowID(token)
-        case let .menu(id): key = "menu-" + id.uuidString
-        case let .clipboard(id): key = "clipboard-" + id.uuidString
-        case let .command(id): key = id
-        default:
-            shellUnifiedKeySequence &+= 1
-            key = "unified-" + String(shellUnifiedKeySequence)
+        let key = switch selection {
+        case let .command(id): id
         }
         shellRowKeys[selection] = key
         return key

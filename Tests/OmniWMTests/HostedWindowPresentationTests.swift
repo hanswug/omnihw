@@ -36,22 +36,16 @@ final class HostedWindowPresentationTests: XCTestCase {
         XCTAssertEqual(cache.presentation(for: external, title: "").title, "")
     }
 
-    func testPaletteOverviewAndMarksUseTheDeclaredWindowPresentation() throws {
+    func testOverviewAndMarksUseTheDeclaredWindowPresentation() throws {
         let fixture = try HostedPresentationFixture()
         defer { fixture.close() }
         let entries = try [fixture.add(fixture.notes), fixture.add(fixture.timer)]
-        let palette = CommandPaletteSearch.buildWindowItems(from: fixture.controller)
         var environment = OverviewEnvironment()
         environment.windowTitle = { _ in XCTFail("Hosted titles must not query native metadata")
             return nil
         }
         let overview = OverviewWindowFacts(wmController: fixture.controller, environment: environment)
         for (entry, metadata) in zip(entries, [fixture.notes, fixture.timer]) {
-            let item = try XCTUnwrap(palette.first { $0.id == entry.token })
-            XCTAssertEqual(item.appName, metadata.title)
-            XCTAssertEqual(item.title, metadata.title)
-            XCTAssertEqual(item.hostedSymbol, metadata.icon)
-            XCTAssertNil(item.bundleIdentifier)
             let tile = overview.makeOverviewWindowData(
                 for: entry,
                 preferredFrame: nil,

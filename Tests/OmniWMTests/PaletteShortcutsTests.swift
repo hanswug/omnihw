@@ -24,24 +24,9 @@ final class PaletteShortcutsTests: XCTestCase {
         )
     }
 
-    func testModeAndUnifiedTopHitDefaultsShareChordsAcrossContexts() throws {
-        let picker = PaletteShortcut.mode(try XCTUnwrap(CommandPaletteMode.allCases.first))
-        let hit = PaletteShortcut.topHit(try XCTUnwrap((0 ..< UnifiedSearch.topHitLimit).first))
-        let pickerChords = PresentationShortcuts.defaults.chords(for: .paletteShortcut(picker))
-        let hitChords = PresentationShortcuts.defaults.chords(for: .paletteShortcut(hit))
-        XCTAssertEqual(pickerChords, hitChords)
-        XCTAssertEqual(pickerChords.first, try spec(.paletteShortcut(picker)).defaultBinding)
-        XCTAssertTrue(pickerChords.contains { $0.keyCode == UInt32(kVK_ANSI_Keypad1) })
-        for chord in pickerChords {
-            XCTAssertEqual(action(for: chord, mode: .files), picker)
-            XCTAssertEqual(action(for: chord, mode: nil), hit)
-        }
-    }
-
     func testShippedLetterShortcutsFollowTypedLettersButExplicitChordsStayPhysical() throws {
         let typedBy: [(PaletteShortcut, Unicode.Scalar, Int, CommandPaletteMode)] = [
-            (.togglePreview, "y", kVK_ANSI_Z, .files), (.reveal, "r", kVK_ANSI_X, .applications),
-            (.nextResult, "n", kVK_ANSI_F, .windows), (.previousResult, "p", kVK_ANSI_G, .windows)
+            (.nextResult, "n", kVK_ANSI_F, .commands), (.previousResult, "p", kVK_ANSI_G, .commands)
         ]
         for (shortcut, letter, movedKey, mode) in typedBy {
             let command = HotkeyCommand.paletteShortcut(shortcut)
@@ -68,30 +53,6 @@ final class PaletteShortcutsTests: XCTestCase {
         }
     }
 
-    func testRebindingAndClearingRevealRemoveItsDefaultAliases() throws {
-        let command = HotkeyCommand.paletteShortcut(.reveal)
-        let definition = try spec(command)
-        let replacement = KeyBinding(keyCode: UInt32(kVK_F6), modifiers: definition.defaultBinding.modifiers)
-        let shipped = PresentationShortcuts.defaults.chords(for: command)
-        for alias in [kVK_Return, kVK_ANSI_KeypadEnter] {
-            XCTAssertTrue(shipped.contains { $0.keyCode == UInt32(alias) })
-        }
-        for trigger in [HotkeyTrigger.chord(replacement), .unassigned] {
-            let bindings = defaults.map { row in
-                row.command == command ? HotkeyBinding(id: row.id, command: command, trigger: trigger) : row
-            }
-            let shortcuts = PresentationShortcuts(bindings: bindings)
-            for chord in shipped {
-                XCTAssertNil(action(for: chord, in: shortcuts, mode: .applications))
-                XCTAssertFalse(shortcuts.paletteChords.contains(chord))
-            }
-            XCTAssertEqual(
-                action(for: replacement, in: shortcuts, mode: .applications),
-                trigger.isUnassigned ? nil : .reveal
-            )
-        }
-    }
-
     func testAmbiguousLocalChordIsInactiveAndReportsTheConflict() throws {
         let first = HotkeyCommand.paletteShortcut(.nextResult)
         let second = HotkeyCommand.paletteShortcut(.previousResult)
@@ -100,8 +61,7 @@ final class PaletteShortcutsTests: XCTestCase {
             row.command == second ? HotkeyBinding(id: row.id, command: second, binding: chord) : row
         }
         let shortcuts = PresentationShortcuts(bindings: bindings)
-        XCTAssertNil(action(for: chord, in: shortcuts, mode: .files))
-        XCTAssertNil(action(for: chord, in: shortcuts, mode: nil))
+        XCTAssertNil(action(for: chord, in: shortcuts, mode: .commands))
         XCTAssertFalse(shortcuts.paletteChords.contains(chord))
         let other = try XCTUnwrap(bindings.first { $0.command == second })
         XCTAssertFalse(shortcuts.notes(for: other, globalBindings: []).isEmpty)
@@ -117,7 +77,7 @@ final class PaletteShortcutsTests: XCTestCase {
     }
 
     func testGlobalAndLocalOverlapWarnsButNeverRegistersTheLocalAction() throws {
-        let local = try spec(.paletteShortcut(.togglePreview))
+        let local = try spec(.paletteShortcut(.nextResult))
         let chord = local.defaultBinding.settingSide(.right)
         let global = HotkeyBinding(id: "fixture.global", command: .focus(.right), binding: chord)
         let bindings = defaults.filter { $0.id == local.id } + [global]

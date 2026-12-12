@@ -56,7 +56,7 @@ extension IPCCommandArgumentKind {
         case .layout:
             "<default|niri|dwindle>"
         case .paletteMode:
-            "<windows|menu|clipboard|commands|applications|files>"
+            "<commands>"
         case .resizeAxis:
             "<horizontal|vertical>"
         case .resizeOperation:

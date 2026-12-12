@@ -39,11 +39,8 @@ extension SettingsStore {
             animationsEnabled: animationsEnabled,
             animationSpeed: animationSpeed,
             slideWorkspaceSwitches: slideWorkspaceSwitches,
-            pausePalettePasteDuringSecureInput: pausePalettePasteDuringSecureInput,
             showSecureInputExplanation: showSecureInputExplanation,
-            launcher: launcher,
             commandPalette: commandPalette.export(),
-            clipboard: clipboard.export(),
             quakeTerminal: quakeTerminal.export(),
             shellPermissions: shellPermissions.export()
         )
@@ -67,10 +64,7 @@ extension SettingsStore {
         animationsEnabled = export.animationsEnabled
         animationSpeed = export.animationSpeed
         slideWorkspaceSwitches = export.slideWorkspaceSwitches
-        pausePalettePasteDuringSecureInput = export.pausePalettePasteDuringSecureInput
         showSecureInputExplanation = export.showSecureInputExplanation
-        clipboard.apply(export.clipboard)
-        launcher = export.launcher
         commandPalette.apply(export.commandPalette)
 
         quakeTerminal.apply(export.quakeTerminal, baseline: SettingsStore.defaultExport.quakeTerminal)

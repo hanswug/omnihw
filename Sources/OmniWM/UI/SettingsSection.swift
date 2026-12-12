@@ -6,7 +6,7 @@ import SwiftUI
 enum SettingsSection: String, CaseIterable, Identifiable {
     case general, appearance, styles, menuBar, network
     case workspaces, layouts, monitors, appRules, overview
-    case hotkeys, mouseTrackpad, commandPalette, launcher, quakeTerminal, diagnostics, advanced
+    case hotkeys, mouseTrackpad, commandPalette, quakeTerminal, diagnostics, advanced
 
     var id: String {
         rawValue
@@ -114,12 +114,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
             Presentation(
                 "Command Palette",
                 "magnifyingglass",
-                "Choose how the palette searches windows, apps, commands, and files."
-            )
-        case .launcher:
-            Presentation(
-                "Launcher", "square.grid.2x2",
-                "Launch apps, CLI tools, saved commands, and scripts."
+                "Search and run OmniHW commands."
             )
         case .quakeTerminal:
             Presentation(
@@ -166,7 +161,7 @@ enum SettingsSectionGroup: String, CaseIterable, Identifiable {
         case .desktop: [.styles, .menuBar, .network]
         case .windows: [.workspaces, .layouts, .monitors, .appRules, .overview]
         case .input: [.hotkeys, .mouseTrackpad]
-        case .tools: [.commandPalette, .launcher, .quakeTerminal]
+        case .tools: [.commandPalette, .quakeTerminal]
         case .support: [.diagnostics, .advanced]
         }
     }

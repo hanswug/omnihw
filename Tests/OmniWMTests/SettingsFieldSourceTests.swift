@@ -70,51 +70,6 @@ final class SettingsFieldSourceTests: XCTestCase {
         XCTAssertEqual(expressions, ["{ gaps = {} }", "{}"])
     }
 
-    func testLiteralListRowsKeepDistinctMarksForTheirControls() throws {
-        let source = """
-        local function label(s) return s end
-        return {
-            launcher = { entries = {
-                { name = "Plain" },
-                { name = label("Computed"), path = "/Applications" },
-            } },
-            workspaceBar = { excludedBundleIDs = { "com.example.One", label("Com.Example.Two") } },
-            niri = { containerPrimarySpanPresets = { 0.25, 1 / 2 } },
-        }
-        """
-        let sources = SettingsFieldSources()
-        let document = try SettingsLuauDocument(Data(source.utf8))
-        sources.document = document
-        let entries = document.export.launcher.entries
-        let plain = try XCTUnwrap(entries.first { $0.name == "Plain" })
-        let computed = try XCTUnwrap(entries.first { $0.name == "Computed" })
-        XCTAssertTrue(sources.sites(for: [.launcherEntries], member: .row(plain.id.uuidString)).isEmpty)
-        XCTAssertTrue(sources.sites(for: [.launcherEntries], member: .row(nil)).isEmpty)
-        XCTAssertTrue(
-            sources.sites(for: [.launcherEntries], member: .row(computed.id.uuidString), leaves: ["path"])
-                .isEmpty
-        )
-        let name = try XCTUnwrap(sources.sites(
-            for: [.launcherEntries],
-            member: .row(computed.id.uuidString),
-            leaves: ["name"]
-        ).first)
-        XCTAssertEqual((source as NSString).substring(with: name.selection(in: document.source)), #"label("Computed")"#)
-        XCTAssertTrue(sources.sites(for: [.workspaceBarExcludedBundleIDs], member: .row("com.example.One")).isEmpty)
-        XCTAssertEqual(sources.sites(for: [.workspaceBarExcludedBundleIDs], member: .row("com.example.two")).count, 1)
-        let first = try XCTUnwrap(document.export.niri.containerPrimarySpanPresets?.indices.first)
-        XCTAssertTrue(sources.sites(for: [.niriContainerPrimarySpanPresets], member: .index(first)).isEmpty)
-        XCTAssertEqual(sources.sites(for: [.niriContainerPrimarySpanPresets], member: .index(first + 1)).count, 1)
-    }
-
-    func testComputedListMarksEvenAnAbsentRow() throws {
-        let code = #"local rows = { { name = "Example" } }; return { launcher = { entries = rows } }"#
-        let sources = SettingsFieldSources()
-        sources.document = try SettingsLuauDocument(Data(code.utf8))
-        let site = try XCTUnwrap(sources.sites(for: [.launcherEntries], member: .row(nil), leaves: ["name"]).first)
-        XCTAssertEqual((code as NSString).substring(with: site.selection(in: Data(code.utf8))), "rows")
-    }
-
     func testHostControlFindsOnlyItsOwnPermissionExpression() throws {
         let source = """
         return { shellPermissions = { widgets = {

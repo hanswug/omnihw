@@ -75,13 +75,6 @@ let package = Package(
             ]
         ),
         .target(
-            name: "OmniWMLauncherSPI",
-            path: "Sources/OmniWMLauncherSPI",
-            cSettings: [
-                .treatAllWarnings(as: .error)
-            ]
-        ),
-        .target(
             name: "OmniWMWiFiSPI",
             path: "Sources/OmniWMWiFiSPI",
             cSettings: [
@@ -165,7 +158,6 @@ let package = Package(
                 "OmniWMAudioTap",
                 "OmniWMCatalog",
                 "OmniWMLayerCorners",
-                "OmniWMLauncherSPI",
                 "OmniWMWiFiSPI",
                 "OmniWMMaterialColor",
                 "OmniWMMetadata",

@@ -113,7 +113,7 @@ enum WelcomeFeature: CaseIterable, Identifiable {
             "The Apple button on the bar opens the Apple menu, and the app name opens that app's menus. Menu Anywhere opens them at the pointer; try it in another app."
         case .commandPalette:
             sentences(
-                "Search windows, apps, files, the clipboard, app menus and OmniWM commands.",
+                "Search windows, apps, files, app menus and OmniWM commands.",
                 tryIt
             )
         case .quakeTerminal:

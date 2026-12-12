@@ -21,13 +21,6 @@ enum SettingsSearchIndex {}
 
 extension SettingsSearchIndex {
     private static let settings: [SettingsSearchEntry] = [
-        setting("Saved Entries", section: .launcher),
-        setting("App Folders", section: .launcher, anchor: "launcher-discovery"),
-        setting("Extra CLI Folders", section: .launcher, anchor: "launcher-discovery"),
-        setting("Custom Shell Executable", section: .launcher, anchor: "launcher-discovery"),
-        setting("Execution Defaults", section: .launcher, anchor: "launcher-execution"),
-        setting("Shell", section: .launcher, anchor: "launcher-execution"),
-        setting("Terminal", section: .launcher, anchor: "launcher-execution"),
         setting("Show Results on Open", section: .commandPalette),
         setting("Enable Unified Search", section: .commandPalette),
         setting("Searched Modes", section: .commandPalette),
@@ -297,11 +290,6 @@ extension SettingsSearchIndex {
         setting("Controls", section: .hotkeys, anchor: "Controls"),
         setting("System Hyper Trigger", section: .hotkeys, anchor: "System Hyper Trigger"),
         setting("Request Permission", section: .hotkeys, anchor: "Request Permission"),
-        setting(
-            "Pause Palette Paste During Secure Input",
-            section: .hotkeys,
-            anchor: "Pause Palette Paste During Secure Input"
-        ),
         setting(
             "Automatically Show Secure Input Explanation",
             section: .hotkeys,

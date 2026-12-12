@@ -106,18 +106,8 @@ export type OmniWMSettings = {
         }?,
         width: number?,
     }?,
-    clipboard: {
-        historyEnabled: boolean?,
-        ignoredTypes: { string }?,
-        maxItemBytes: number?,
-        maxItems: number?,
-        maxTotalBytes: number?,
-    }?,
     commandPalette: {
-        disabledModes: { "windows" | "menu" | "clipboard" | "commands" | "applications" | "files" }?,
         openExpanded: boolean?,
-        searchedModes: { "windows" | "menu" | "clipboard" | "commands" | "applications" | "files" }?,
-        unifiedSearch: boolean?,
     }?,
     dwindle: {
         defaultSplitRatio: number?,
@@ -160,7 +150,6 @@ export type OmniWMSettings = {
         hotkeysEnabled: boolean?,
         hyperKeyModifiers: string?,
         ipcEnabled: boolean?,
-        pausePalettePasteDuringSecureInput: boolean?,
         preventSleepEnabled: boolean?,
         restoreReopenedAppWindows: boolean?,
         showSecureInputExplanation: boolean?,
@@ -217,27 +206,6 @@ export type OmniWMSettings = {
     }?,
     keyboardModes: {
         pauseTimeoutSeconds: number?,
-    }?,
-    launcher: {
-        appFolders: { string }?,
-        cliFolders: { string }?,
-        entries: { {
-            arguments: { string }?,
-            command: string?,
-            id: string?,
-            interpreter: string?,
-            keywords: string?,
-            kind: ("application" | "command" | "script" | "executable")?,
-            name: string?,
-            path: string?,
-            shell: ("defaultShell" | "system" | "nushell" | "fish" | "zsh" | "bash")?,
-            shellExecutable: string?,
-            terminal: ("defaultTerminal" | "builtIn" | "terminal" | "ghostty" | "iterm" | "kitty" | "background")?,
-            workingDirectory: string?,
-        } }?,
-        shell: ("defaultShell" | "system" | "nushell" | "fish" | "zsh" | "bash")?,
-        shellExecutable: string?,
-        terminal: ("defaultTerminal" | "builtIn" | "terminal" | "ghostty" | "iterm" | "kitty" | "background")?,
     }?,
     monitorBarOverrides: { {
         autoHide: boolean?,
@@ -838,7 +806,7 @@ export type ConfigCommands = {
     read moveWindowUp: () -> ConfigAction,
     read moveWindowUpOrToWorkspaceUp: () -> ConfigAction,
     read openCommandPalette: (() -> ConfigAction)
-        & ((palette_mode: "windows" | "menu" | "clipboard" | "commands" | "applications" | "files") -> ConfigAction),
+        & ((palette_mode: "commands") -> ConfigAction),
     read openMenuAnywhere: () -> ConfigAction,
     read openSettings: () -> ConfigAction,
     read preselect: ((word2: "clear") -> ConfigAction)

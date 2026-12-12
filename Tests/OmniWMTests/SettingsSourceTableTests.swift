@@ -8,14 +8,14 @@ import XCTest
 @MainActor
 final class SettingsSourceTableTests: XCTestCase {
     func testConstructorRangesIncludeOriginalKeySpellingWrappersAndSeparators() throws {
-        let value = #"("Café") :: string"#
-        let field = #"["name"] = "# + value
+        let value = #"("com.example.one") :: string"#
+        let field = #"["bundleId"] = "# + value
         let row = "{ " + field + " }"
         let listValue = "(" + row + ")"
         let list = "{\r\n    " + listValue + " ; -- 🌓\r\n    " + listValue + "\r\n}"
-        let source = Data(("return { launcher = { entries = " + list + " } }").utf8)
+        let source = Data(("return { appRules = " + list + " }").utf8)
         let document = try SettingsLuauDocument(source)
-        let entries = ["launcher", "entries"]
+        let entries = ["appRules"]
         let table = try XCTUnwrap(document.tables[entries])
         func text(_ bytes: Range<Int>) -> String {
             String(decoding: source[bytes], as: UTF8.self)
@@ -29,29 +29,29 @@ final class SettingsSourceTableTests: XCTestCase {
             let fields = try XCTUnwrap(document.tables[entries + [String(index)]])
             XCTAssertEqual(text(fields.bytes), row)
             XCTAssertTrue(listItem.value.contains(fields.bytes.lowerBound))
-            XCTAssertEqual(fields.items.map(\.key), ["name"])
+            XCTAssertEqual(fields.items.map(\.key), ["bundleId"])
             let item = try XCTUnwrap(fields.items.first)
             XCTAssertEqual(text(item.bytes), field)
             XCTAssertEqual(text(item.value), value)
             XCTAssertNil(item.separator)
         }
         XCTAssertNil(document.sourceValue["general"])
-        XCTAssertEqual(document.sourceValue["launcher"]?["entries"], .list([
-            .record(["name": .string("Café")]), .record(["name": .string("Café")])
+        XCTAssertEqual(document.sourceValue["appRules"], .list([
+            .record(["bundleId": .string("com.example.one")]), .record(["bundleId": .string("com.example.one")])
         ]))
     }
 
     func testExplicitIndexesKeepSourceOrderAndMapRowsByTheirLogicalIndex() throws {
-        let names = ["one", "two", "three"]
+        let names = ["com.example.one", "com.example.two", "com.example.three"]
         let sourceOrder = [2, 0, 1]
         let tokens: [String?] = ["0x3", nil, "2"]
         let rows = zip(sourceOrder, tokens).map { index, token in
             let key = token.map { "[(\($0) :: number)] = " } ?? ""
-            return key + "{ name = '\(names[index])' }"
+            return key + "{ bundleId = '\(names[index])' }"
         }
-        let source = Data(("return { launcher = { entries = {" + rows.joined(separator: ";") + "} } }").utf8)
+        let source = Data(("return { appRules = {" + rows.joined(separator: ";") + "} }").utf8)
         let document = try SettingsLuauDocument(source)
-        let entries = ["launcher", "entries"]
+        let entries = ["appRules"]
         let table = try XCTUnwrap(document.tables[entries])
         func text(_ bytes: Range<Int>) -> String {
             String(decoding: source[bytes], as: UTF8.self)
@@ -63,7 +63,7 @@ final class SettingsSourceTableTests: XCTestCase {
         for (index, name) in names.enumerated() {
             let fields = try XCTUnwrap(document.tables[entries + [String(index)]])
             let item = try XCTUnwrap(fields.items.first)
-            XCTAssertEqual(item.key, "name")
+            XCTAssertEqual(item.key, "bundleId")
             XCTAssertNil(item.listIndex)
             XCTAssertNil(item.indexToken)
             XCTAssertEqual(text(item.value), "'\(name)'")

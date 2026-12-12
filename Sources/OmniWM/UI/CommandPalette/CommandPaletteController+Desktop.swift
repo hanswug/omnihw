@@ -8,7 +8,7 @@ extension CommandPaletteController {
         guard isVisible, presentation.panel === window else {
             throw ShellResourceFailure("source_surface_unavailable")
         }
-        guard launcherQuickLook == nil, shellDesktopFocus == nil else { throw ShellResourceFailure("picker_busy") }
+        guard shellDesktopFocus == nil else { throw ShellResourceFailure("picker_busy") }
         let token = ShellInvocation.next()
         shellDesktopFocus = token
         let presentation = presentation

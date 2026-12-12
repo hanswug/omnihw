@@ -122,28 +122,6 @@ final class SettingsFileModelTests: XCTestCase {
         XCTAssertFalse(settings.workspaces.restoreReopenedAppWindows)
     }
 
-    func testPausePalettePasteDuringSecureInputDefaultsOnAndRoundTrips() throws {
-        var export = SettingsExport.defaults()
-        XCTAssertTrue(export.pausePalettePasteDuringSecureInput)
-        for enabled in [false, true] {
-            export.pausePalettePasteDuringSecureInput = enabled
-            let data = try SettingsLuauDocument.initialSource(export)
-            XCTAssertEqual(try SettingsLuauFixture.decode(data), export)
-        }
-
-        let omitted = try canonicalDefaultLines { lines in
-            let index = try XCTUnwrap(
-                lines
-                    .firstIndex {
-                        $0.trimmingCharacters(in: .whitespaces).hasPrefix("pausePalettePasteDuringSecureInput = ")
-                    }
-            )
-            lines.remove(at: index)
-        }
-        let result = try SettingsLuauDocument(omitted)
-        XCTAssertTrue(result.export.pausePalettePasteDuringSecureInput)
-    }
-
     @MainActor
     func testSecureInputExplanationDefaultsOnAndRoundTrips() throws {
         let settings = makeSettingsStore()

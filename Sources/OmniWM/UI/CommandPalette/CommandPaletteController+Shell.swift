@@ -6,39 +6,11 @@ import Observation
 
 extension CommandPaletteController {
     var emptyStateSymbol: String {
-        switch selectedMode {
-        case .windows: "macwindow.on.rectangle"
-        case .menu: isMenuModeAvailable ? "text.magnifyingglass" : "menubar.rectangle"
-        case .clipboard: "clipboard"
-        case .commands: "command"
-        case .applications: "app.fill"
-        case .files: "folder"
-        }
+        selectedMode.symbolName
     }
 
     var emptyStateText: String {
-        switch selectedMode {
-        case .windows:
-            return searchText.isEmpty
-                ? "No windows available"
-                : "No windows found. Check the mark name or try a title, app, or workspace."
-        case .menu:
-            if !isMenuModeAvailable {
-                return menuStatusText
-            }
-            return searchText.isEmpty
-                ? "No menu items available" : "No menu items found"
-        case .clipboard:
-            return searchText.isEmpty
-                ? "No clipboard items available" : "No clipboard items found"
-        case .commands:
-            return searchText.isEmpty
-                ? "No commands available" : "No commands found"
-        case .applications:
-            return "No applications found"
-        case .files:
-            return "No files found"
-        }
+        searchText.isEmpty ? "No commands available" : "No commands found"
     }
 
     func prewarmShell(from source: WorkspaceBarManager?) {
@@ -59,10 +31,6 @@ extension CommandPaletteController {
         publishShellData()
     }
 
-    static func shellRowID(_ token: WindowToken) -> String {
-        "window-\(token.pid)-\(token.windowId)"
-    }
-
     func shellData(size: CGSize) -> ShellCommandPaletteData {
         var data = ShellCommandPaletteData()
         data.open = isVisible
@@ -72,19 +40,13 @@ extension CommandPaletteController {
         data.mode = selectedMode.rawValue
         data.query = searchText
         data.feedback = actionFeedbackText
-        data.unified = isUnifiedSearch
-        data.browseModes = isExpanded && !data.unified
-        if data.unified {
-            data.placeholder = Self.shellSearchPlaceholder
-            if data.open { unifiedRows(into: &data, limit: Float(size.height)) }
-            return data
-        }
+        data.browseModes = isExpanded
         let header = shellHeader()
         data.modes = header.modes
         data.placeholder = header.placeholder
         guard data.open else { return data }
         data.actions = header.actions
-        fillShellRows(into: &data, size: size)
+        commandRows(into: &data, limit: Float(size.height))
         if data.rows.isEmpty, data.state == "results" {
             data.state = "empty"
             data.emptyText = emptyStateText
@@ -93,51 +55,13 @@ extension CommandPaletteController {
         return data
     }
 
-    private func fillShellRows(into data: inout ShellCommandPaletteData, size: CGSize) {
-        switch selectedMode {
-        case .windows:
-            windowRows(into: &data, limit: Float(size.height))
-        case .commands:
-            commandRows(into: &data, limit: Float(size.height))
-        case .menu:
-            if isMenuLoading {
-                data.state = "loading"
-                data.emptyText = "Loading menu items..."
-                return
-            }
-            menuRows(into: &data, limit: Float(size.height))
-        case .clipboard:
-            data.error = clipboardErrorText
-            guard isClipboardHistoryEnabled else {
-                data.state = "disabled"
-                data.emptyText = "Clipboard history is off"
-                data.emptySymbol = "clipboard"
-                data.emptyAction = Self.shellEnableAction
-                return
-            }
-            clipboardRows(into: &data, limit: Float(size.height))
-            if !data.rows.isEmpty { data.preview = shellClipboardPreview() }
-        case .applications,
-             .files:
-            launcherRows(into: &data, size: size)
-        }
-    }
-
-    private static let shellEnableAction = ShellCommandPaletteData.Action(
-        id: "enable", title: "Enable", symbol: "power", shortcut: ""
-    )
-
     private func shellHeader() -> CommandPaletteShellHeader {
-        let menuAvailable = isMenuModeAvailable
         let enabled = enabledModes
-        if let cached = shellHeaderCache, cached.mode == selectedMode,
-           cached.menuAvailable == menuAvailable, cached.enabledModes == enabled
-        {
+        if let cached = shellHeaderCache, cached.mode == selectedMode, cached.enabledModes == enabled {
             return cached
         }
         let header = CommandPaletteShellHeader(
             mode: selectedMode,
-            menuAvailable: menuAvailable,
             enabledModes: enabled,
             modes: enabled.map { mode in
                 let hint = CommandPalettePresentation.modeHint(for: mode, shortcuts: shortcuts)
@@ -147,43 +71,14 @@ extension CommandPaletteController {
                     symbol: mode.symbolName,
                     shortcut: hint.shortcut,
                     selected: mode == selectedMode,
-                    enabled: mode != .menu || menuAvailable
+                    enabled: true
                 )
             },
             placeholder: CommandPalettePresentation.searchPlaceholder(for: selectedMode),
-            actions: selectedMode == .windows ? windowActions : []
+            actions: []
         )
         shellHeaderCache = header
         return header
-    }
-
-    func windowRows(into data: inout ShellCommandPaletteData, limit: Float) {
-        let items = selectableWindowItems
-        let selectedToken: WindowToken? = if case let .window(token)? = selectedItemID { token } else { nil }
-        var ids: [String] = []
-        ids.reserveCapacity(items.count)
-        var selectedIndex: Int?
-        for (index, item) in items.enumerated() {
-            ids.append(shellRowKey(.window(item.id)))
-            if item.id == selectedToken { selectedIndex = index }
-        }
-        let range = sliceRows(ids: ids, selectedIndex: selectedIndex, limit: limit, into: &data)
-        let summonAvailable = isSummonRightAvailable
-        for index in range {
-            let item = items[index]
-            var row = cachedShellRow(item)
-            if index == selectedIndex {
-                row.selected = true
-                if summonAvailable, allowsWindowAlternateAction(item) {
-                    let hint = CommandPalettePresentation.selectedWindowHint(
-                        isSummonRightAvailable: true, shortcuts: shortcuts
-                    )
-                    row.hint = hint?.title
-                    row.hintShortcut = hint?.shortcut
-                }
-            }
-            data.rows.append(row)
-        }
     }
 
     private func commandRows(into data: inout ShellCommandPaletteData, limit: Float) {
@@ -234,13 +129,6 @@ extension CommandPaletteController {
         data.after = Double(slice.after)
         data.rows.reserveCapacity(slice.range.count)
         return slice.range
-    }
-
-    func cachedShellRow(_ item: CommandPaletteWindowItem) -> ShellCommandPaletteData.Row {
-        if let row = shellRowCache[item.id] { return row }
-        let row = Self.shellRow(item)
-        shellRowCache[item.id] = row
-        return row
     }
 
     func cachedShellRow(_ item: CommandPaletteCommandItem) -> ShellCommandPaletteData.Row {
@@ -301,106 +189,34 @@ extension CommandPaletteController {
         )
     }
 
-    private var windowActions: [ShellCommandPaletteData.Action] {
-        [
-            ShellCommandPaletteData.Action(
-                id: "mark set",
-                title: "Mark selected window…",
-                symbol: "tag",
-                shortcut: shortcuts.paletteLabel(for: .setMark)
-            ),
-            ShellCommandPaletteData.Action(
-                id: "mark remove",
-                title: "Remove mark…",
-                symbol: "tag.slash",
-                shortcut: shortcuts.paletteLabel(for: .removeMark)
-            )
-        ]
-    }
-
-    private static func shellRow(_ item: CommandPaletteWindowItem) -> ShellCommandPaletteData.Row {
-        var badges: [ShellCommandPaletteData.Badge] = []
-        if item.isAppHidden {
-            badges.append(.init(text: "App hidden", tone: .danger, symbol: "eye.slash.fill"))
-        }
-        badges.append(.init(text: item.workspaceName, tone: .neutral, symbol: nil))
-        return ShellCommandPaletteData.Row(
-            id: shellRowID(item.id),
-            kind: .window,
-            title: item.title.isEmpty ? item.appName : item.title,
-            subtitle: item.appName,
-            icon: .init(
-                app: item.bundleIdentifier,
-                pid: item.hostedSymbol == nil ? item.id.pid : nil,
-                symbol: item.hostedSymbol
-            ),
-            badges: badges,
-            marks: item.markNames.map { .init(text: "Mark: \($0)", tone: .accent, symbol: nil) },
-            hint: nil,
-            hintShortcut: nil,
-            selected: false,
-            enabled: true
-        )
-    }
-
     func publishShellData() {
         shellObservationGeneration &+= 1
         let generation = shellObservationGeneration
         guard let shell = presentation.shell, isVisible else { return }
         let data = withObservationTracking {
-            sessionModesEnabled ? shellData(size: presentation.shellLayoutSize(expanded: isExpanded)) : nil
+            shellData(size: presentation.shellLayoutSize(expanded: isExpanded))
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, shellObservationGeneration == generation else { return }
                 publishShellData()
             }
         }
-        guard let data else {
-            dismiss(reason: .cancel)
-            return
-        }
         shell.publish(data, reveal: selectionScrollRequest)
     }
 
     func performShellCommand(_ command: String) {
-        guard isVisible, sessionModesEnabled else { return }
+        guard isVisible else { return }
         let words = command.split(separator: " ", maxSplits: 1).map(String.init)
         guard let verb = words.first else { return }
         let argument = words.count > 1 ? words[1] : ""
         switch verb {
         case "activate":
             activateShellRow(argument)
-        case "paste":
-            activateShellRow(argument, trigger: .alternate)
-        case "highlight":
-            highlightShellRow(argument)
-        case "enable":
-            guard selectedMode == .clipboard, !isUnifiedSearch else { return }
-            enableClipboardHistory()
         case "mode":
             guard let mode = CommandPaletteMode(rawValue: argument), isModeAvailable(mode) else { return }
             selectMode(mode)
-        case "mark":
-            guard selectedMode == .windows else { return }
-            if argument == "set" { setMarkOnSelectedWindow() } else if argument == "remove" {
-                removeMarkFromSelectedWindow()
-            }
         case "clear":
             searchText = ""
-        default:
-            performLauncherShellCommand(verb, argument)
-        }
-    }
-
-    private func highlightShellRow(_ id: String) {
-        guard let selection = shellSelection(for: id) else { return }
-        switch selection {
-        case .clipboard:
-            if isUnifiedSearch { highlightUnifiedRow(selection) } else { selectedItemID = selection }
-        case .launcherEntry,
-             .executable:
-            guard !isUnifiedSearch, let item = Self.launcherSelection(selection) else { return }
-            selectLauncherItem(item, activate: false)
         default:
             return
         }
@@ -408,15 +224,8 @@ extension CommandPaletteController {
 
     private func activateShellRow(_ id: String, trigger: CommandPaletteSelectionTrigger = .primary) {
         guard let selection = shellSelection(for: id) else { return }
-        if isUnifiedSearch {
-            activateUnifiedRow(selection, trigger: trigger)
-        } else if isLauncherMode {
-            guard let item = Self.launcherSelection(selection) else { return }
-            selectLauncherItem(item, activate: true)
-        } else {
-            selectedItemID = selection
-            selectCurrent(trigger: trigger)
-        }
+        selectedItemID = selection
+        selectCurrent(trigger: trigger)
     }
 
     func shellSelection(for id: String) -> CommandPaletteSelectionID? {
@@ -427,19 +236,13 @@ extension CommandPaletteController {
 extension CommandPaletteMode {
     var symbolName: String {
         switch self {
-        case .windows: "macwindow.on.rectangle"
-        case .menu: "menubar.rectangle"
-        case .clipboard: "clipboard"
         case .commands: "command"
-        case .applications: "square.grid.3x3"
-        case .files: "folder"
         }
     }
 }
 
 struct CommandPaletteShellHeader {
     let mode: CommandPaletteMode
-    let menuAvailable: Bool
     let enabledModes: [CommandPaletteMode]
     let modes: [ShellCommandPaletteData.Mode]
     let placeholder: String

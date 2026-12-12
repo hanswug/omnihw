@@ -9,12 +9,7 @@ import XCTest
 final class CommandPaletteModeActionContractTests: XCTestCase {
     func testPaletteModeActionsAreUnassignedSharedHotkeysWithIPCName() throws {
         let expected: [(IPCCommandPaletteMode, String, String)] = [
-            (.windows, "openCommandPalette.windows", "Command Palette: Windows"),
-            (.menu, "openCommandPalette.menu", "Command Palette: Menu"),
-            (.clipboard, "openCommandPalette.clipboard", "Command Palette: Clipboard"),
-            (.commands, "openCommandPalette.commands", "Command Palette: Commands"),
-            (.applications, "openCommandPalette.applications", "Command Palette: Launcher"),
-            (.files, "openCommandPalette.files", "Command Palette: Files")
+            (.commands, "openCommandPalette.commands", "Command Palette: Commands")
         ]
         XCTAssertEqual(expected.map(\.0), IPCCommandPaletteMode.allCases)
         for (mode, id, title) in expected {

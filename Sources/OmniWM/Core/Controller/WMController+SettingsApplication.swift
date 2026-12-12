@@ -48,7 +48,6 @@ extension WMController {
 
         setWorkspaceBarEnabled(settings.workspaceBar.enabled)
         setQuakeTerminalEnabled(settings.quakeTerminal.enabled)
-        syncClipboardHistoryService()
 
         applyKittyQuakeSettings()
         reloadQuakeTerminalAppearance()

@@ -142,24 +142,11 @@ final class SettingsStore {
         _slideWorkspaceSwitches
     }
 
-    var pausePalettePasteDuringSecureInput = SettingsStore.defaultExport.pausePalettePasteDuringSecureInput {
-        didSet { scheduleSave() }
-    }
-
     var showSecureInputExplanation = SettingsStore.defaultExport.showSecureInputExplanation {
         didSet {
             saveChange(\.showSecureInputExplanation, from: oldValue) { onShowSecureInputExplanationChanged?($0) }
         }
     }
-
-    var launcher = LauncherConfiguration() {
-        didSet {
-            if launcher.entries != oldValue.entries { reconcileDynamicHotkeys() }
-            scheduleSave()
-        }
-    }
-
-    let clipboard = ClipboardSettings()
 
     let quakeTerminal = QuakeTerminalSettings()
 
@@ -356,53 +343,6 @@ final class SettingsStore {
 extension SettingsStore {
     var runtimeStateDirectory: URL {
         runtimeState.directoryURL
-    }
-
-    var commandPaletteApplicationsViewStyle: LauncherViewStyle {
-        get { runtimeState.commandPaletteViewStyle(for: .applications) }
-        set { runtimeState.setCommandPaletteViewStyle(newValue, for: .applications) }
-    }
-
-    var commandPaletteFilesViewStyle: LauncherViewStyle {
-        get { runtimeState.commandPaletteViewStyle(for: .files) }
-        set { runtimeState.setCommandPaletteViewStyle(newValue, for: .files) }
-    }
-
-    func recordLauncherLaunch(targetID: String, query: String, displayName: String? = nil) {
-        runtimeState.recordLauncherLaunch(
-            targetID: targetID,
-            displayName: displayName ?? URL(fileURLWithPath: targetID).lastPathComponent,
-            query: query
-        )
-    }
-
-    func launcherShortcutTarget(for query: String) -> String? {
-        runtimeState.launcherShortcutTarget(for: query)
-    }
-
-    func launcherLaunches(for targetID: String) -> [LauncherLaunch] {
-        runtimeState.launcherLaunches(for: targetID)
-    }
-
-    var launcherLaunchesSnapshot: [String: [LauncherLaunch]] {
-        runtimeState.launcherLaunchesSnapshot
-    }
-
-    func recordUnifiedSearchPick(query: String, key: UnifiedSearchPickKey) {
-        runtimeState.recordUnifiedSearchPick(query: query, key: key)
-    }
-
-    func unifiedSearchLearnedPicks(for query: String) -> [UnifiedSearchPickKey] {
-        runtimeState.unifiedSearchLearnedPicks(for: query)
-    }
-
-    func clearUnifiedSearchPickHistory() {
-        runtimeState.clearUnifiedSearchPickHistory()
-    }
-
-    var launcherHiddenSuggestions: Set<String> {
-        get { runtimeState.launcherHiddenSuggestions }
-        set { runtimeState.launcherHiddenSuggestions = newValue }
     }
 
     func loadPersistedWindowRestoreCatalog() -> PersistedWindowRestoreCatalog {

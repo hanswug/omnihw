@@ -451,15 +451,17 @@ extension CommandHandler {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
             return .notFound
         }
-        controller.commandPaletteController.actionExecutor.perform(.openApplication(
-            controller,
-            LauncherApplicationResult(
-                bundleURL: url,
-                bundleIdentifier: bundleID,
-                displayName: FileManager.default.displayName(atPath: url.path)
-            ),
-            ""
-        ))
+        if let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == bundleID }),
+           let handle = controller.workspaceManager.mostRecentlyFocusedHandle(forPid: app.processIdentifier),
+           controller.windowActionHandler.navigateToExplicitlySelectedWindow(handle: handle)
+        {
+            return .executed
+        }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in
+            if let error { Log.config.error("openApp \(bundleID): \(error.localizedDescription)") }
+        }
         return .executed
     }
 

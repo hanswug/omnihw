@@ -20,12 +20,7 @@ public enum IPCWorkspaceLayout: String, Codable, CaseIterable, Equatable, Sendab
 }
 
 public enum IPCCommandPaletteMode: String, Codable, CaseIterable, Equatable, Sendable {
-    case windows
-    case menu
-    case clipboard
     case commands
-    case applications
-    case files
 }
 
 public enum IPCSwitchState: String, Codable, CaseIterable, Equatable, Sendable {

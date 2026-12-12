@@ -26,8 +26,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         section: SettingsSection? = nil,
         anchor: String? = nil,
         presentMonitorSetup: Bool = false,
-        appRuleDraft: AppRuleDraft? = nil,
-        launcherRequest: LauncherEditorRequest? = nil
+        appRuleDraft: AppRuleDraft? = nil
     ) {
         windowCornerPreferences.refresh()
         controller.workspaceBarManager.updateShellPermissions(settings, reloadingManagedPolicy: true)
@@ -36,7 +35,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         } else if let section {
             navigation.request(SettingsRoute(section: section, anchor: anchor))
         }
-        if let launcherRequest { navigation.presentLauncherEntry(launcherRequest) }
         if let appRuleDraft { navigation.presentRuleDraft(appRuleDraft) }
 
         if let window = presenter.window,

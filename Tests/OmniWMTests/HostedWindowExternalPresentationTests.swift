@@ -8,18 +8,12 @@ import XCTest
 
 @MainActor
 final class HostedWindowExternalPresentationTests: XCTestCase {
-    func testExternalPaletteOverviewAndMarksKeepTheirExistingFallbacks() throws {
+    func testExternalOverviewAndMarksKeepTheirExistingFallbacks() throws {
         let fixture = try HostedPresentationFixture()
         defer { fixture.close() }
         let external = try fixture.addExternal()
         let process = NSRunningApplication.current
         let nativeTitle = AXWindowService.titlePreferFast(windowId: UInt32(external.windowId)) ?? ""
-        let item = try XCTUnwrap(CommandPaletteSearch.buildWindowItems(from: fixture.controller).first)
-        XCTAssertEqual(item.id, external.token)
-        XCTAssertEqual(item.title, nativeTitle)
-        XCTAssertEqual(item.appName, process.localizedName)
-        XCTAssertEqual(item.bundleIdentifier, process.bundleIdentifier)
-        XCTAssertNil(item.hostedSymbol)
         var environment = OverviewEnvironment()
         var queriedTokens: [WindowToken] = []
         environment.windowTitle = { entry in

@@ -21,7 +21,6 @@ private func gestureController(in directory: URL, monitor: Monitor) throws -> WM
     settings.workspaceBar.enabled = false
     let controller = WMController(
         settings: settings,
-        clipboardHistoryDirectory: directory,
         diagnosticsDirectory: directory,
         windowFocusOperations: WindowFocusOperations(
             activateApp: { _ in }, focusSpecificWindow: { _, _, _ in }, raiseWindow: { _ in }
