@@ -188,12 +188,6 @@ final class WMController {
     lazy var commandPaletteController: CommandPaletteController = .init(motionPolicy: motionPolicy)
 
     @ObservationIgnored
-    private(set) lazy var sponsorsWindowController: SponsorsWindowController = .init(
-        motionPolicy: motionPolicy,
-        ownedWindowRegistry: ownedWindowRegistry
-    )
-
-    @ObservationIgnored
     lazy var settingsWindowController = SettingsWindowController.shared
 
     var isTransferringWindow: Bool = false

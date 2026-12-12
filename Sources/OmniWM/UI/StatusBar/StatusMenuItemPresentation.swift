@@ -10,11 +10,9 @@ extension StatusMenuItem {
         case .settings: "Settings"
         case .appRules: "App Rules"
         case .openShellFolder: "Open Shell Folder"
-        case .checkForUpdates: "Check for Updates..."
         case .advanced: "Advanced"
         case .diagnostics: "Diagnostics"
         case .helpLinks: "Help & Links"
-        case .sponsors: "Omni Sponsors"
         }
     }
 
@@ -24,11 +22,9 @@ extension StatusMenuItem {
         case .settings: "gearshape"
         case .appRules: "slider.horizontal.3"
         case .openShellFolder: "folder"
-        case .checkForUpdates: "arrow.down.circle"
         case .advanced: "slider.horizontal.3"
         case .diagnostics: "stethoscope"
         case .helpLinks: "questionmark.circle"
-        case .sponsors: "sparkles"
         }
     }
 }

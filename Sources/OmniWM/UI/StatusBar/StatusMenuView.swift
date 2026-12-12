@@ -218,14 +218,6 @@ struct StatusMenuPrimaryView: View {
                         model.openShellFolder()
                     }
                 }
-                if model.isMenuItemVisible(.checkForUpdates), model.checkForUpdatesAction != nil {
-                    MenuActionRow(
-                        icon: StatusMenuItem.checkForUpdates.icon,
-                        label: StatusMenuItem.checkForUpdates.title
-                    ) {
-                        model.checkForUpdates()
-                    }
-                }
                 MenuDivider()
             }
         }
@@ -251,12 +243,6 @@ struct StatusMenuFooterView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.isMenuItemVisible(.sponsors) {
-                MenuActionRow(icon: "sparkles", label: "Omni Sponsors") {
-                    model.openSponsors()
-                }
-                MenuDivider()
-            }
             MenuActionRow(icon: "power", label: "Quit OmniWM", isDestructive: true) {
                 model.quit()
             }

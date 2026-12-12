@@ -226,10 +226,6 @@ extension WMController {
         commandPaletteController.toggle(wmController: self, mode: mode)
     }
 
-    func openSponsorsWindow() {
-        sponsorsWindowController.show()
-    }
-
     func openMenuAnywhere() {
         windowActionHandler.openMenuAnywhere()
     }
