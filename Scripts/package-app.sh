@@ -53,6 +53,7 @@ cp "$CLI_EXECUTABLE" "$APP_DIR/Contents/MacOS/$CLI_NAME"
 cp "$ROOT_DIR/Info.plist" "$APP_DIR/Contents/Info.plist"
 if command -v plutil >/dev/null 2>&1; then
   plutil -replace OMNIWMGitHash -string "$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo SNAPSHOT)" "$APP_DIR/Contents/Info.plist"
+  plutil -replace CFBundleVersion -string "$(git -C "$ROOT_DIR" rev-list --count HEAD 2>/dev/null || echo 0)" "$APP_DIR/Contents/Info.plist"
   if [[ -n "$CANARY_TAG" ]]; then
     plutil -replace OMNIWMCanaryTag -string "$CANARY_TAG" "$APP_DIR/Contents/Info.plist"
   fi
