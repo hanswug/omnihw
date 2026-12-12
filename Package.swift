@@ -28,9 +28,7 @@ let package = Package(
             targets: ["OmniWMNowPlaying"]
         )
     ],
-    dependencies: [
-        .package(url: "https://github.com/mattt/swift-toml.git", revision: "827506c90475e82d5a7f191f950fb3025cbdc0d6")
-    ],
+    dependencies: [],
     targets: [
         .binaryTarget(
             name: "GhosttyKit",
@@ -172,8 +170,7 @@ let package = Package(
                 "OmniWMMaterialColor",
                 "OmniWMMetadata",
                 "OmniWMScriptHost",
-                "OmniWMShellCore",
-                .product(name: "TOML", package: "swift-toml")
+                "OmniWMShellCore"
             ],
             path: "Sources/OmniWM",
             exclude: scriptARCDirectory == nil ? [

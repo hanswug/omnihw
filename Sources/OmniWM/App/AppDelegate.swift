@@ -130,8 +130,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let storagePaths = OmniWMStoragePaths.live
 
-        let settings = TOMLImportLaunch.loadSettings(
-            configDirectory: storagePaths.configDirectory,
+        let settings = SettingsStore(
+            persistence: SettingsFilePersistence(directory: storagePaths.configDirectory),
             runtimeState: runtimeState
         )
         let menuBarHold = MenuBarAutohideHold(runtimeState: runtimeState)

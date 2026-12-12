@@ -33,7 +33,6 @@ final class SettingsConfigNoticeController {
         let nextIssue = SettingsConfigDiagnostics.issues(
             directoryURL: settings.settingsFileURL.deletingLastPathComponent(),
             notice: settings.configNotice,
-            tomlImport: settings.tomlImportNotice,
             scriptLoadError: settings.configScriptLoadError,
             scriptCallbackError: settings.configScriptCallbackError,
             scriptShortcutConflict: settings.configScriptShortcutConflicts?.message
@@ -58,12 +57,7 @@ final class SettingsConfigNoticeController {
     }
 
     func dismiss() {
-        if case .tomlImported? = issue?.kind {
-            settings.tomlImportNotice = nil
-            refresh()
-        } else {
-            surface?.panel.orderOut(nil)
-        }
+        surface?.panel.orderOut(nil)
     }
 
     func close() {

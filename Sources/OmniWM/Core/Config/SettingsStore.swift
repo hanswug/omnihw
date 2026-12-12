@@ -44,7 +44,6 @@ final class SettingsStore {
     var liveShellNamesForHotkeys: (@MainActor () -> [String])?
     @ObservationIgnored var lastDynamicHotkeys: (inputs: DynamicHotkeyInputs, result: [HotkeyBinding])?
     private(set) var configNotice: SettingsConfigNotice?
-    var tomlImportNotice: TOMLImportNotice?
     @ObservationIgnored var configScriptCallbackError: String?
     var configScriptLoadError: String?
     var configScriptShortcutConflicts: ConfigScriptShortcutConflicts?
