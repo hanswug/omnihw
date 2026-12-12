@@ -22,63 +22,10 @@ struct QuakeTerminalSettingsTab: View {
                     .onChange(of: settings.quakeTerminal.enabled) { _, newValue in
                         controller.setQuakeTerminalEnabled(newValue)
                     }
-
-                Picker("Terminal", selection: Bindable(settings.quakeTerminal).provider) {
-                    ForEach(QuakeTerminalProvider.allCases, id: \.self) { provider in
-                        Text(provider.displayName).tag(provider)
-                    }
-                }
-                .id("Terminal")
-                .settingsField(.quakeTerminalProvider)
-                .onChange(of: settings.quakeTerminal.provider) { _, newValue in
-                    controller.setQuakeTerminalProvider(newValue)
-                }
-
-                if settings.quakeTerminal.provider == .kitty {
-                    SettingsCaption(
-                        "Kitty's quick-access-terminal.conf controls tabs, splits, fonts and anything not overridden below. Overrides apply only to OmniWM's Kitty Quake panel."
-                    )
-                    if settings.quakeTerminal.kitty.placement == nil {
-                        SettingsCaption(
-                            "OmniWM reserves space for the OmniShell top bar. Increase Kitty's configured lines for more terminal rows."
-                        )
-                    }
-                    if let problem = controller.kittyQuickAccessTerminal.problem, problem != .opacityNeedsRestart {
-                        SettingsCaption(problem.message)
-                    }
-                }
-                if settings.quakeTerminal.provider == .foot {
-                    SettingsCaption(
-                        "foot's own configuration controls fonts, colors and anything not overridden below. OmniWM runs a dedicated foot server for this panel. Tabs and splits are not available with foot."
-                    )
-                    SettingsCaption(
-                        "When the regular foot app is running, its own Option + ` (backtick) hotkey can clash with this shortcut. Change one of them, or set macos-quake-hotkey=none in foot.ini and restart foot."
-                    )
-                    if let problem = controller.footQuickAccessTerminal.problem {
-                        SettingsCaption(problem.message)
-                        if problem.needsSupportedApp,
-                           let project = URL(string: "https://github.com/gobijan/foot-macos")
-                        {
-                            Link("Get foot for macOS", destination: project)
-                                .font(.footnote)
-                        }
-                    }
-                }
             }
             .id("Quake Terminal")
 
-            if settings.quakeTerminal.enabled, settings.quakeTerminal.provider == .kitty {
-                KittyQuakeSettingsSections(quake: settings.quakeTerminal, controller: controller)
-            }
-
-            if settings.quakeTerminal.enabled, settings.quakeTerminal.provider == .foot {
-                FootQuakeSettingsSections(
-                    quake: settings.quakeTerminal,
-                    animationsEnabled: controller.motionPolicy.animationsEnabled
-                )
-            }
-
-            if settings.quakeTerminal.enabled, settings.quakeTerminal.provider == .ghostty {
+            if settings.quakeTerminal.enabled {
                 Section("Position & Size") {
                     Picker("Position", selection: Bindable(settings.quakeTerminal).position) {
                         ForEach(QuakeTerminalPosition.allCases, id: \.self) { position in
@@ -206,11 +153,9 @@ struct QuakeTerminalSettingsTab: View {
                         .font(.footnote)
                         .foregroundColor(.secondary)
 
-                    if settings.quakeTerminal.provider == .ghostty {
-                        SettingsCaption(
-                            "Customize terminal tab and pane shortcuts in ~/.config/ghostty/config.ghostty. Reload with Cmd + Shift + , or relaunch OmniWM."
-                        )
-                    }
+                    SettingsCaption(
+                        "Customize terminal tab and pane shortcuts in ~/.config/ghostty/config.ghostty. Reload with Cmd + Shift + , or relaunch OmniWM."
+                    )
 
                     Label("Configure hotkey in Hotkeys settings", systemImage: "gearshape")
                         .font(.footnote)

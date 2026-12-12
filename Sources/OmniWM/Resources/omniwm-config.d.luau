@@ -366,30 +366,10 @@ export type OmniWMSettings = {
         backgroundBlurRadius: number?,
         backgroundEffect: ("standardBlur" | "glassRegular" | "glassClear")?,
         enabled: boolean?,
-        foot: {
-            autoHide: boolean?,
-            dim: number?,
-            opacity: number?,
-            placement: {
-                heightPercent: number,
-                position: "top" | "bottom" | "left" | "right" | "center",
-                widthPercent: number,
-            }?,
-        }?,
         heightPercent: number?,
-        kitty: {
-            autoHide: boolean?,
-            opacity: number?,
-            placement: {
-                heightPercent: number,
-                position: "top" | "bottom" | "left" | "right" | "center",
-                widthPercent: number,
-            }?,
-        }?,
         monitorMode: ("mouseCursor" | "focusedWindow" | "mainMonitor")?,
         opacity: number?,
         position: ("top" | "bottom" | "left" | "right" | "center")?,
-        provider: ("ghostty" | "kitty" | "foot")?,
         widthPercent: number?,
     }?,
     routing: {

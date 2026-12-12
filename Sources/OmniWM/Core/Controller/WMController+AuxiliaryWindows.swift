@@ -6,36 +6,6 @@ import Foundation
 import OmniWMIPC
 
 extension WMController {
-    func makeFootQuickAccessTerminal() -> FootQuickAccessTerminal {
-        let terminal = FootQuickAccessTerminal(
-            environment: .live,
-            socketPath: FootQuickAccessTerminal.defaultSocketPath(),
-            context: { [weak self] in self?.footQuakeControlContext() }
-        )
-        terminal.onToggleFailure = { [weak self] problem in
-            self?.presentQuakeTerminalFailure(
-                title: "foot Quake Terminal Unavailable",
-                message: problem.message
-            )
-        }
-        return terminal
-    }
-
-    func makeKittyQuickAccessTerminal() -> KittyQuickAccessTerminal {
-        let terminal = KittyQuickAccessTerminal(
-            environment: .live,
-            socketPath: KittyQuickAccessTerminal.defaultSocketPath(),
-            context: { [weak self] in self?.kittyQuakeControlContext() }
-        )
-        terminal.onToggleFailure = { [weak self] problem in
-            self?.presentQuakeTerminalFailure(
-                title: "Kitty Quake Terminal Unavailable",
-                message: problem.message
-            )
-        }
-        return terminal
-    }
-
     func invalidateOverviewDeferredActionsForServiceStop() {
         windowActionHandlerStorage?.invalidateOverviewDeferredActionsForServiceStop()
     }
@@ -98,43 +68,17 @@ extension WMController {
     }
 
     func setQuakeTerminalEnabled(_ enabled: Bool) {
-        applyQuakeTerminalSelection(enabled ? settings.quakeTerminal.provider : nil)
+        applyQuakeTerminalSelection(enabled ? .ghostty : nil)
         updateHotkeyBindings(settings.hotkeyBindings)
     }
 
-    func setQuakeTerminalProvider(_ provider: QuakeTerminalProvider) {
-        guard settings.quakeTerminal.enabled else { return }
-        applyQuakeTerminalSelection(provider)
-    }
-
     private func applyQuakeTerminalSelection(_ selection: QuakeTerminalProvider?) {
-        let previous = appliedQuakeTerminalSelection
         appliedQuakeTerminalSelection = selection
-        if previous != selection {
-            switch previous {
-            case .kitty: kittyQuickAccessTerminal.hide()
-            case .foot: footQuickAccessTerminal.hide()
-            case .ghostty,
-                 nil: break
-            }
-        }
         switch selection {
         case nil:
             quakeTerminalController.cleanup()
         case .ghostty:
             quakeTerminalController.setup()
-            if previous == .kitty || previous == .foot {
-                reloadQuakeTerminalAppearance()
-            }
-        case .kitty:
-            guard previous != .kitty else { return }
-            quakeTerminalController.hideForProviderSwitch()
-            kittyQuickAccessTerminal.activate()
-            applyKittyQuakeSettings()
-        case .foot:
-            guard previous != .foot else { return }
-            quakeTerminalController.hideForProviderSwitch()
-            footQuickAccessTerminal.activate()
         }
     }
 
@@ -142,39 +86,9 @@ extension WMController {
         switch appliedQuakeTerminalSelection {
         case .ghostty:
             quakeTerminalController.toggle()
-        case .kitty:
-            kittyQuickAccessTerminal.toggle()
-        case .foot:
-            footQuickAccessTerminal.toggle()
         case nil:
             return
         }
-    }
-
-    func externalQuakeDisplay() -> ExternalQuakeDisplay? {
-        guard let monitor = ExternalQuakeDisplay.monitor(at: currentMouseLocation(), in: workspaceManager.monitors)
-        else { return nil }
-        return ExternalQuakeDisplay(monitor: monitor, topBarBottom: workspaceBarManager.topBarBottom(on: monitor.id))
-    }
-
-    func kittyQuakeControlContext() -> KittyQuakeControlContext? {
-        externalQuakeDisplay().map { KittyQuakeControlContext(settings: settings.quakeTerminal.kitty, display: $0) }
-    }
-
-    func footQuakeControlContext() -> FootQuakeControlContext? {
-        let animationDuration = motionPolicy.animationsEnabled ? settings.quakeTerminal.animationDuration : 0
-        return externalQuakeDisplay()?.panelArea.map {
-            FootQuakeControlContext(
-                settings: settings.quakeTerminal.foot,
-                area: $0,
-                animationDuration: animationDuration
-            )
-        }
-    }
-
-    func applyKittyQuakeSettings() {
-        guard appliedQuakeTerminalSelection == .kitty else { return }
-        kittyQuickAccessTerminal.applySettings()
     }
 
     func reapplyQuakeTerminalGeometryForMonitorChange() {
@@ -187,17 +101,6 @@ extension WMController {
         quakeTerminalController.applyGeometryToVisibleWindow()
         quakeTerminalController.reloadOpacityConfig()
         quakeTerminalController.reloadBackgroundBlur()
-    }
-
-    func presentQuakeTerminalFailure(title: String, message: String) {
-        Task { @MainActor in
-            let alert = NSAlert()
-            alert.alertStyle = .warning
-            alert.messageText = title
-            alert.informativeText = message
-            alert.addButton(withTitle: "OK")
-            _ = alert.runModal()
-        }
     }
 
     func reloadQuakeTerminalOpacity() {

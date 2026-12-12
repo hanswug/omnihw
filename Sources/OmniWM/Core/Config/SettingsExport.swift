@@ -170,9 +170,6 @@ struct SettingsExport: Equatable {
         var backgroundEffect: QuakeTerminalBackgroundEffect
         var backgroundBlurRadius: Int?
         var monitorMode: QuakeTerminalMonitorMode?
-        var provider: QuakeTerminalProvider?
-        var kitty: KittyQuakeSettings?
-        var foot: FootQuakeSettings?
     }
 
     struct Borders: Codable, Equatable {

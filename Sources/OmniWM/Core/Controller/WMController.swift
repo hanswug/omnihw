@@ -179,12 +179,6 @@ final class WMController {
     @ObservationIgnored
     var appliedQuakeTerminalSelection: QuakeTerminalProvider?
     @ObservationIgnored
-    lazy var kittyQuickAccessTerminal = makeKittyQuickAccessTerminal()
-
-    @ObservationIgnored
-    lazy var footQuickAccessTerminal = makeFootQuickAccessTerminal()
-
-    @ObservationIgnored
     lazy var commandPaletteController: CommandPaletteController = .init(motionPolicy: motionPolicy)
 
     @ObservationIgnored

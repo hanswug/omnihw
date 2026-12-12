@@ -49,7 +49,6 @@ extension WMController {
         setWorkspaceBarEnabled(settings.workspaceBar.enabled)
         setQuakeTerminalEnabled(settings.quakeTerminal.enabled)
 
-        applyKittyQuakeSettings()
         reloadQuakeTerminalAppearance()
         updateWorkspaceBarSettings()
         updateHiddenBarSettings()
