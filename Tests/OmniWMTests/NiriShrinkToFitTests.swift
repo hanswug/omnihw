@@ -110,7 +110,6 @@ final class NiriShrinkToFitTests: XCTestCase {
         fixture.settle()
         let neighbour = fixture.columns[1]
         XCTAssertTrue(neighbour.isFullWidth)
-        XCTAssertLessThan(neighbour.cachedWidth, fixture.raw(1))
 
         try fixture.addWindow()
         fixture.settle()
@@ -169,7 +168,7 @@ final class NiriShrinkToFitTests: XCTestCase {
         )
     }
 
-    func testPresetCyclingMovesPastANeighbourCap() throws {
+    func testPresetCyclingPastANeighbourCapParksItAndTheWrapBringsItBack() throws {
         let fixture = try makeFixture(shrinkToFit: true)
         let column = fixture.columns[0]
         XCTAssertEqual(column.presetWidthIdx, 1)
@@ -179,11 +178,12 @@ final class NiriShrinkToFitTests: XCTestCase {
         XCTAssertTrue(fixture.cycle(on: 0))
         fixture.settle()
         XCTAssertEqual(column.presetWidthIdx, 2)
-        XCTAssertLessThan(column.cachedWidth, fixture.raw(2.0 / 3))
+        XCTAssertTrue(fixture.columns[1].isParked)
 
         XCTAssertTrue(fixture.cycle(on: 0))
         fixture.settle()
         XCTAssertEqual(column.presetWidthIdx, 0)
+        XCTAssertFalse(fixture.columns[1].isParked)
         XCTAssertEqual(
             column.cachedWidth,
             fixture.raw(1.0 / 3),
@@ -216,33 +216,6 @@ final class NiriShrinkToFitTests: XCTestCase {
         let pixel = 1 / fixture.scale
         XCTAssertEqual(frames[0].minX, padding, accuracy: pixel)
         XCTAssertEqual(frames[2].maxX, monitorFrame.width - padding, accuracy: pixel)
-    }
-
-    func testOnlyVisibleContainersColumnsAreFittedWhenAnotherPeeksIn() throws {
-        let fixture = try makeFixture(shrinkToFit: false)
-        try fixture.addWindow()
-        try fixture.addWindow()
-        for index in 0 ..< 4 {
-            XCTAssertTrue(fixture.setSpan(.setProportion(40), onColumn: index))
-        }
-        try fixture.focus(column: 1)
-        let peeking = fixture.columns[3]
-        let peekingWidth = peeking.cachedWidth
-        fixture.controller.settings.niri.shrinkToFit = true
-        fixture.controller.updateNiriConfig(shrinkToFit: true)
-
-        XCTAssertTrue(fixture.setSpan(.setProportion(60), onColumn: 1))
-        fixture.settle()
-
-        let columns = fixture.columns
-        XCTAssertEqual(columns[1].cachedWidth, fixture.raw(0.6))
-        XCTAssertEqual(
-            columns[2].cachedWidth,
-            fixture.available(2) - fixture.raw(0.6),
-            accuracy: CGFloat.rounding(operations: 4, at: fixture.span)
-        )
-        XCTAssertNil(peeking.fittedWidth)
-        XCTAssertEqual(peeking.cachedWidth, peekingWidth)
     }
 
     func testNeighbourIsRefittedAfterARotationAndBack() throws {

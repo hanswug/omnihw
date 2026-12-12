@@ -28,7 +28,7 @@ extension NiriLayoutHandler {
     func cycleSize(forward: Bool) {
         performWindowSizing(on: .focused) { engine, windowNode, context, state in
             guard let column = engine.findColumn(containing: windowNode, in: context.workspaceId) else { return nil }
-            fittingVisibleColumns(around: column, engine: engine, context: context, state: &state) { state in
+            sizingOnPage(of: column, engine: engine, context: context, state: &state) { state in
                 engine.cycleColumnSpanAroundCentre(
                     column, forwards: forward, context: context, state: &state,
                     readySharedEdgeTokens: readySharedEdgeTokens(in: context.workspaceId)
@@ -42,7 +42,7 @@ extension NiriLayoutHandler {
     func cycleContainerPrimarySpan(forward: Bool, target: WindowTarget = .focused) -> Bool {
         performWindowSizing(on: target) { engine, windowNode, context, state in
             guard let column = engine.findColumn(containing: windowNode, in: context.workspaceId) else { return nil }
-            fittingVisibleColumns(around: column, engine: engine, context: context, state: &state) { state in
+            sizingOnPage(of: column, engine: engine, context: context, state: &state) { state in
                 engine.toggleContainerPrimarySpan(
                     column, forwards: forward, context: context, state: &state,
                     readySharedEdgeTokens: readySharedEdgeTokens(in: context.workspaceId)
@@ -55,8 +55,8 @@ extension NiriLayoutHandler {
     @discardableResult
     func cycleWindowPrimarySpan(forward: Bool, target: WindowTarget = .focused) -> Bool {
         performWindowSizing(on: target) { engine, windowNode, context, state in
-            fittingVisibleColumns(
-                around: engine.findColumn(containing: windowNode, in: context.workspaceId),
+            sizingOnPage(
+                of: engine.findColumn(containing: windowNode, in: context.workspaceId),
                 engine: engine,
                 context: context,
                 state: &state
@@ -226,41 +226,17 @@ extension NiriLayoutHandler {
         return constraints.isFixed ? nil : constraints
     }
 
-    private func fittingVisibleColumns(
-        around column: @autoclosure () -> NiriContainer?,
+    private func sizingOnPage(
+        of column: @autoclosure () -> NiriContainer?,
         engine: NiriLayoutEngine,
         context: NiriInteractionContext,
         state: inout ViewportState,
         _ resize: (inout ViewportState) -> Void
     ) {
-        guard engine.shrinkToFit, let column = column() else { return resize(&state) }
-        var onScreen = engine.onScreenProjectedColumns(
-            in: context.workspaceId, state: state, geometry: context.sizingGeometry
-        )
         resize(&state)
-        guard !onScreen.isEmpty else { return }
-        Self.keepVisibleContainersRun(
-            in: &onScreen,
-            around: column,
-            visibleCount: engine.effectiveVisibleContainerCount(in: context.workspaceId)
-        )
-        engine.shrinkVisibleColumnsToFit(around: column, onScreen: onScreen, context: context, state: &state)
-    }
-
-    private nonisolated static func keepVisibleContainersRun(
-        in onScreen: inout [NiriProjectedColumn],
-        around column: NiriContainer,
-        visibleCount: Int
-    ) {
-        guard onScreen.count > visibleCount, visibleCount > 0 else { return }
-        var index = 0
-        while index < onScreen.count, onScreen[index].column !== column {
-            index += 1
-        }
-        guard index < onScreen.count else { return }
-        let start = min(max(0, index - visibleCount + 1), onScreen.count - visibleCount)
-        onScreen.removeSubrange((start + visibleCount)...)
-        onScreen.removeSubrange(..<start)
+        guard engine.shrinkToFit, let column = column() else { return }
+        engine.keepChosenPrimarySpan(of: column, in: context.workspaceId)
+        engine.requestAutoFit(in: context.workspaceId)
     }
 
     @discardableResult
@@ -358,7 +334,7 @@ extension NiriLayoutHandler {
     func setContainerPrimarySpan(_ change: NiriSizeChange, target: WindowTarget = .focused) -> Bool {
         performWindowSizing(on: target) { engine, windowNode, context, state in
             guard let column = engine.findColumn(containing: windowNode, in: context.workspaceId) else { return nil }
-            fittingVisibleColumns(around: column, engine: engine, context: context, state: &state) { state in
+            sizingOnPage(of: column, engine: engine, context: context, state: &state) { state in
                 engine.setContainerPrimarySpan(
                     column, change: change, context: context, state: &state,
                     readySharedEdgeTokens: readySharedEdgeTokens(in: context.workspaceId)
@@ -371,8 +347,8 @@ extension NiriLayoutHandler {
     @discardableResult
     func setWindowPrimarySpan(_ change: NiriSizeChange, target: WindowTarget = .focused) -> Bool {
         performWindowSizing(on: target) { engine, windowNode, context, state in
-            fittingVisibleColumns(
-                around: engine.findColumn(containing: windowNode, in: context.workspaceId),
+            sizingOnPage(
+                of: engine.findColumn(containing: windowNode, in: context.workspaceId),
                 engine: engine,
                 context: context,
                 state: &state

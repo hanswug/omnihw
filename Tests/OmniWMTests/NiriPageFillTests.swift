@@ -344,6 +344,47 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try fixture.shownColumns(), Array(0 ..< visibleCount))
     }
 
+    func testALoneColumnSetNarrowerPullsTheNextColumnInAndThePageFills() throws {
+        let fixture = try makeFixture(visibleCount: 3, windowCount: 3, minimumFraction: 0.3)
+        try fixture.focusColumn(0)
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.setContainerPrimarySpan(.setProportion(100)))
+        try fixture.settle()
+        XCTAssertEqual(try fixture.pages(), [0 ..< 1, 1 ..< 3])
+
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.setContainerPrimarySpan(.setProportion(40)))
+        try fixture.settle()
+
+        XCTAssertEqual(try fixture.pages(), [0 ..< 2, 2 ..< 3])
+        XCTAssertEqual(try fixture.shownColumns(), [0, 1])
+        XCTAssertEqual(try fixture.width(ofColumn: 0), try fixture.proportionalSpan(0.4), accuracy: fixture.pixel)
+        XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 2), try fixture.workingSpan(), accuracy: fixture.pixel)
+    }
+
+    func testSizingPastThePageMovesTheSqueezedPageMateOnAtOnce() throws {
+        let fixture = try makeFixture(visibleCount: 3, windowCount: 3, minimumFraction: 0.3)
+        try fixture.focusColumn(1)
+
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.setContainerPrimarySpan(.setProportion(60)))
+        try fixture.settle()
+
+        XCTAssertEqual(try fixture.pages(), [0 ..< 2, 2 ..< 3])
+        XCTAssertEqual(try fixture.shownColumns(), [0, 1])
+        XCTAssertEqual(try fixture.width(ofColumn: 1), try fixture.proportionalSpan(0.6), accuracy: fixture.pixel)
+        XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 2), try fixture.workingSpan(), accuracy: fixture.pixel)
+    }
+
+    func testTheWindowWidthCommandFollowsThePageRule() throws {
+        let fixture = try makeFixture(visibleCount: 3, windowCount: 3, minimumFraction: 0.3)
+        try fixture.focusColumn(1)
+
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.setWindowPrimarySpan(.setProportion(60)))
+        try fixture.settle()
+
+        XCTAssertEqual(try fixture.shownColumns(), [0, 1])
+        XCTAssertEqual(try fixture.width(ofColumn: 1), try fixture.proportionalSpan(0.6), accuracy: fixture.pixel)
+        XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 2), try fixture.workingSpan(), accuracy: fixture.pixel)
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }

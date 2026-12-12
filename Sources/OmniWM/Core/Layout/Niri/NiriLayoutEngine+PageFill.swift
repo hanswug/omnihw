@@ -155,10 +155,11 @@ extension NiriLayoutEngine {
         context: NiriInteractionContext,
         workspace: NiriWorkspaceState
     ) {
-        let latest = workspace.latestChosenColumnId
+        let latest = page.count > 1 ? page.firstIndex {
+            $0.column.keepsChosenPrimarySpan && $0.column.id == workspace.latestChosenColumnId
+        } : nil
         guard let targets = keepingChosenSpans(page, { $0.keepsChosenPrimarySpan }, context: context)
-            ?? keepingChosenSpans(page, { $0.keepsChosenPrimarySpan && $0.id == latest }, context: context)
-            ?? shrinkToFitTargets(page, resizedIndex: nil, context: context)
+            ?? shrinkToFitTargets(page, resizedIndex: latest, context: context)
         else { return }
         for index in page.indices {
             let column = page[index].column
