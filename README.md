@@ -970,6 +970,14 @@ Follow the [contributor quick start](CONTRIBUTING.md#quick-start) for Xcode requ
 
 If you find OmniWM useful, consider supporting development through [GitHub Sponsors](https://github.com/sponsors/BarutSRB).
 
+## Credits
+
+OmniHW is a personal fork of [OmniWM](https://github.com/OmniNull/OmniWM) by OmniNull, used under the GPL-2.0, with all license headers kept.
+
+Special thanks to **Barut** ([@BarutSRB](https://github.com/BarutSRB)), who built the engine OmniHW is made of, and who taught me how real-world apps are built as a team.
+
+And to **hezhizhen** ([@hezhizhen](https://github.com/hezhizhen)), who showed me that speed matters: ideas only count once they ship.
+
 ## License
 
 OmniWM is licensed under the [GNU General Public License v2.0-only](LICENSE). Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM.
