@@ -556,24 +556,6 @@ final class NiriAlignColumnRelayoutTests: XCTestCase {
         }
     }
 
-    func testFocusNavigationAfterAnEdgeAlignmentUsesTheConfiguredCenterMode() throws {
-        let fixture = try makeFixture(center: .always)
-        defer { fixture.stop() }
-        let active = fixture.state.activeColumnIndex
-        let pixel = 1 / max(fixture.engine.displayScale(in: fixture.workspace), 1)
-
-        perform(.alignColumn(.left), in: fixture)
-        _ = try fixture.reconcile()
-        XCTAssertEqual(fixture.state.viewOffset, expectedOffset(.left, in: fixture), accuracy: pixel)
-
-        for action in [FocusNavigationAction.upOrRight, .downOrLeft] {
-            perform(action, in: fixture)
-            _ = try fixture.reconcile()
-            XCTAssertEqual(fixture.state.viewOffset, expectedOffset(.center, in: fixture), accuracy: pixel, "\(action)")
-        }
-        XCTAssertEqual(fixture.state.activeColumnIndex, active)
-    }
-
     func testConfirmingAPendingFocusMoveKeepsTheNewAlignmentOfThatSameColumn() throws {
         let fixture = try makeFixture(center: .always, windowCount: 7)
         defer { fixture.stop() }

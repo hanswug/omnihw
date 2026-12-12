@@ -332,9 +332,11 @@ final class NiriPageFillTests: XCTestCase {
         let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5)
         let before = try fixture.frames()
 
-        fixture.controller.niriLayoutHandler.centerColumn()
-        try fixture.settle()
-        XCTAssertEqual(try fixture.frames(), before)
+        for alignment in [ColumnAlignment.left, .center, .right] {
+            _ = fixture.controller.niriLayoutHandler.alignColumn(alignment)
+            try fixture.settle()
+            XCTAssertEqual(try fixture.frames(), before, "\(alignment)")
+        }
 
         fixture.controller.niriLayoutHandler.centerVisibleColumns()
         try fixture.settle()

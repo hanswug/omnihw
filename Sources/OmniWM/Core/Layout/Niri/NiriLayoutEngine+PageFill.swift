@@ -88,9 +88,10 @@ extension NiriLayoutEngine {
         return true
     }
 
-    func snapGestureToPage(
+    func snapToPage(
         _ projected: [NiriProjectedColumn],
-        previous: ViewportState,
+        from previous: ViewportState,
+        flick projectedOffset: Double,
         context: NiriInteractionContext,
         state: inout ViewportState
     ) {
@@ -98,18 +99,24 @@ extension NiriLayoutEngine {
         let geometry = context.sizingGeometry
         guard let current = currentPage(of: projected, activeIndex: start, geometry: geometry, in: context.workspaceId)
         else { return }
-        let snapped = state.activeColumnIndex
+        let containers = projected.map(\.column)
+        let keyPath = context.orientation.settledSpanKeyPath
+        let pageStart = previous.containerPosition(
+            at: current.columns.lowerBound, containers: containers, gap: context.gaps, sizeKeyPath: keyPath
+        ) - context.gaps
+        let startPosition = previous.containerPosition(
+            at: start, containers: containers, gap: context.gaps, sizeKeyPath: keyPath
+        )
+        let shift = startPosition + CGFloat(projectedOffset) - pageStart
         var target = start
-        if snapped >= current.columns.upperBound, current.columns.upperBound < projected.count {
+        if shift > context.primarySpan / 2, current.columns.upperBound < projected.count {
             target = current.columns.upperBound
-        } else if snapped < current.columns.lowerBound {
+        } else if shift < -context.primarySpan / 2, current.columns.lowerBound > 0 {
             target = currentPage(
                 of: projected, activeIndex: current.columns.lowerBound - 1, geometry: geometry, in: context.workspaceId
             )?.columns.lowerBound ?? current.columns.lowerBound - 1
         }
-        state.retargetColumn(
-            to: target, columns: projected.map(\.column), gap: context.gaps, orientation: context.orientation
-        )
+        state.retargetColumn(to: target, columns: containers, gap: context.gaps, orientation: context.orientation)
         _ = alignViewportToPage(
             ofColumnAt: target,
             in: projected,
