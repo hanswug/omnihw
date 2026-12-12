@@ -49,8 +49,10 @@ final class AppCLIManagerTests: XCTestCase {
                 try manager.installCLIToPATH(),
                 .installed(linkURL: expectedLinkURL, directoryOnPath: directoryOnPath)
             )
-            XCTAssertFalse(fileManager
-                .fileExists(atPath: siblingBinDirectory.appendingPathComponent(AppCLIManager.executableName).path))
+            XCTAssertFalse(
+                fileManager
+                    .fileExists(atPath: siblingBinDirectory.appendingPathComponent(AppCLIManager.executableName).path)
+            )
         }
     }
 
