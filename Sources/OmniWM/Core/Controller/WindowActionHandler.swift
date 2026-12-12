@@ -89,11 +89,6 @@ final class WindowActionHandler {
         appReveal.completeAppRevealFocus(intentId: intentId)
     }
 
-    func openMenuAnywhere() {
-        guard controller != nil else { return }
-        MenuAnywhereController.shared.showNativeMenu()
-    }
-
     func toggleOverview() {
         guard controller?.settings.overview.enabled == true else { return }
         controller?.layoutRefreshController.workspaceSwipe.cancelAll(reason: "overview")

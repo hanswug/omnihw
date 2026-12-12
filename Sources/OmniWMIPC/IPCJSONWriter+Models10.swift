@@ -128,7 +128,6 @@ extension IPCJSONWriter {
              .media,
              .keyboardMode,
              .windowState,
-             .openMenuAnywhere,
              .openSettings:
             break
         }

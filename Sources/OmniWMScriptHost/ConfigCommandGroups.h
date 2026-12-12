@@ -45,7 +45,6 @@ constexpr std::array commandGroups{
     CommandGroup{"moveWindowUp", 14, false},
     CommandGroup{"moveWindowUpOrToWorkspaceUp", 33, false},
     CommandGroup{"openCommandPalette", 20, false},
-    CommandGroup{"openMenuAnywhere", 18, false},
     CommandGroup{"openSettings", 13, false},
     CommandGroup{"preselect", 9, false},
     CommandGroup{"raiseAllFloatingWindows", 26, false},

@@ -49,7 +49,6 @@ struct RuntimeState: Codable, Equatable, Sendable {
     var commandPaletteLastMode: String?
     var quakeTerminalUseCustomFrame: Bool?
     var quakeTerminalCustomFrame: RuntimeQuakeTerminalFrame?
-    var welcomePresented: Bool?
     var screenRecordingPromptDeclined: Bool?
     var monitorSetupStatus: MonitorSetupStatus?
     var launchOverlayPlayedVersion: String?
@@ -206,15 +205,6 @@ final class RuntimeStateStore {
             if frame == nil {
                 state.quakeTerminalUseCustomFrame = false
             }
-            scheduleSave()
-        }
-    }
-
-    var welcomePresented: Bool {
-        get { state.welcomePresented ?? false }
-        set {
-            guard welcomePresented != newValue else { return }
-            state.welcomePresented = newValue
             scheduleSave()
         }
     }

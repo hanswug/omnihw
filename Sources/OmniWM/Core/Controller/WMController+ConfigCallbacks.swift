@@ -223,8 +223,7 @@ extension HotkeyCommand {
              .fullscreen(.managed): .layoutSelection
         case .focus,
              .focusNavigation,
-             .toggleFloatingFocus,
-             .openMenuAnywhere: .relative
+             .toggleFloatingFocus: .relative
         case .windowState,
              .fullscreen(.native),
              .windowMark,

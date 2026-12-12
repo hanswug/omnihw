@@ -23,7 +23,6 @@ public enum IPCCommandName: RawRepresentable, CaseIterable, Hashable, Sendable {
     case keyboardMode(IPCKeyboardModeCommand)
     case windowState(IPCWindowStateCommand)
     case scratchpad(IPCScratchpadCommandName)
-    case openMenuAnywhere
     case openSettings
     case shellAppOpen
     case shellAppNewWindow
@@ -72,8 +71,6 @@ public enum IPCCommandName: RawRepresentable, CaseIterable, Hashable, Sendable {
             name.rawValue
         case let .scratchpad(name):
             name.rawValue
-        case .openMenuAnywhere:
-            "open-menu-anywhere"
         case .openSettings:
             "open-settings"
         case .shellAppOpen:
@@ -97,8 +94,6 @@ public enum IPCCommandName: RawRepresentable, CaseIterable, Hashable, Sendable {
             self = .toggleFloatingFocus
         case "rescue-offscreen-windows":
             self = .rescueOffscreenWindows
-        case "open-menu-anywhere":
-            self = .openMenuAnywhere
         case "open-settings":
             self = .openSettings
         case "app-open":
@@ -149,7 +144,6 @@ public enum IPCCommandName: RawRepresentable, CaseIterable, Hashable, Sendable {
         names.append(contentsOf: IPCKeyboardModeCommand.allCases.map(Self.keyboardMode))
         names.append(contentsOf: IPCWindowStateCommand.allCases.map(Self.windowState))
         names.append(contentsOf: IPCScratchpadCommandName.allCases.map(Self.scratchpad))
-        names.append(.openMenuAnywhere)
         names.append(.openSettings)
         names.append(.shellAppOpen)
         names.append(.shellAppNewWindow)

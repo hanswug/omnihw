@@ -98,11 +98,6 @@ final class MenuAnywhereController: NSObject, NSMenuDelegate {
         }
     }
 
-    func showNativeMenu() {
-        guard let app = NSWorkspace.shared.frontmostApplication else { return }
-        showNativeMenu(for: app, content: .all) { _ in NSEvent.mouseLocation }
-    }
-
     func showNativeMenu(
         for app: NSRunningApplication,
         content: MenuContent,

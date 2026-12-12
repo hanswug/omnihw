@@ -132,7 +132,6 @@ extension IPCAutomationManifest {
         .windowState(.close): "Close the focused managed window through its close button.",
         .scratchpad(.assign): "Assign the focused managed window to a scratchpad, or remove it when already there.",
         .scratchpad(.toggle): "Show or hide a scratchpad's windows.",
-        .openMenuAnywhere: "Open the menu surface anywhere.",
         .openSettings: "Open OmniWM Settings, or bring it forward if it's open.",
         .presentation(.workspaceBar): "Toggle runtime workspace bar visibility.",
         .presentation(.hiddenBar): "Toggle the hidden-bar items panel.",

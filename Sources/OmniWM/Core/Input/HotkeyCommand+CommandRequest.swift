@@ -21,7 +21,6 @@ extension HotkeyCommand {
         case let .media(command): self = .media(command)
         case let .keyboardMode(command): self = .keyboardMode(command)
         case let .windowState(command): self = .windowState(command)
-        case .openMenuAnywhere: self = .openMenuAnywhere
         case .openSettings: self = .openSettings
         case let .shellAppOpen(appID): self = .shellAppOpen(appID)
         case let .shellAppNewWindow(appID): self = .shellAppNewWindow(appID)

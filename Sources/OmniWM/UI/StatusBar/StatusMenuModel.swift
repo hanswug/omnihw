@@ -242,10 +242,6 @@ final class StatusMenuModel {
             .openFolder(ShellWidgetHost.shellDirectory(in: settings.settingsFileURL.deletingLastPathComponent()))
     }
 
-    func openWelcome() {
-        controller?.commandHandler.openWelcome?()
-    }
-
     func quit(terminate: @escaping @MainActor () -> Void = { NSApplication.shared.terminate(nil) }) {
         scheduleOnMainRunLoop(terminate)
     }

@@ -236,9 +236,7 @@ enum ActionCatalog {
              .toggleFloatingFocus,
              .rescueOffscreenWindows,
              .windowState,
-             .openMenuAnywhere,
              .openSettings,
-             .openWelcome,
              .windowMark,
              .renameWorkspace,
              .presentation,
@@ -289,8 +287,6 @@ enum ActionCatalog {
              .toggleFloatingFocus,
              .rescueOffscreenWindows: floatingTitle(for: command)
         case let .windowState(command): command.actionDisplayName()
-        case .openMenuAnywhere: openMenuAnywhereTitle
-        case .openWelcome: openWelcomeTitle
         case .openSettings: openSettingsTitle
         case let .windowMark(action): action.actionDisplayName()
         case .renameWorkspace: renameWorkspaceTitle

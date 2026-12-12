@@ -376,9 +376,6 @@ struct StatusMenuHelpLinksView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            MenuActionRow(icon: "sparkles", label: "Welcome to OmniWM") {
-                model.openWelcome()
-            }
             MenuActionRow(icon: "link", label: "GitHub", isExternal: true) {
                 open("https://github.com/OmniNull/OmniWM")
             }

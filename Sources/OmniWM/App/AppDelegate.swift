@@ -42,7 +42,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         super.init()
     }
 
-    var welcomeWindowController = WelcomeWindowController.shared
     private var statusBarController: StatusBarController?
     private var ipcServer: IPCServerLifecycle?
     private var cliManager: AppCLIManager?
@@ -190,9 +189,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func observeSettings(_ settings: SettingsStore, controller: WMController) {
-        controller.commandHandler.openWelcome = { [weak self, weak controller] in
-            if let controller { self?.presentWelcome(settings: settings, controller: controller, reason: .reopened) }
-        }
         let configDirectory = settings.settingsFileURL.deletingLastPathComponent()
         ConfigAuthoringFiles.install(in: configDirectory)
         controller.startConfigScript(at: configDirectory.appendingPathComponent(ConfigScriptController.fileName))
@@ -255,8 +251,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func scheduleMonitorSetupEvaluation() {
-        guard launchOverlayFinished, monitorSetupScreenObserver != nil,
-              !welcomeWindowController.isVisible else { return }
+        guard launchOverlayFinished, monitorSetupScreenObserver != nil else { return }
         monitorSetupEvaluationTask?.cancel()
         monitorSetupEvaluationTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
@@ -275,7 +270,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             monitors: monitors,
             launchOverlayFinished: launchOverlayFinished
         )
-        guard shouldPresent, !welcomeWindowController.isVisible else {
+        guard shouldPresent else {
             if settings.monitorSetupStatus != .notPresented {
                 stopMonitorSetupPresentationObservation()
             }
@@ -383,24 +378,7 @@ extension AppDelegate {
     func launchOverlayDidFinish(runtimeState: RuntimeStateStore, controller: WMController) {
         launchOverlayFinished = true
         settingsConfigNoticeController?.refresh()
-        presentWelcomeIfNeeded(runtimeState: runtimeState, controller: controller)
-    }
-
-    private func presentWelcomeIfNeeded(runtimeState: RuntimeStateStore, controller: WMController) {
-        guard !runtimeState.welcomePresented else {
-            scheduleMonitorSetupEvaluation()
-            return
-        }
-        presentWelcome(settings: controller.settings, controller: controller, reason: .firstRun)
-        runtimeState.welcomePresented = true
-    }
-
-    func presentWelcome(settings: SettingsStore, controller: WMController, reason: WelcomeReason) {
-        monitorSetupEvaluationTask?.cancel()
-        monitorSetupEvaluationTask = nil
-        welcomeWindowController.show(settings: settings, controller: controller, reason: reason) { [weak self] in
-            self?.scheduleMonitorSetupEvaluation()
-        }
+        scheduleMonitorSetupEvaluation()
     }
 
     private func startSystemPreferenceObservation(_ controller: WMController) {

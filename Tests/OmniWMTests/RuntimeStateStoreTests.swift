@@ -8,20 +8,6 @@ import XCTest
 
 @MainActor
 final class RuntimeStateStoreTests: XCTestCase {
-    func testWelcomePresentedDecodesMissingKeyAsFalseAndRoundTrips() throws {
-        let directory = makeDirectory()
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try Data(#"{"screenRecordingPromptDeclined":true}"#.utf8)
-            .write(to: directory.appendingPathComponent(RuntimeStateStore.fileName))
-        let store = RuntimeStateStore(directory: directory, deferSaves: false)
-        XCTAssertFalse(store.welcomePresented)
-
-        store.welcomePresented = true
-
-        XCTAssertEqual(try persistedState(store).welcomePresented, true)
-        XCTAssertTrue(RuntimeStateStore(directory: directory, deferSaves: false).welcomePresented)
-    }
-
     func testScreenRecordingPromptDeclinedDefaultsToFalseAndRoundTrips() throws {
         let directory = makeDirectory()
         let store = RuntimeStateStore(directory: directory, deferSaves: false)

@@ -807,7 +807,6 @@ export type ConfigCommands = {
     read moveWindowUpOrToWorkspaceUp: () -> ConfigAction,
     read openCommandPalette: (() -> ConfigAction)
         & ((palette_mode: "commands") -> ConfigAction),
-    read openMenuAnywhere: () -> ConfigAction,
     read openSettings: () -> ConfigAction,
     read preselect: ((word2: "clear") -> ConfigAction)
         & ((direction: "left" | "right" | "up" | "down") -> ConfigAction),

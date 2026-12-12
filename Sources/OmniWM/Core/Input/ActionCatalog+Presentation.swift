@@ -35,9 +35,7 @@ extension ActionCatalog {
             ),
             IPCWindowStateCommand.toggleFloating.actionSpec(),
             IPCWindowStateCommand.close.actionSpec(),
-            openMenuAnywhereActionSpec,
             openSettingsActionSpec,
-            openWelcomeActionSpec,
             setWindowMarkActionSpec,
             removeWindowMarkActionSpec,
             renameWorkspaceActionSpec,
@@ -77,20 +75,6 @@ extension ActionCatalog {
         )
     }
 
-    private static var openMenuAnywhereActionSpec: ActionSpec {
-        action(
-            id: "openMenuAnywhere",
-            command: .openMenuAnywhere,
-            category: .focus,
-            binding: KeyBinding(keyCode: UInt32(kVK_ANSI_M), modifiers: UInt32(controlKey | optionKey)),
-            keywords: ["menu", "anywhere"]
-        )
-    }
-
-    static var openMenuAnywhereTitle: String {
-        "Open Menu Anywhere"
-    }
-
     static var renameWorkspaceTitle: String {
         "Rename Workspace"
     }
@@ -108,17 +92,6 @@ extension ActionCatalog {
 
     static var openSettingsTitle: String {
         "Open Settings"
-    }
-
-    static var openWelcomeTitle: String {
-        "Welcome to OmniWM"
-    }
-
-    private static var openWelcomeActionSpec: ActionSpec {
-        action(
-            id: "openWelcome", command: .openWelcome, category: .focus, binding: .unassigned,
-            visibility: .unassignable, keywords: ["welcome", "setup", "preset", "guide", "tour"]
-        )
     }
 
     private static var openSettingsActionSpec: ActionSpec {

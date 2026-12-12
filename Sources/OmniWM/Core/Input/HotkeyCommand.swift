@@ -59,9 +59,7 @@ enum HotkeyCommand: Equatable, Hashable {
     case rescueOffscreenWindows
     case windowState(IPCWindowStateCommand)
 
-    case openMenuAnywhere
     case openSettings
-    case openWelcome
     case windowMark(WindowMarkHotkeyAction)
     case renameWorkspace
 

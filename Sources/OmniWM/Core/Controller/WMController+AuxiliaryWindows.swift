@@ -226,10 +226,6 @@ extension WMController {
         commandPaletteController.toggle(wmController: self, mode: mode)
     }
 
-    func openMenuAnywhere() {
-        windowActionHandler.openMenuAnywhere()
-    }
-
     func openSettings() {
         settingsWindowController.show(settings: settings, controller: self)
     }

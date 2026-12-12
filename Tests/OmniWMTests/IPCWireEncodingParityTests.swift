@@ -46,7 +46,7 @@ final class IPCWireEncodingParityTests: XCTestCase {
 
     func testAllRequestModelsMatchReference() throws {
         let requests = try fixtures().filter { $0.kind == "request" }
-        XCTAssertEqual(requests.count, 376)
+        XCTAssertEqual(requests.count, 373)
         for fixture in requests {
             let request = try IPCWire.decodeRequest(from: fixture.data)
             XCTAssertEqual(try IPCWire.encodeRequestLine(request), try reference(request), fixture.name)

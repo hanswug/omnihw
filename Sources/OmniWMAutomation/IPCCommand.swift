@@ -23,7 +23,6 @@ public enum IPCCommand: Equatable, Sendable {
     case keyboardMode(IPCKeyboardModeCommand)
     case windowState(IPCWindowStateCommand)
     case scratchpad(IPCScratchpadCommand)
-    case openMenuAnywhere
     case openSettings
     case shellAppOpen(appID: String)
     case shellAppNewWindow(appID: String)
@@ -72,8 +71,6 @@ public enum IPCCommand: Equatable, Sendable {
             .windowState(command)
         case let .scratchpad(command):
             .scratchpad(command.name)
-        case .openMenuAnywhere:
-            .openMenuAnywhere
         case .openSettings:
             .openSettings
         case .shellAppOpen:
@@ -127,7 +124,6 @@ public enum IPCCommand: Equatable, Sendable {
             self = try .windowState(arguments.requireNoArguments(name))
         case let .scratchpad(name):
             self = try .scratchpad(IPCScratchpadCommand(name: name, arguments: arguments))
-        case .openMenuAnywhere: self = try arguments.requireNoArguments(.openMenuAnywhere)
         case .openSettings: self = try arguments.requireNoArguments(.openSettings)
         case .shellAppOpen:
             self = try .shellAppOpen(appID: arguments.appID())

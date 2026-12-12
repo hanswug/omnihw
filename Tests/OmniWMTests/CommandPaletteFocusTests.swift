@@ -129,10 +129,10 @@ final class CommandPaletteFocusTests: XCTestCase {
         _ = try fixture.show()
 
         fixture.palette.selectMode(.commands)
-        fixture.palette.selectedItemID = .command("openMenuAnywhere")
+        fixture.palette.selectedItemID = .command("raiseAllFloatingWindows")
         fixture.palette.selectCurrent()
 
-        XCTAssertEqual(dispatched, [.openMenuAnywhere])
+        XCTAssertEqual(dispatched, [.raiseAllFloatingWindows])
         XCTAssertFalse(fixture.palette.isVisible)
     }
 
@@ -157,7 +157,7 @@ final class CommandPaletteFocusTests: XCTestCase {
         }
         defer { fixture.cleanup() }
         for (id, expected) in [
-            ("openMenuAnywhere", [HotkeyCommand]()), ("openSettings", [.openSettings]), ("openWelcome", [.openWelcome])
+            ("raiseAllFloatingWindows", [HotkeyCommand]()), ("openSettings", [.openSettings])
         ] {
             dispatched.removeAll()
             failures.removeAll()
@@ -251,7 +251,7 @@ final class CommandPaletteFocusTests: XCTestCase {
         let executor = CommandPaletteActionExecutor(environment: environment, focusSession: focusSession)
         let target = CommandPaletteFocusTarget(app: .init(app: app), focusedWindow: nil, focusedWindowID: 42)
 
-        executor.perform(.command(fixture.controller, .openMenuAnywhere, target))
+        executor.perform(.command(fixture.controller, .raiseAllFloatingWindows, target))
         XCTAssertTrue(dispatched.isEmpty)
         frontmostApp = app
         executor.applicationActivated(pid: app.processIdentifier)
@@ -259,7 +259,7 @@ final class CommandPaletteFocusTests: XCTestCase {
         focusedWindowID = 42
         executor.focusedWindowChanged(pid: app.processIdentifier)
         executor.focusedWindowChanged(pid: app.processIdentifier)
-        XCTAssertEqual(dispatched, [.openMenuAnywhere])
+        XCTAssertEqual(dispatched, [.raiseAllFloatingWindows])
     }
 
     func testCancelledCommandHandoffDoesNotDispatch() {
@@ -283,7 +283,7 @@ final class CommandPaletteFocusTests: XCTestCase {
         let executor = CommandPaletteActionExecutor(environment: environment, focusSession: focusSession)
         let target = CommandPaletteFocusTarget(app: .init(app: app), focusedWindow: nil, focusedWindowID: nil)
 
-        executor.perform(.command(fixture.controller, .openMenuAnywhere, target))
+        executor.perform(.command(fixture.controller, .raiseAllFloatingWindows, target))
         executor.cancelPendingCommand()
         frontmostApp = app
         executor.applicationActivated(pid: app.processIdentifier)
@@ -312,7 +312,7 @@ final class CommandPaletteFocusTests: XCTestCase {
         let executor = CommandPaletteActionExecutor(environment: environment, focusSession: focusSession)
         let target = CommandPaletteFocusTarget(app: .init(app: app), focusedWindow: nil, focusedWindowID: nil)
 
-        executor.perform(.command(fixture.controller, .openMenuAnywhere, target))
+        executor.perform(.command(fixture.controller, .raiseAllFloatingWindows, target))
         executor.applicationActivated(pid: app.processIdentifier + 1)
         frontmostApp = app
         executor.applicationActivated(pid: app.processIdentifier)
@@ -338,7 +338,7 @@ final class CommandPaletteFocusTests: XCTestCase {
         let executor = CommandPaletteActionExecutor(environment: environment, focusSession: focusSession)
         let target = CommandPaletteFocusTarget(app: .init(app: app), focusedWindow: nil, focusedWindowID: nil)
 
-        executor.perform(.command(fixture.controller, .openMenuAnywhere, target))
+        executor.perform(.command(fixture.controller, .raiseAllFloatingWindows, target))
 
         XCTAssertFalse(dispatched)
         XCTAssertEqual(presentedMessages, ["The original app is no longer available."])
@@ -432,7 +432,7 @@ final class CommandPaletteFocusTests: XCTestCase {
         let focusSession = CommandPaletteFocusSession(environment: environment)
         let executor = CommandPaletteActionExecutor(environment: environment, focusSession: focusSession)
 
-        executor.perform(.command(fixture.controller, .openMenuAnywhere, nil))
+        executor.perform(.command(fixture.controller, .raiseAllFloatingWindows, nil))
 
         XCTAssertTrue(presentedMessages.isEmpty)
     }
@@ -613,7 +613,7 @@ final class CommandPaletteFocusTests: XCTestCase {
         XCTAssertEqual(fixture.palette.selectedItemID, selection)
         XCTAssertTrue(fixture.palette.isVisible)
 
-        let target = try XCTUnwrap(fixture.palette.commandItems.first { $0.spec.command == .openMenuAnywhere })
+        let target = try XCTUnwrap(fixture.palette.commandItems.first { $0.spec.command == .raiseAllFloatingWindows })
         fixture.palette.performShellCommand("activate " + target.id)
         XCTAssertEqual(dispatched, [target.spec.command])
         XCTAssertFalse(fixture.palette.isVisible)

@@ -8,7 +8,6 @@ import OmniWMAutomation
 @MainActor
 final class CommandHandler {
     weak var controller: WMController?
-    var openWelcome: (() -> Void)?
     private(set) lazy var scriptNotice = ShellTooltip(wrapping: true)
     var nativeFullscreenStateProvider: ((AXWindowRef) -> Bool)?
     var nativeFullscreenSetter: ((AXWindowRef, Bool) -> Bool)?
@@ -128,9 +127,7 @@ final class CommandHandler {
         case .windowState(.toggleFloating): return controller.toggleFocusedWindowFloating()
         case .windowState(.close): return controller.closeFocusedWindow()
         case let .scratchpad(action): return handler.perform(action, controller: controller)
-        case .openMenuAnywhere: controller.openMenuAnywhere()
         case .openSettings: controller.openSettings()
-        case .openWelcome: handler.openWelcome?()
         case let .windowMark(action):
             return handler.performWindowMarkAction(action, for: controller.workspaceManager.nativeManagedFocusToken)
         case .renameWorkspace: return controller.renameActiveWorkspace(on: source.originatingMonitor)

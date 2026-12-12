@@ -28,7 +28,6 @@ extension ActionCatalog {
              .shellToggle,
              .openApp,
              .windowMark,
-             .openWelcome,
              .renameWorkspace,
              .paletteShortcut,
              .overviewShortcut:
@@ -36,7 +35,6 @@ extension ActionCatalog {
         case .shellAppOpen: .shellAppOpen
         case .shellAppNewWindow: .shellAppNewWindow
         case let .windowState(command): .windowState(command)
-        case .openMenuAnywhere: .openMenuAnywhere
         case .openSettings: .openSettings
         case let .focusNavigation(action): action.ipcCommandName()
         case let .windowMovement(action): action.ipcCommandName()
