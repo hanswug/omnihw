@@ -102,9 +102,6 @@ extension WMController {
                     expectedToken: token
                 )
             }
-            if let token, settings.tabRailModeUntracked == .overlay {
-                surfaceReconciler.scheduleOverlayOrderCheck(for: token)
-            }
         }
     }
 
