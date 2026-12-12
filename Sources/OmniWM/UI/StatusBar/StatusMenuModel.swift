@@ -12,7 +12,6 @@ final class StatusMenuModel {
     let communityService: CommunityCatalogService
     private(set) weak var controller: WMController?
     var cliManager: AppCLIManager?
-    var updateCoordinator: (any AppUpdateCoordinating)?
     var checkForUpdatesAction: (() -> Void)?
     var ipcMenuEnabled = false
     var infoAlertPresenter: (String, String) -> Void
@@ -235,7 +234,6 @@ final class StatusMenuModel {
         SettingsWindowController.shared.show(
             settings: settings,
             controller: controller,
-            updateCoordinator: updateCoordinator,
             section: section
         )
     }

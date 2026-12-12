@@ -7,7 +7,6 @@ import SwiftUI
 struct GeneralSettingsTab: View {
     @Bindable var settings: SettingsStore
     @Bindable var controller: WMController
-    let updateCoordinator: (any AppUpdateCoordinating)?
     @State private var loginItems = LoginItemManager()
 
     var body: some View {
@@ -37,23 +36,6 @@ struct GeneralSettingsTab: View {
                 SettingsCaption("Launches OmniWM automatically when you log in.")
             }
             .id("Startup")
-
-            Section("Updates") {
-                Toggle("Check for Updates Automatically", isOn: $settings.updateChecksEnabled)
-                    .id("Check for Updates Automatically")
-                    .settingsField(.generalUpdateChecksEnabled)
-
-                Button("Check for Updates...") {
-                    updateCoordinator?.checkForUpdatesManually()
-                }
-                .id("Check for Updates...")
-                .disabled(updateCoordinator == nil)
-
-                SettingsCaption(
-                    "OmniWM checks the latest GitHub release once per day on launch. Updates stay manual and the popup includes both the GitHub page and the Homebrew command."
-                )
-            }
-            .id("Updates")
         }
         .formStyle(.grouped)
     }

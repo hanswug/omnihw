@@ -166,7 +166,7 @@ struct ShellGitHubStyleSource: ShellStyleSource {
     }
 
     static func official(bundle: Bundle = .main) -> Self? {
-        guard let ref = bundle.canaryReleaseTag ?? bundle.appVersion.map({ "v" + $0 }) else { return nil }
+        guard let ref = bundle.appVersion.map({ "v" + $0 }) else { return nil }
         return Self(owner: officialOwner, repository: officialRepository, ref: ref)
     }
 

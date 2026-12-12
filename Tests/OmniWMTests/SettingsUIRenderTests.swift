@@ -103,7 +103,6 @@ import XCTest
                             settings: fixture.settings,
                             controller: fixture.controller,
                             windowCornerPreferences: fixture.corners,
-                            updateCoordinator: nil,
                             navigation: navigation
                         ),
                         fixture: fixture, windowClass: windowClass, section: .launcher,
@@ -162,7 +161,7 @@ import XCTest
                         navigation.section = section
                         let root = SettingsView(
                             settings: fixture.settings, controller: fixture.controller,
-                            windowCornerPreferences: fixture.corners, updateCoordinator: nil, navigation: navigation
+                            windowCornerPreferences: fixture.corners, navigation: navigation
                         )
                         try await render(
                             root, fixture: fixture, windowClass: windowClass,
@@ -199,7 +198,7 @@ import XCTest
                     navigation.section = .network
                     let root = SettingsView(
                         settings: fixture.settings, controller: fixture.controller,
-                        windowCornerPreferences: fixture.corners, updateCoordinator: nil, navigation: navigation
+                        windowCornerPreferences: fixture.corners, navigation: navigation
                     )
                     try await render(
                         root, fixture: fixture, windowClass: windowClass, section: .network,
@@ -268,7 +267,7 @@ import XCTest
                     navigation.searchText = "island"
                     let root = SettingsView(
                         settings: fixture.settings, controller: fixture.controller,
-                        windowCornerPreferences: fixture.corners, updateCoordinator: nil, navigation: navigation
+                        windowCornerPreferences: fixture.corners, navigation: navigation
                     )
                     try await render(
                         root, fixture: fixture, windowClass: windowClass,
@@ -343,7 +342,7 @@ import XCTest
                 navigation.request(SettingsRoute(section: .layouts, tab: "niri"))
                 let root = SettingsView(
                     settings: fixture.settings, controller: fixture.controller,
-                    windowCornerPreferences: fixture.corners, updateCoordinator: nil, navigation: navigation
+                    windowCornerPreferences: fixture.corners, navigation: navigation
                 )
                 try await render(
                     root, fixture: fixture, windowClass: windowClasses[1], name: "settings-tab-scroll-round-trip",
@@ -403,7 +402,7 @@ import XCTest
                         navigation.searchText = destination.search
                         let root = SettingsView(
                             settings: fixture.settings, controller: fixture.controller,
-                            windowCornerPreferences: fixture.corners, updateCoordinator: nil, navigation: navigation
+                            windowCornerPreferences: fixture.corners, navigation: navigation
                         )
                         let name = "settings-open-\(destination.route.section.rawValue)-\(windowClass.suffix)"
                         try await render(
