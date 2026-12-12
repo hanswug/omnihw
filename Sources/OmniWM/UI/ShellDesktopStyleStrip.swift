@@ -11,9 +11,6 @@ struct ShellDesktopStyleStrip: View {
             HStack {
                 Text("Style").font(.headline)
                 Spacer()
-                Button { editor.controller.openCommunityWindow() } label: {
-                    Label("Community", systemImage: "storefront")
-                }
             }
             .padding(.horizontal, 20)
             cards

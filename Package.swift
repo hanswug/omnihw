@@ -21,7 +21,6 @@ let package = Package(
             name: "omniwmctl",
             targets: ["OmniWMCtl"]
         ),
-        .executable(name: "omniwm-catalog", targets: ["OmniWMCatalogTool"]),
         .library(
             name: "OmniWMNowPlaying",
             type: .dynamic,
@@ -118,15 +117,6 @@ let package = Package(
         ),
         .target(
             name: "OmniWMCatalog",
-            swiftSettings: [
-                .swiftLanguageMode(.v6),
-                .treatAllWarnings(as: .error)
-            ]
-        ),
-        .executableTarget(
-            name: "OmniWMCatalogTool",
-            dependencies: ["OmniWMCatalog", "OmniWMMetadata"],
-            path: "Scripts/OmniWMCatalogTool",
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .treatAllWarnings(as: .error)
@@ -248,14 +238,6 @@ let package = Package(
                 .swiftLanguageMode(.v6),
                 .treatAllWarnings(as: .error)
             ] + (liveChecks ? [.define("OMNIWM_LIVE_CHECKS")] : [])
-        ),
-        .testTarget(
-            name: "OmniWMCatalogTests",
-            dependencies: ["OmniWM", "OmniWMCatalog", "OmniWMCatalogTool"],
-            swiftSettings: [
-                .swiftLanguageMode(.v6),
-                .treatAllWarnings(as: .error)
-            ]
         )
     ],
     cxxLanguageStandard: .cxx17

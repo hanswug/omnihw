@@ -925,7 +925,6 @@ private final class StatusMenuPanelFixture {
             .settings,
             .appRules,
             .openShellFolder,
-            .community,
             .checkForUpdates,
             .sponsors
         ] {

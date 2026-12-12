@@ -218,11 +218,6 @@ struct StatusMenuPrimaryView: View {
                         model.openShellFolder()
                     }
                 }
-                if model.isMenuItemVisible(.community) {
-                    MenuActionRow(icon: StatusMenuItem.community.icon, label: model.communityTitle) {
-                        model.openCommunity()
-                    }
-                }
                 if model.isMenuItemVisible(.checkForUpdates), model.checkForUpdatesAction != nil {
                     MenuActionRow(
                         icon: StatusMenuItem.checkForUpdates.icon,

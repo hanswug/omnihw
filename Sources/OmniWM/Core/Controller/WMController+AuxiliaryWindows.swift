@@ -230,18 +230,6 @@ extension WMController {
         sponsorsWindowController.show()
     }
 
-    func openCommunityWindow(showingUpdates: Bool = false) {
-        CommunityWindowController.shared.show(
-            configuration: workspaceBarManager.shellConfiguration, showingUpdates: showingUpdates,
-            openApp: { [weak self] id in
-                guard let self else { return false }
-                await shellAppCatalog.refresh()
-                return shellAppWindowManager.open(id)
-            },
-            flexRuntime: .running(in: self)
-        )
-    }
-
     func openMenuAnywhere() {
         windowActionHandler.openMenuAnywhere()
     }

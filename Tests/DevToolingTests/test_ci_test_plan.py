@@ -80,23 +80,6 @@ class CITestPlanTests(unittest.TestCase):
         self.assertEqual(self.selected("Tests/OmniWMTests/DeltaTests.swift"), r"OmniWMTests\.(DeltaTests|GammaBase)/")
         self.assertEqual(self.selected("Tests/OmniWMTests/ThetaTests.swift"), r"OmniWMTests\.(IotaTests|ThetaTests)/")
 
-    def test_catalog_suite_selection_keeps_same_named_suites_in_separate_targets(self):
-        path = "Tests/OmniWMCatalogTests/AlphaTests.swift"
-        local = self.root / path
-        local.parent.mkdir()
-        local.write_text("final class AlphaTests: XCTestCase {}\n")
-        catalog = "OmniWMCatalogTests.AlphaTests/testExample"
-        app = "OmniWMTests.AlphaTests/testExample"
-        selection = self.selected(path)
-        self.assertIsNotNone(re.search(selection, catalog))
-        self.assertIsNone(re.search(selection, app))
-
-        for specifier in (catalog, app):
-            with self.subTest(specifier=specifier):
-                scheduled = [group for group in plan_module.full(self.root)
-                             if bool(re.search(group["pattern"], specifier)) == (group["flag"] == "--filter")]
-                self.assertEqual(len(scheduled), 1)
-
     def test_extension_conformances_keep_the_test_case_superclass(self):
         self.assertEqual(self.selected("Tests/OmniWMTests/ZetaTests.swift"), r"OmniWMTests\.(ZetaTests)/")
 

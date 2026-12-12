@@ -238,7 +238,6 @@ enum ActionCatalog {
              .windowState,
              .openMenuAnywhere,
              .openSettings,
-             .openCommunity,
              .openWelcome,
              .windowMark,
              .renameWorkspace,
@@ -293,7 +292,6 @@ enum ActionCatalog {
         case .openMenuAnywhere: openMenuAnywhereTitle
         case .openWelcome: openWelcomeTitle
         case .openSettings: openSettingsTitle
-        case .openCommunity: openCommunityTitle
         case let .windowMark(action): action.actionDisplayName()
         case .renameWorkspace: renameWorkspaceTitle
         case let .presentation(command): command.actionDisplayName()

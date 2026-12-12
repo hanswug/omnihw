@@ -206,8 +206,7 @@ extension WMController {
             fileURL: fileURL,
             settings: settings,
             loader: configScriptLoader,
-            wmController: self,
-            recipeStore: flexRecipeStore
+            wmController: self
         ) { [weak self] resolution in
             guard let self else { return }
             updateHotkeyBindings(settings.hotkeyBindings, scriptResolution: resolution)

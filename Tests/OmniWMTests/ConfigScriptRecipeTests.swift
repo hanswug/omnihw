@@ -251,7 +251,7 @@ final class ConfigScriptRecipeTests: XCTestCase {
             let settings = controller.settings
             settings.hotkeyBindings = []
             let directory = settings.settingsFileURL.deletingLastPathComponent()
-            let store = controller.flexRecipeStore
+            let store = FlexRecipeStore.shared(for: settings)
             let script = ConfigScriptController(
                 fileURL: directory.appending(path: ConfigScriptController.fileName), settings: settings,
                 loader: ConfigScriptLoader(store: ConfigScriptStore(
