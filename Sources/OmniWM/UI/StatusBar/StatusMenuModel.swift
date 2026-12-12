@@ -133,13 +133,6 @@ final class StatusMenuModel {
                 )
             ),
             ToggleTileSpec(
-                control: .preventSleepEnabled,
-                isOn: Binding(
-                    get: { SleepPreventionManager.shared.awake.on },
-                    set: { controller?.performKeepAwake($0 ? .on : .off) }
-                )
-            ),
-            ToggleTileSpec(
                 control: .focusFollowsMouse,
                 isOn: Binding(
                     get: { settings.focus.followsMouse },

@@ -36,8 +36,6 @@ extension SettingsSearchIndex {
         setting("Start at Login", section: .general, anchor: "Start at Login"),
         setting("Open Login Items Settings...", section: .general, anchor: "Open Login Items Settings..."),
         setting("Updates", section: .general, anchor: "Updates"),
-        setting("Check for Updates Automatically", section: .general, anchor: "Check for Updates Automatically"),
-        setting("Check for Updates...", section: .general, anchor: "Check for Updates..."),
         setting("Appearance", section: .appearance, tab: "app", anchor: "Appearance"),
         setting("Tab Rails", section: .appearance, tab: "app", anchor: "Tab Rails"),
         setting("Show app icons in tab rails", section: .appearance, tab: "app", anchor: "Show app icons in tab rails"),
@@ -242,7 +240,6 @@ extension SettingsSearchIndex {
         setting("macOS Gestures", section: .mouseTrackpad, tab: "trackpad", anchor: "macOS Gestures"),
         setting("Open Trackpad Settings", section: .mouseTrackpad, tab: "trackpad", anchor: "Open Trackpad Settings"),
         setting("Mouse Move & Resize", section: .mouseTrackpad, tab: "mouse", anchor: "Mouse Move & Resize"),
-        rightDragResizeSetting,
         setting(
             "Dwindle Group Across Displays",
             section: .mouseTrackpad,
@@ -336,13 +333,6 @@ extension SettingsSearchIndex {
 }
 
 extension SettingsSearchIndex {
-    private static let rightDragResizeSetting = setting(
-        "Right-Drag Resize Modifier",
-        section: .mouseTrackpad,
-        tab: "mouse",
-        anchor: "Right-Drag Resize Modifier"
-    )
-
     static func results(for query: String) -> [SettingsSearchEntry] {
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
         guard !words.isEmpty else { return [] }

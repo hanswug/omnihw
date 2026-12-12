@@ -48,7 +48,6 @@ extension WMController {
         setMoveMouseToFocusedWindow(settings.focus.moveMouseToFocusedWindow)
 
         setWorkspaceBarEnabled(settings.workspaceBar.enabled)
-        setPreventSleepEnabled(settings.preventSleepEnabled)
         setQuakeTerminalEnabled(settings.quakeTerminal.enabled)
         syncClipboardHistoryService()
 
