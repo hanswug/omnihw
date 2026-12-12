@@ -333,6 +333,7 @@ extension NiriLayoutEngine {
         }
 
         interactiveResize = nil
+        requestAutoFit(in: resize.workspaceId)
         guard let anchorId = preservesSelection ? state.selectedNodeId : resize.windowId,
               let anchor = findNode(by: anchorId, in: resize.workspaceId) as? NiriWindow,
               !preservesSelection || isProjectedFocusableWindow(anchor, in: resize.workspaceId)

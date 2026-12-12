@@ -385,6 +385,41 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 2), try fixture.workingSpan(), accuracy: fixture.pixel)
     }
 
+    func testAnEdgeDragRefitsThePageWhenItEnds() throws {
+        let fixture = try makeFixture(visibleCount: 3, windowCount: 3, minimumFraction: 0.3)
+        try fixture.focusColumn(1)
+        let engine = try XCTUnwrap(fixture.controller.niriEngine)
+        let column = engine.columns(in: fixture.workspaceId)[1]
+        let window = try XCTUnwrap(column.windowNodes.first)
+        let frame = try XCTUnwrap(try fixture.frames()[window.token])
+        let start = CGPoint(x: frame.maxX, y: frame.midY)
+        let drag = try fixture.proportionalSpan(0.6) - frame.width
+
+        fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.workspaceId) {
+            XCTAssertTrue(engine.interactiveResizeBegin(
+                windowId: window.id, edges: .right, startLocation: start, in: fixture.workspaceId,
+                orientation: .horizontal
+            ))
+            XCTAssertTrue(engine.interactiveResizeUpdate(
+                currentLocation: CGPoint(x: start.x + drag, y: start.y), monitorFrame: fixture.monitor.frame,
+                gaps: LayoutGaps(horizontal: Double(self.gap), vertical: Double(self.gap))
+            ))
+        }
+        let geometry = fixture.controller.niriInteractionGeometry(for: fixture.monitor)
+        fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.workspaceId) {
+            fixture.controller.workspaceManager.withNiriViewportState(for: fixture.workspaceId) { state in
+                engine.interactiveResizeEnd(
+                    motion: fixture.controller.motionPolicy.snapshot(), state: &state,
+                    workingFrame: geometry.workingFrame, gaps: geometry.innerGap
+                )
+            }
+        }
+        try fixture.settle()
+
+        XCTAssertEqual(try fixture.shownColumns(), [0, 1])
+        XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 2), try fixture.workingSpan(), accuracy: fixture.pixel)
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }

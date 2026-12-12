@@ -556,59 +556,6 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
         XCTAssertEqual(engine.columns(in: fixture.workspaceId).map(\.settledWidth), widths)
     }
 
-    func testAMouseResizeIsNeverRefitted() throws {
-        let fixture = try makeFixture(windowCount: 3, visibleContainerCount: 2)
-        fixture.controller.settings.niri.shrinkToFit = true
-        fixture.controller.updateNiriConfig(shrinkToFit: true)
-        let engine = try XCTUnwrap(fixture.controller.niriEngine)
-        let firstNode = try XCTUnwrap(engine.columns(in: fixture.workspaceId)[0].windowNodes.first)
-        learnMinimumWidth((monitorFrame.width - 2 * sidePadding) * 0.3, for: firstNode.token, fixture: fixture)
-        try focusColumn(1, fixture)
-        XCTAssertTrue(fixture.controller.niriLayoutHandler.setContainerPrimarySpan(.setProportion(75)))
-        let start = try settledFrames(fixture)[0]
-        let widths = engine.columns(in: fixture.workspaceId).map(\.settledWidth)
-        XCTAssertNotNil(engine.columns(in: fixture.workspaceId)[0].fittedWidth)
-        let manager = fixture.controller.workspaceManager
-
-        XCTAssertTrue(manager.withEngineMutationScope(in: fixture.workspaceId) {
-            engine.interactiveResizeBegin(
-                windowId: firstNode.id, edges: .right, startLocation: CGPoint(x: start.maxX - 2, y: start.midY),
-                in: fixture.workspaceId, orientation: .horizontal
-            )
-        })
-        _ = try layoutFrames(fixture)
-        XCTAssertTrue(manager.withEngineMutationScope(in: fixture.workspaceId) {
-            engine.interactiveResizeUpdate(
-                currentLocation: CGPoint(x: start.maxX + 100, y: start.midY),
-                monitorFrame: monitorFrame,
-                gaps: LayoutGaps(horizontal: innerGap, vertical: innerGap)
-            )
-        })
-        let dragged = engine.columns(in: fixture.workspaceId)[0].settledWidth
-        _ = try layoutFrames(fixture)
-        manager.withEngineMutationScope(in: fixture.workspaceId) {
-            manager.withNiriViewportState(for: fixture.workspaceId) { state in
-                engine.interactiveResizeEnd(
-                    motion: .enabled,
-                    state: &state,
-                    workingFrame: CGRect(
-                        x: sidePadding,
-                        y: 0,
-                        width: monitorFrame.width - 2 * sidePadding,
-                        height: 1200
-                    ),
-                    gaps: innerGap
-                )
-            }
-        }
-        _ = try settledFrames(fixture)
-
-        let after = engine.columns(in: fixture.workspaceId).map(\.settledWidth)
-        XCTAssertGreaterThan(dragged, widths[0])
-        XCTAssertEqual(after[0], dragged)
-        XCTAssertEqual(after[2], widths[2])
-    }
-
     func testAFullSpanColumnKeepsItsSpanWhenTheGapsChange() throws {
         let fixture = try makeFixture(windowCount: 3, visibleContainerCount: 2)
         fixture.controller.settings.niri.shrinkToFit = true
