@@ -659,7 +659,6 @@ import XCTest
             case .monitors: "Arrangement"
             case .appRules: "Add Rule"
             case .overview: "Enable Overview"
-            case .windowSwitcher: "Enable Window Switcher"
             case .hotkeys: "System Hyper Trigger"
             case .mouseTrackpad: "Trackpad"
             case .commandPalette: "Enable Unified Search"

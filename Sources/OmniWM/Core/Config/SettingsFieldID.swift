@@ -5,8 +5,7 @@ enum SettingsFieldID: String, CaseIterable {
     case appRules, appearance, borders, clipboard, commandPalette, dwindle, focus, gaps, general, gestures, hiddenBar
     case hotkeys, island, keyboardModes, launcher, monitorBarOverrides, monitorBorderOverrides, monitorDwindleOverrides
     case monitorGapOverrides, monitorNiriOverrides, monitorOrientationOverrides, monitors, mouseWarp, niri, overview
-    case quakeTerminal, routing, scratchpads, shellPermissions, statusBar, statusMenu, windowSwitcher, workspaceBar
-    case workspaces
+    case quakeTerminal, routing, scratchpads, shellPermissions, statusBar, statusMenu, workspaceBar, workspaces
     case appearanceTabRailAppIcons = "appearance.tabRailAppIcons"
     case appearanceTabRailMode = "appearance.tabRailMode"
     case bordersAboveWindows = "borders.aboveWindows"
@@ -199,12 +198,6 @@ enum SettingsFieldID: String, CaseIterable {
     case statusMenuShowControlHelp = "statusMenu.showControlHelp"
     case statusMenuShowControls = "statusMenu.showControls"
     case statusMenuShowMenuItems = "statusMenu.showMenuItems"
-    case windowSwitcherCommandTab = "windowSwitcher.commandTab"
-    case windowSwitcherEnabled = "windowSwitcher.enabled"
-    case windowSwitcherOptionTab = "windowSwitcher.optionTab"
-    case windowSwitcherOrder = "windowSwitcher.order"
-    case windowSwitcherScope = "windowSwitcher.scope"
-    case windowSwitcherShowFooter = "windowSwitcher.showFooter"
     case workspaceBarAccentColor = "workspaceBar.accentColor"
     case workspaceBarAutoHide = "workspaceBar.autoHide"
     case workspaceBarAutoHideHideDelayMilliseconds = "workspaceBar.autoHideHideDelayMilliseconds"

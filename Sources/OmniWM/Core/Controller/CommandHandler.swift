@@ -122,7 +122,6 @@ final class CommandHandler {
              .overviewShortcut: return .notFound
         case .openCommandPalette: controller.openCommandPalette()
         case let .openCommandPaletteMode(mode): controller.openCommandPalette(mode: CommandPaletteMode(ipc: mode))
-        case let .windowSwitcher(direction, scope): return advanceWindowSwitcher(direction, scope, controller)
         case .raiseAllFloatingWindows: return controller.raiseAllFloatingWindows()
         case .toggleFloatingFocus: return controller.toggleFloatingFocus()
         case .rescueOffscreenWindows: return controller.rescueOffscreenWindows() > 0 ? .executed : .noChange
@@ -149,12 +148,6 @@ final class CommandHandler {
         case let .showNotice(text): handler.scriptNotice.showTransient(text, at: controller.currentMouseLocation())
         }
         return .executed
-    }
-
-    private static func advanceWindowSwitcher(
-        _ direction: IPCWindowSwitcherDirection, _ scope: WindowSwitcherScope?, _ controller: WMController
-    ) -> ExternalCommandResult {
-        controller.windowSwitcherController.advanceFromAutomation(reverse: direction == .previous, scope: scope)
     }
 
     static func shouldIgnoreCommand(_ command: HotkeyCommand, isOverviewOpen: Bool) -> Bool {

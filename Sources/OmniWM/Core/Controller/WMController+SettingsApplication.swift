@@ -25,7 +25,6 @@ extension WMController {
 
         updateAppRules()
         updateHotkeyBindings(settings.hotkeyBindings)
-        updateWindowSwitcherSettings()
         updateKeyboardModeSettings()
         setHotkeysEnabled(settings.hotkeysEnabled)
 

@@ -89,34 +89,6 @@ extension IPCJSONWriter {
         end(125)
     }
 
-    mutating func value(_ value: borrowing IPCWindowSwitcherDirection) throws {
-        try self.value(value.rawValue)
-    }
-
-    mutating func value(_ value: borrowing IPCWindowSwitcherScope) throws {
-        try self.value(value.rawValue)
-    }
-
-    mutating func windowSwitcherArguments(
-        _ direction: IPCWindowSwitcherDirection,
-        _ scope: IPCWindowSwitcherScope?,
-        _ first: inout Bool
-    ) throws {
-        self.key("arguments", &first)
-        begin(123)
-        var argumentFirst = true
-        self.key("direction", &argumentFirst)
-        try self.value(direction)
-        switch scope {
-        case let fieldValue?:
-            self.key("scope", &argumentFirst)
-            try self.value(fieldValue)
-        case nil:
-            break
-        }
-        end(125)
-    }
-
     mutating func value(_ value: borrowing IPCCommandRequest) throws {
         begin(123)
         var first = true
@@ -146,8 +118,6 @@ extension IPCJSONWriter {
             try self.argument("direction", argument, &first)
         case let .openCommandPaletteMode(argument):
             try self.argument("mode", argument.rawValue, &first)
-        case let .windowSwitcher(direction, scope):
-            try windowSwitcherArguments(direction, scope, &first)
         case .monitorFocus,
              .openCommandPalette,
              .raiseAllFloatingWindows,
@@ -268,5 +238,32 @@ extension IPCJSONWriter {
             try self.value(fieldValue)
         }
         end(125)
+    }
+
+    mutating func fields0(_ value: borrowing IPCRuleDefinition, _ first: inout Bool) throws {
+        if let fieldValue = value.appNameSubstring {
+            self.key("appNameSubstring", &first)
+            try self.value(fieldValue)
+        }
+        if let fieldValue = value.assignToWorkspace {
+            self.key("assignToWorkspace", &first)
+            try self.value(fieldValue)
+        }
+        if let fieldValue = value.assignToWorkspaceForAllWindows {
+            self.key("assignToWorkspaceForAllWindows", &first)
+            try self.value(fieldValue)
+        }
+        if let fieldValue = value.axRole {
+            self.key("axRole", &first)
+            try self.value(fieldValue)
+        }
+        if let fieldValue = value.axSubrole {
+            self.key("axSubrole", &first)
+            try self.value(fieldValue)
+        }
+        if let fieldValue = value.borderPlacement {
+            self.key("borderPlacement", &first)
+            try self.value(fieldValue)
+        }
     }
 }

@@ -232,7 +232,6 @@ enum ActionCatalog {
              .openCommandPaletteMode,
              .paletteShortcut,
              .overviewShortcut,
-             .windowSwitcher,
              .raiseAllFloatingWindows,
              .toggleFloatingFocus,
              .rescueOffscreenWindows,
@@ -287,7 +286,6 @@ enum ActionCatalog {
         case let .openCommandPaletteMode(mode): mode.actionDisplayName()
         case let .paletteShortcut(shortcut): shortcut.title
         case let .overviewShortcut(shortcut): shortcut.title
-        case .windowSwitcher: "Window Switcher"
         case .raiseAllFloatingWindows,
              .toggleFloatingFocus,
              .rescueOffscreenWindows: floatingTitle(for: command)

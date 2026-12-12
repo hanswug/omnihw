@@ -53,7 +53,6 @@ enum HotkeyCommand: Equatable, Hashable {
     case openCommandPaletteMode(IPCCommandPaletteMode)
     case paletteShortcut(PaletteShortcut)
     case overviewShortcut(OverviewShortcut)
-    case windowSwitcher(direction: IPCWindowSwitcherDirection, scope: WindowSwitcherScope?)
 
     case raiseAllFloatingWindows
     case toggleFloatingFocus

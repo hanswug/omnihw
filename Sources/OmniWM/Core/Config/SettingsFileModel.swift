@@ -14,7 +14,6 @@ struct SettingsFileModel: Codable, Equatable {
     var dwindle: SettingsExport.Dwindle
     var borders: SettingsExport.Borders
     var overview: SettingsExport.Overview
-    var windowSwitcher: SettingsExport.WindowSwitcher
     var keyboardModes: SettingsExport.KeyboardModes
     var workspaceBar: SettingsExport.WorkspaceBar
     var island: SettingsExport.Island
@@ -132,7 +131,6 @@ extension SettingsFileModel {
         dwindle = try container.decode(SettingsExport.Dwindle.self, forKey: .dwindle)
         borders = try container.decode(SettingsExport.Borders.self, forKey: .borders)
         overview = try container.decode(SettingsExport.Overview.self, forKey: .overview)
-        windowSwitcher = try Self.decodeOptionalTable(.windowSwitcher, from: container) ?? .init()
         keyboardModes = try Self.decodeOptionalTable(.keyboardModes, from: container) ?? .init()
         workspaceBar = try container.decode(SettingsExport.WorkspaceBar.self, forKey: .workspaceBar)
         island = try container.decodeIfPresent(SettingsExport.Island.self, forKey: .island) ?? .defaults()
@@ -182,7 +180,6 @@ extension SettingsFileModel {
         dwindle = export.dwindle
         borders = export.borders
         overview = export.overview
-        windowSwitcher = export.windowSwitcher
         keyboardModes = export.keyboardModes
         workspaceBar = export.workspaceBar
         island = export.island
@@ -224,7 +221,6 @@ extension SettingsFileModel {
             defaultLayoutType: general.defaultLayoutType,
             borders: borders,
             overview: overviewForExport(),
-            windowSwitcher: windowSwitcher,
             keyboardModes: keyboardModes,
             hotkeyBindings: hotkeys,
             systemHyperTrigger: general.systemHyperTrigger,

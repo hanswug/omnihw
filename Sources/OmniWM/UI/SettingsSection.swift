@@ -5,7 +5,7 @@ import SwiftUI
 
 enum SettingsSection: String, CaseIterable, Identifiable {
     case general, appearance, styles, menuBar, network
-    case workspaces, layouts, monitors, appRules, overview, windowSwitcher
+    case workspaces, layouts, monitors, appRules, overview
     case hotkeys, mouseTrackpad, commandPalette, launcher, quakeTerminal, diagnostics, advanced
 
     var id: String {
@@ -98,12 +98,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
                 "rectangle.grid.2x2",
                 "Customize the workspace overview and its controls."
             )
-        case .windowSwitcher:
-            Presentation(
-                "Window Switcher",
-                "rectangle.stack",
-                "Hold a shortcut to cycle through window previews."
-            )
         case .hotkeys:
             Presentation(
                 "Keyboard Shortcuts",
@@ -170,7 +164,7 @@ enum SettingsSectionGroup: String, CaseIterable, Identifiable {
         switch self {
         case .app: [.general, .appearance]
         case .desktop: [.styles, .menuBar, .network]
-        case .windows: [.workspaces, .layouts, .monitors, .appRules, .overview, .windowSwitcher]
+        case .windows: [.workspaces, .layouts, .monitors, .appRules, .overview]
         case .input: [.hotkeys, .mouseTrackpad]
         case .tools: [.commandPalette, .launcher, .quakeTerminal]
         case .support: [.diagnostics, .advanced]

@@ -195,7 +195,6 @@
   "WindowMarkSummonIntegrationTests": 2.0,
   "WindowMinimizationTests": 0.6,
   "WindowRuleReevaluationShutdownTests": 0.6,
-  "WindowSwitcherControllerTests": 0.7,
   "WorkspaceBarActionsTests": 1.3,
   "WorkspaceBarAppearanceSettingsTests": 1.1,
   "WorkspaceBarDataSourceTests": 0.7,

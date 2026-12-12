@@ -483,14 +483,6 @@ export type OmniWMSettings = {
         showControls: boolean?,
         showMenuItems: boolean?,
     }?,
-    windowSwitcher: {
-        commandTab: ("disabled" | "remembered" | "activeWorkspace" | "visibleWorkspaces" | "allWorkspaces")?,
-        enabled: boolean?,
-        optionTab: ("disabled" | "remembered" | "activeWorkspace" | "visibleWorkspaces" | "allWorkspaces")?,
-        order: ("omniLayout" | "lastUsed")?,
-        scope: ("allWorkspaces" | "visibleWorkspaces" | "activeWorkspace")?,
-        showFooter: boolean?,
-    }?,
     workspaceBar: {
         accentColor: {
             alpha: number,
@@ -893,8 +885,6 @@ export type ConfigCommands = {
     read volumeDown: () -> ConfigAction,
     read volumeMute: () -> ConfigAction,
     read volumeUp: () -> ConfigAction,
-    read windowSwitcher: ((switcher_direction: "next" | "previous") -> ConfigAction)
-        & ((switcher_direction: "next" | "previous", switcher_scope: "active-workspace" | "visible-workspaces" | "all-workspaces") -> ConfigAction),
 }
 
 export type ConfigDispatch =

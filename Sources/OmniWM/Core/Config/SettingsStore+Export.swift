@@ -15,7 +15,6 @@ extension SettingsStore {
             defaultLayoutType: workspaces.defaultLayoutType,
             borders: borders.export(),
             overview: overview.export(),
-            windowSwitcher: windowSwitcher.export(),
             keyboardModes: keyboardModes.export(),
             hotkeyBindings: hotkeyBindings,
             systemHyperTrigger: systemHyperTrigger,

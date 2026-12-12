@@ -82,5 +82,4 @@ constexpr std::array commandGroups{
     CommandGroup{"volumeDown", 11, false},
     CommandGroup{"volumeMute", 11, false},
     CommandGroup{"volumeUp", 9, false},
-    CommandGroup{"windowSwitcher", 15, false},
 };

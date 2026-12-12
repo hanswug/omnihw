@@ -16,9 +16,6 @@ extension WMController {
             columnModeToast.hide()
         }
         surfaceReconciler.noteSessionStateChanged(surfaceScope)
-        if surfaceScope == .full {
-            windowSwitcherControllerStorage?.refreshWindows()
-        }
         let changeSet = focusNotificationDispatcher.notifyFocusChangesIfNeeded()
         let selectionChanged = changeSet.workspaceChanged || changeSet.monitorChanged
         if selectionChanged {

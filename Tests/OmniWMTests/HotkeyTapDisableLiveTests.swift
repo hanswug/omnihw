@@ -26,16 +26,6 @@
             try await withKeyboardTap { _ in self.center.updateEventTapEnablement() }
         }
 
-        func testSystemDisableReleasesArmedCaptureWhenTapOtherwiseRequired() async throws {
-            center.windowSwitcherEnabled = true
-            center.keyboardModeInput.state = .window
-            let modeKey = try XCTUnwrap(KeySymbolMapper.fromHumanReadable("W"))
-            center.suppressedHotkeyKeyCodes.insert(modeKey.keyCode)
-            try await withKeyboardTap { CGEvent.tapEnable(tap: $0, enable: false) }
-            XCTAssertEqual(center.keyboardModeKind, .normal)
-            XCTAssertTrue(center.suppressedHotkeyKeyCodes.isEmpty)
-        }
-
         private func withKeyboardTap(_ disable: (CFMachPort) -> Void) async throws {
             guard let tap = CGEvent.tapCreate(
                 tap: .cgSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,

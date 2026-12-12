@@ -77,39 +77,6 @@ final class HostedSettingsWindowTests: XCTestCase {
         XCTAssertNil(fixture.controller.workspaceManager.entry(for: token))
     }
 
-    func testSwitcherListsTheAdmittedSettingsWindowWithItsTitle() throws {
-        let fixture = try HostedSettingsWindowFixture()
-        defer { fixture.close() }
-        let controller = fixture.controller
-        let token = try XCTUnwrap(fixture.admit(fixture.makeWindow()))
-        let external = WindowToken(pid: 114_001, windowId: 114_101)
-        _ = WindowAdmissionTestSupport.track(external, in: fixture.first, controller: controller)
-        controller.settings.windowSwitcher.enabled = true
-        _ = controller.workspaceManager.setManagedFocus(token, in: fixture.first)
-        controller.commandHandler.frontmostAppPidProvider = { token.pid }
-        controller.commandHandler.frontmostFocusedWindowTokenProvider = { token }
-        let driver = OverviewPreviewTestDriver()
-        let capture = driver.makeCapture(consumer: .windowSwitcher, hasCaptureAccess: { false })
-        let switcher = WindowSwitcherController(controller: controller, previewCapture: capture)
-        defer {
-            switcher.shutdown()
-            driver.finish()
-        }
-
-        switcher.handle(.begin(reverse: false, scope: .activeWorkspace))
-
-        let panel = try XCTUnwrap(
-            fixture.registry.visibleWindows().compactMap { $0 as? WindowSwitcherPanel }.first
-        )
-        let cards = presentationSubviews(WindowSwitcherTile.self, in: try XCTUnwrap(panel.contentView))
-        XCTAssertEqual(Set(cards.map(\.handle.id)), [token, external])
-        let card = try XCTUnwrap(cards.first { $0.handle.id == token })
-        XCTAssertTrue(card.handle === controller.workspaceManager.handle(for: token))
-        XCTAssertEqual(card.toolTip, fixture.title)
-        XCTAssertTrue(presentationSubviews(NSTextField.self, in: card).map(\.stringValue).contains(fixture.title))
-        switcher.handle(.cancel)
-    }
-
     func testOwnedSettingsWindowStaysRefusedByTheAXPathAndIsAdmittedOnce() throws {
         let fixture = try HostedSettingsWindowFixture()
         defer { fixture.close() }
