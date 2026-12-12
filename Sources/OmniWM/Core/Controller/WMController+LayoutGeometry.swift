@@ -159,10 +159,7 @@ extension WMController {
               workspaceManager.activeLayoutKind(for: workspaceId) == .niri,
               let monitorId = workspaceManager.monitorIdShowingWorkspace(workspaceId),
               !workspaceManager.animationDriver.hasInteractiveViewportMotion(in: workspaceId),
-              let geometry = cachedNiriFocusArea(
-                  on: monitorId,
-                  source: areaSource(for: workspaceId, onMonitorId: monitorId)
-              )
+              let geometry = niriFocusArea(for: workspaceId, on: monitorId)
         else { return nil }
         let state = workspaceManager.niriViewportState(for: workspaceId)
         guard let engine = niriEngine,
@@ -175,19 +172,28 @@ extension WMController {
         )
     }
 
-    private func cachedNiriFocusArea(
-        on monitorId: Monitor.ID, source: WorkspaceAreaSource
+    private func niriFocusArea(
+        for workspaceId: WorkspaceDescriptor.ID, on monitorId: Monitor.ID
     ) -> (area: WorkingAreaContext, gap: CGFloat)? {
         let monitorRevision = workspaceManager.monitorRevision
         let revision = settings.layoutConfigurationRevision
         let runtimeGap = workspaceManager.gaps
         let usesEdgeGaps = settings.niri.layoutUsesEdgeGaps
-        return Self.cachedNiriFocusArea(
+        let source = areaSource(for: workspaceId, onMonitorId: monitorId)
+        if let cached = Self.cachedNiriFocusArea(
             layout: cachedMonitorLayout, gap: cachedInnerGap,
             monitor: (monitorId, monitorRevision),
             configuration: FocusAreaConfiguration(revision: revision, runtimeGap: runtimeGap, source: source),
             usesEdgeGaps: usesEdgeGaps
+        ) {
+            return cached
+        }
+        guard let monitor = workspaceManager.monitor(byId: monitorId) else { return nil }
+        let geometry = niriInteractionGeometry(for: workspaceId, on: monitor)
+        let area = WorkingAreaContext(
+            workingFrame: geometry.workingFrame, viewFrame: monitor.frame, scale: geometry.scale
         )
+        return (area, geometry.innerGap)
     }
 
     private static func cachedNiriFocusArea(
