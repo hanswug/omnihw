@@ -420,6 +420,47 @@ final class NiriPageFillTests: XCTestCase {
         XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 2), try fixture.workingSpan(), accuracy: fixture.pixel)
     }
 
+    func testACycleStepsThroughEveryPresetOnItsPageAndWraps() throws {
+        let fixture = try makeFixture(visibleCount: 3, windowCount: 3)
+        try fixture.focusColumn(1)
+        let presets = fixture.controller.settings.niri.containerPrimarySpanPresets.sorted()
+        let shown = try fixture.width(ofColumn: 1)
+        let start = try XCTUnwrap(presets.firstIndex { try! fixture.proportionalSpan($0) > shown + fixture.pixel })
+        var previous = shown
+        for step in 0 ..< presets.count {
+            XCTAssertTrue(fixture.controller.niriLayoutHandler.cycleContainerPrimarySpan(forward: true))
+            try fixture.settle()
+            let expected = try fixture.proportionalSpan(presets[(start + step) % presets.count])
+            let width = try fixture.width(ofColumn: 1)
+            XCTAssertEqual(width, expected, accuracy: fixture.pixel, "step \(step)")
+            XCTAssertNotEqual(width, previous, accuracy: fixture.pixel, "step \(step)")
+            XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 3), try fixture.workingSpan(), accuracy: fixture.pixel)
+            previous = width
+        }
+    }
+
+    func testACycleContinuesFromItsPresetAfterARecut() throws {
+        let fixture = try makeFixture(visibleCount: 3, windowCount: 2)
+        try fixture.focusColumn(1)
+        let presets = fixture.controller.settings.niri.containerPrimarySpanPresets.sorted()
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.cycleContainerPrimarySpan(forward: true))
+        try fixture.settle()
+        let first = try fixture.width(ofColumn: 1)
+        let index = try XCTUnwrap(
+            presets
+                .firstIndex { abs(try! fixture.proportionalSpan($0) - first) <= fixture.pixel }
+        )
+
+        try fixture.addWindow(id: 960)
+        try fixture.settle()
+        XCTAssertEqual(try fixture.width(ofColumn: 1), first, accuracy: fixture.pixel)
+        XCTAssertTrue(fixture.controller.niriLayoutHandler.cycleContainerPrimarySpan(forward: true))
+        try fixture.settle()
+
+        let next = try fixture.proportionalSpan(presets[(index + 1) % presets.count])
+        XCTAssertEqual(try fixture.width(ofColumn: 1), next, accuracy: fixture.pixel)
+    }
+
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }
