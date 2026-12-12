@@ -9,6 +9,10 @@ extension WMController {
         return .executed
     }
 
+    var capturesFocusedTabAnchor: Bool {
+        initialPlacementPolicies.canUseFocusedTab || settings.niri.tabWhenVCFullUntracked
+    }
+
     func tabWhenVCFullPlacement(
         for token: WindowToken,
         metadata: borrowing ManagedReplacementMetadata,
@@ -16,13 +20,14 @@ extension WMController {
     ) -> InitialWindowPlacement? {
         let workspaceId = metadata.workspaceId
         guard settings.niri.tabWhenVCFullUntracked, allowsInitialPlacement(for: token),
-              let niri = tabWhenVCFullNiriPlacement(in: workspaceId, context: context),
+              let niri = tabWhenVCFullNiriPlacement(for: token, in: workspaceId, context: context),
               !workspaceManager.hasPreparedAdmissionRestore(for: token, metadata: metadata)
         else { return nil }
         return InitialWindowPlacement(workspaceId: workspaceId, niri: niri)
     }
 
     func tabWhenVCFullNiriPlacement(
+        for token: WindowToken,
         in workspaceId: WorkspaceDescriptor.ID,
         context: borrowing InitialPlacementContext
     ) -> NiriInitialPlacement? {
@@ -37,7 +42,7 @@ extension WMController {
             atColumnCount: Int32(count),
             atCountAction: .focusedTab
         )
-        let anchor = context.focusedWorkspaceId == workspaceId ? context.focusedToken : nil
+        let anchor = context.tabAnchor(for: token, in: workspaceId)
         return NiriInitialPlacement(workspaceId: workspaceId, action: policy, anchor: anchor)
     }
 
