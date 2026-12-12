@@ -254,6 +254,7 @@ final class WMController {
     @ObservationIgnored
     var borderUsesDarkAppearance = false
     @ObservationIgnored var cachedMonitorLayout: MonitorLayoutCacheEntry?
+    @ObservationIgnored var cachedAreaLayouts: [MonitorLayoutCacheEntry] = []
     @ObservationIgnored var cachedInnerGap: InnerGapCacheEntry?
     @ObservationIgnored var cachedBorderConfig: BorderConfigCacheEntry?
 

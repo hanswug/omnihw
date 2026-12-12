@@ -53,18 +53,41 @@ extension WMController {
         for monitor: Monitor,
         scale: CGFloat
     ) -> MonitorLayoutFrames {
+        layoutFrames(for: monitor, scale: scale, source: .display)
+    }
+
+    func layoutFrames(
+        for monitor: Monitor,
+        scale: CGFloat,
+        source: WorkspaceAreaSource
+    ) -> MonitorLayoutFrames {
         let key = MonitorLayoutCacheEntry.Key(
-            monitor: monitor, scale: scale, revision: settings.layoutConfigurationRevision
+            monitor: monitor, scale: scale, revision: settings.layoutConfigurationRevision, source: source
         )
         if let cachedMonitorLayout, cachedMonitorLayout.key == key { return cachedMonitorLayout.value }
-        let value = buildLayoutFrames(for: monitor, scale: scale)
-        cachedMonitorLayout = MonitorLayoutCacheEntry(
-            key: key, monitorRevision: workspaceManager.monitorRevision, value: value
-        )
+        if let index = cachedAreaLayouts.firstIndex(where: { $0.key == key }) {
+            cachedMonitorLayout = cachedAreaLayouts[index]
+            return cachedAreaLayouts[index].value
+        }
+        let value = buildLayoutFrames(for: monitor, scale: scale, gaps: outerGaps(for: source, on: monitor))
+        let entry = MonitorLayoutCacheEntry(key: key, monitorRevision: workspaceManager.monitorRevision, value: value)
+        cachedAreaLayouts.removeAll { $0.key.revision != key.revision }
+        if cachedAreaLayouts.count >= Self.areaLayoutCacheLimit { cachedAreaLayouts.removeFirst() }
+        cachedAreaLayouts.append(entry)
+        cachedMonitorLayout = entry
         return value
     }
 
-    private func buildLayoutFrames(for monitor: Monitor, scale: CGFloat) -> MonitorLayoutFrames {
+    func invalidateAreaCache() {
+        cachedMonitorLayout = nil
+        cachedAreaLayouts.removeAll()
+    }
+
+    private static let areaLayoutCacheLimit = 8
+
+    private func buildLayoutFrames(
+        for monitor: Monitor, scale: CGFloat, gaps: ResolvedGapSettings
+    ) -> MonitorLayoutFrames {
         let bar = workspaceBarBaseReservedInsets(for: monitor)
         let room = workspaceBarRoom(for: monitor)
         let reserved = room.map { roomReservedInsets($0, bar: bar, monitor: monitor) } ?? bar
@@ -72,7 +95,6 @@ extension WMController {
         for (edge, reservation) in room?.edges ?? [:] where reservation.mode == .total {
             borderReservation[keyPath: edge.strut] = 0
         }
-        let gaps = settings.gaps.resolved(for: monitor)
         let menuBarInset = max(0, monitor.frame.maxY - monitor.visibleFrame.maxY)
         let normalizedTop = normalizedTopStrut(
             top: gaps.outerGapTop,
@@ -86,7 +108,9 @@ extension WMController {
             bottom: gaps.outerGapBottom + bar.bottom
         )
         let clearance = borderClearance(scale: scale)
-        let roomed = room.map { roomLayoutStruts($0, base: rawStruts, bar: bar, monitor: monitor, scale: scale) }
+        let roomed = room.map {
+            roomLayoutStruts($0, base: rawStruts, bar: bar, on: (monitor, scale), outerGapTop: gaps.outerGapTop)
+        }
         if let roomed { rawStruts = roomed.struts }
         let effectiveStruts = Struts(
             left: max(rawStruts.left, borderReservation.left + clearance),
@@ -206,7 +230,9 @@ extension WMController {
     }
 
     func computeMonitorWorkingFrame(for monitor: borrowing Monitor) -> CGRect {
-        buildLayoutFrames(for: monitor, scale: monitor.backingScale).workingFrame
+        buildLayoutFrames(
+            for: monitor, scale: monitor.backingScale, gaps: outerGaps(for: .display, on: monitor)
+        ).workingFrame
     }
 
     func niriWorkingFrame(for monitor: Monitor) -> CGRect {
@@ -343,8 +369,10 @@ extension WMController {
     }
 
     private func roomLayoutStruts(
-        _ room: WorkspaceBarRoom, base: Struts, bar: Struts, monitor: Monitor, scale: CGFloat
+        _ room: WorkspaceBarRoom, base: Struts, bar: Struts, on display: (monitor: Monitor, scale: CGFloat),
+        outerGapTop: CGFloat
     ) -> (struts: Struts, gapLimits: [WorkspaceBarRoom.Edge: CGFloat]) {
+        let (monitor, scale) = display
         var result = base
         var limits: [WorkspaceBarRoom.Edge: CGFloat] = [:]
         let inset = max(0, monitor.frame.maxY - monitor.visibleFrame.maxY)
@@ -354,7 +382,7 @@ extension WMController {
             switch reservation.mode {
             case .add where edge == .top:
                 result.top = normalizedTopStrut(
-                    top: settings.gaps.resolved(for: monitor).outerGapTop + value,
+                    top: outerGapTop + value,
                     menuBarInset: inset, reservedTopInset: bar.top
                 )
             case .add: result[keyPath: edge.strut] += value

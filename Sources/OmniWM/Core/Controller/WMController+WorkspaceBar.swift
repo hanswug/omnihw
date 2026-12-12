@@ -20,7 +20,7 @@ extension WMController {
             hiddenWorkspaceBarMonitorIds.insert(monitor.id)
         }
 
-        cachedMonitorLayout = nil
+        invalidateAreaCache()
         workspaceManager.invalidateAllLayouts()
         layoutRefreshController.requestRelayout(reason: .monitorSettingsChanged)
         surfaceReconciler.noteWorldChanged()
@@ -72,7 +72,7 @@ extension WMController {
     }
 
     func pruneHiddenWorkspaceBarMonitorIds() {
-        cachedMonitorLayout = nil
+        invalidateAreaCache()
         hiddenWorkspaceBarMonitorIds = hiddenWorkspaceBarMonitorIds.filter { monitorId in
             guard let monitor = workspaceManager.monitor(byId: monitorId) else { return false }
             return settings.workspaceBar.resolved(for: monitor).enabled

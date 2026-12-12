@@ -3,11 +3,16 @@
 
 import CoreGraphics
 
+enum WorkspaceAreaSource: Equatable {
+    case display
+}
+
 struct MonitorLayoutCacheEntry {
     struct Key: Equatable {
         let monitor: Monitor
         let scale: CGFloat
         let revision: UInt64
+        let source: WorkspaceAreaSource
     }
 
     let key: Key

@@ -34,7 +34,7 @@ package func runScriptARCDetailsPlatform(directory: URL) async throws {
         AXWindowService.invalidateCachedTitle(windowId: UInt32(fixture.token.windowId + offset))
     }
     controller.layoutRefreshController.layoutState.backingScaleByDisplay = nil
-    controller.cachedMonitorLayout = nil
+    controller.invalidateAreaCache()
     controller.cachedInnerGap = nil
 
     controller.settings.appRules = [AppRule(bundleId: "test.omniwm.details", layout: .float)]
@@ -70,7 +70,7 @@ private func checkDetailPlatformSnapshot(_ snapshot: ConfigScriptSnapshot, windo
 
 @MainActor
 private func measureLayoutProjectionPlatformReads(_ controller: WMController, workspace: WorkspaceDescriptor.ID) {
-    controller.cachedMonitorLayout = nil
+    controller.invalidateAreaCache()
     controller.cachedInnerGap = nil
     let world = WorldView(controller: controller)
     for _ in [false, true] {
