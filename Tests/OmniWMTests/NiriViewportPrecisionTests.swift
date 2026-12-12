@@ -151,41 +151,6 @@ final class NiriViewportPrecisionTests: XCTestCase {
         }
     }
 
-    func testFilledPairExpansionPreservesChosenWidthsAndFullWidthState() {
-        for (width, gap): (CGFloat, CGFloat) in [(3440, 8), (1000, 6)] {
-            for activeIndex in 0 ... 1 {
-                var fixture = makeFixture(width: width, gap: gap)
-                let columns = fixture.columns
-                let originalSpans = columns.map(\.cachedWidth)
-                fixture.state.activeColumnIndex = activeIndex
-                fixture.state.selectedNodeId = fixture.windows[activeIndex].id
-                fixture.state.jumpOffset(to: -gap - fixture.state.columnX(
-                    at: activeIndex, columns: columns, gap: gap
-                ))
-
-                for scale: CGFloat in [1, 2] {
-                    XCTAssertNil(NiriColumnExpansionPlan(
-                        column: columns[activeIndex],
-                        columns: columns,
-                        state: fixture.state,
-                        context: fixture.context,
-                        scale: scale
-                    ))
-                }
-                fixture.engine.expandContainerToAvailablePrimarySpan(
-                    columns[activeIndex],
-                    context: fixture.context,
-                    state: &fixture.state
-                )
-
-                XCTAssertEqual(columns.map(\.width), [.proportion(1.0 / 3), .proportion(1.0 / 3)])
-                XCTAssertEqual(columns.map(\.cachedWidth), originalSpans)
-                XCTAssertEqual(columns.map(\.isFullWidth), [false, false])
-                XCTAssertEqual(columns.map(\.savedWidth), [nil, nil])
-            }
-        }
-    }
-
     func testOnOverflowStillCentersForOnePhysicalPixelOfOverflow() {
         for scale: CGFloat in [1, 2] {
             let fixture = makeFixture(width: 1000, gap: 0, visibleCount: 2)

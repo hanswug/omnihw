@@ -247,9 +247,6 @@ extension CrossDisplayDragTests {
     }
 
     func testClosedMixedDepartureIsSkippedBeforeTheEarlierLocalUndo() throws {
-        XCTExpectFailure(
-            "OmniHW's settings lock and defaults make undo consume the closed departure as its own step (the page fill does not run in this fixture); own item in hw/tasks/README.md"
-        )
         let (fixture, tokens) = try mixedHistoryMakeFixture(sourceNiri: true)
         let blocker = blockMixedHistoryRefreshes(fixture)
         defer { finishMixedHistoryRefreshes(fixture, blocker) }

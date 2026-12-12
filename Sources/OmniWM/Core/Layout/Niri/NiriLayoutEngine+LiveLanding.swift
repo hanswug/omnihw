@@ -30,7 +30,6 @@ extension NiriLayoutEngine {
                 return false
             }
             shareLiveColumn(target, with: window, move: &move, context: context)
-            keepLiveColumnWidths(landing: landing != nil, move: &move, context: context)
             if let hintBase, let target {
                 applyLiveLandingHint(window, in: target, base: hintBase, context: context)
             }
@@ -61,27 +60,6 @@ extension NiriLayoutEngine {
             orientation: context.orientation
         )
         mate.setSecondarySizing(.default, orientation: context.orientation)
-    }
-
-    private func keepLiveColumnWidths(landing: Bool, move: inout LiveColumnMove, context: NiriInteractionContext) {
-        let workspace = ensureState(for: move.workspaceId)
-        guard landing else {
-            if let kept = move.keptWidths {
-                kept.restore(in: workspace)
-                move.keptWidths = nil
-            }
-            return
-        }
-        if move.keptWidths == nil {
-            move.keptWidths = .init(
-                manualColumnCount: context.orientation == .horizontal ? workspace.manualWidthColumnCount : workspace
-                    .manualHeightColumnCount,
-                orientation: context.orientation
-            )
-        }
-        let count = projectedColumns(in: move.workspaceId).filter { !$0.windows.isEmpty }.count
-        if context.orientation == .horizontal { workspace.manualWidthColumnCount = count }
-        else { workspace.manualHeightColumnCount = count }
     }
 
     private func restoreLiveMateHeight(_ move: inout LiveColumnMove) {

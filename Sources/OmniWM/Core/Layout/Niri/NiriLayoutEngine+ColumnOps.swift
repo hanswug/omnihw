@@ -250,8 +250,6 @@ extension NiriLayoutEngine {
         guard !columns.isEmpty else { return false }
 
         let workspace = ensureState(for: workspaceId)
-        workspace.manualWidthColumnCount = nil
-        workspace.manualHeightColumnCount = nil
         for projectedColumn in columns {
             _ = releaseShrinkToFit(projectedColumn.column, in: workspace)
             projectedColumn.column.keepsChosenPrimarySpan = false

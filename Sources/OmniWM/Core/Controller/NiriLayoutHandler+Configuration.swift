@@ -51,19 +51,12 @@ extension NiriLayoutHandler {
         guard let controller, let engine = controller.niriEngine else { return }
 
         var changedSpanMonitors: [Monitor.ID] = []
-        let keepsSizes = PagesLock.keepsSizesOnSettingsChange
         controller.workspaceManager.withEngineMutationScope {
             for monitor in controller.workspaceManager.monitors {
                 let resolved = controller.settings.niri.resolved(for: monitor).lockedForPages()
                 let previous = engine.effectiveSettings(for: monitor.id)
                 if rebalanceChangedSpans, previous.defaultContainerPrimarySpan != resolved.defaultContainerPrimarySpan {
                     changedSpanMonitors.append(monitor.id)
-                }
-                if keepsSizes,
-                   previous.visibleContainerCount != resolved.visibleContainerCount
-                   || previous.fitsVisibleContainerCount != resolved.fitsVisibleContainerCount
-                {
-                    engine.holdPrimarySpans(on: monitor.id)
                 }
                 _ = engine.ensureMonitor(
                     for: monitor.id,

@@ -221,9 +221,6 @@ extension NiriLayoutEngine {
             removeLivePlaceholder(previous.homeColumnId, in: previous.workspaceId)
         }
         if liveColumnMove == nil, liveStackDrop?.windowId != previous.windowId {
-            if let kept = previous.keptWidths {
-                kept.restore(in: ensureState(for: previous.workspaceId))
-            }
             if let saved = previous.mateHeight,
                let mate = findNode(by: saved.windowId, in: previous.workspaceId) as? NiriWindow,
                mate.secondarySizing(orientation: saved.orientation) != saved.height

@@ -268,13 +268,6 @@ extension NiriLayoutEngine {
         orientation: Monitor.Orientation,
         motion: MotionSnapshot? = nil
     ) {
-        reconcilePrimarySpanFit(
-            in: workspaceId,
-            workingFrame: workingFrame,
-            gaps: gaps,
-            orientation: orientation,
-            motion: motion
-        )
         applyEdgePeekCaps(in: workspaceId, workingFrame: workingFrame, gap: gaps)
         for container in columns(in: workspaceId) {
             switch orientation {

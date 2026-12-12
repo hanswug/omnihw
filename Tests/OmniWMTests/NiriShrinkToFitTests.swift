@@ -55,38 +55,6 @@ final class NiriShrinkToFitTests: XCTestCase {
         XCTAssertEqual(frames[1].maxX, monitorFrame.width - padding, accuracy: pixel)
     }
 
-    func testWidthsAndViewportAnimateTogetherFromTheCurrentFrame() throws {
-        let fixture = try makeFixture(shrinkToFit: true)
-        try fixture.focus(1)
-        let columns = fixture.columns
-        let before = columns.map(\.cachedWidth)
-        var checked = false
-        fixture.controller.niriLayoutHandler.withNiriWorkspaceContext {
-            engine, workspaceId, _, state, _, workingFrame, gaps, orientation in
-            let context = NiriInteractionContext(
-                workspaceId: workspaceId,
-                motion: .enabled,
-                workingFrame: workingFrame,
-                gaps: gaps,
-                orientation: orientation
-            )
-            let onScreen = engine.onScreenProjectedColumns(
-                in: workspaceId, state: state, geometry: context.sizingGeometry
-            )
-            engine.setContainerPrimarySpan(columns[1], change: .setProportion(30), context: context, state: &state)
-            engine.shrinkVisibleColumnsToFit(around: columns[1], onScreen: onScreen, context: context, state: &state)
-
-            XCTAssertEqual(columns.map(\.cachedWidth), before)
-            XCTAssertTrue(columns.allSatisfy(\.hasWidthAnimationRunning))
-            guard case .spring = state.offsetTransition.kind else {
-                return XCTFail("Expected the viewport to spring, not jump")
-            }
-            XCTAssertEqual(state.viewOffset, -(columns[0].settledWidth + gaps) - gaps)
-            checked = true
-        }
-        XCTAssertTrue(checked)
-    }
-
     func testResizingTheFocusedRightColumnSettlesInsideTheWorkingArea() throws {
         let fixture = try makeFixture(shrinkToFit: true)
         try fixture.focus(1)

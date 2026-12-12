@@ -60,8 +60,6 @@ extension WMController {
         )]
         let niri = NiriLayoutSnapshot(
             columns: capture.niri.columns,
-            manualWidthColumnCount: capture.niri.manualWidthColumnCount,
-            manualHeightColumnCount: capture.niri.manualHeightColumnCount,
             focused: capture.niri.focused,
             foreignTransfer: NiriForeignTransfer(departed: niriDeparted, away: dwindleAway)
         )

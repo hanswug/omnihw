@@ -128,15 +128,6 @@ extension NiriLayoutEngine {
             in: workspaceId, excluding: excludedTokens, recordsPresentationGeometry: recordsPresentationGeometry
         )
         applyEdgePeekCaps(in: workspaceId, workingFrame: context.area.workingFrame, gap: context.primaryGap)
-        if animationTime == nil {
-            reconcilePrimarySpanFit(
-                in: workspaceId,
-                workingFrame: context.area.workingFrame,
-                gaps: context.primaryGap,
-                orientation: context.orientation,
-                motion: nil
-            )
-        }
         if let single = singleWindowLayoutContext(in: workspaceId, excluding: excludedTokens) {
             layoutSingleWindow(
                 single, context: context, result: &result,

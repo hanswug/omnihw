@@ -157,42 +157,6 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         XCTAssertEqual(widths(fixture).right, before.right)
     }
 
-    func testBalanceSizesKeepsFewerColumnsThanTheCountFillingTheDisplay() throws {
-        let fixture = try makeBalanceFixture()
-        let filled = drawnWidths(fixture)
-        XCTAssertEqual(filled.reduce(0, +), availableWidth(fixture))
-
-        fixture.controller.niriLayoutHandler.balanceSizesAllWorkspaces()
-
-        XCTAssertEqual(drawnWidths(fixture), filled)
-    }
-
-    func testBalanceSizesAfterAManualResizeSplitsTheDisplayEvenly() throws {
-        let fixture = try makeBalanceFixture()
-        resizeFirstColumnByHand(to: availableWidth(fixture) / 4, fixture: fixture)
-
-        fixture.controller.niriLayoutHandler.balanceSizesAllWorkspaces()
-
-        let balanced = drawnWidths(fixture)
-        XCTAssertEqual(
-            balanced,
-            Array(repeating: availableWidth(fixture) / CGFloat(balanced.count), count: balanced.count)
-        )
-    }
-
-    func testBalanceSizesLeavesLaterChangesToTheAutomaticFill() throws {
-        let fixture = try makeBalanceFixture()
-        resizeFirstColumnByHand(to: availableWidth(fixture) / 4, fixture: fixture)
-        fixture.controller.niriLayoutHandler.balanceSizesAllWorkspaces()
-        let count = drawnWidths(fixture).count
-
-        let gap = fixture.controller.innerGap(for: fixture.leftMonitor) * 2
-        fixture.controller.settings.gaps.size = Double(gap)
-        fixture.controller.setGapSize(gap, publishChange: false)
-
-        XCTAssertEqual(drawnWidths(fixture), Array(repeating: availableWidth(fixture) / CGFloat(count), count: count))
-    }
-
     private func makeBalanceFixture() throws -> Fixture {
         try makeFixture { niri in
             niri.defaultContainerPrimarySpan = nil

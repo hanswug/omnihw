@@ -36,21 +36,11 @@ final class PagesLockTests: XCTestCase {
     }
 
     func testTheKeptSizesOptionsAreOffWhateverTheSettingsSay() throws {
-        let (controller, settings, monitor) = try makeController()
+        let (controller, settings, _) = try makeController()
         let engine = try XCTUnwrap(controller.niriEngine)
         XCTAssertFalse(engine.policies.keepsSizeOnUnstack)
         XCTAssertFalse(engine.policies.keepsSizesOnDisplayMove)
 
-        var override = try XCTUnwrap(settings.niri.settings(for: monitor))
-        override.visibleContainerCount = overrideCount + 1
-        settings.niri.update(override, for: monitor)
-        controller.niriLayoutHandler.refreshResolvedMonitorSettings()
-
-        let workspaces = try XCTUnwrap(engine.monitors[monitor.id]).workspaceRoots.keys
-        XCTAssertFalse(workspaces.isEmpty)
-        for workspaceId in workspaces {
-            XCTAssertNil(engine.states[workspaceId]?.manualWidthColumnCount)
-        }
         XCTAssertTrue(settings.niri.keepSizeOnUnstack)
         XCTAssertTrue(settings.niri.keepSizesOnDisplayMove)
         XCTAssertTrue(settings.niri.keepSizesOnSettingsChange)

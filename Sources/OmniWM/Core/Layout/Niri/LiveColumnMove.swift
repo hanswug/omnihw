@@ -152,19 +152,6 @@ struct LiveColumnMove {
         var leftCut: CGFloat
     }
 
-    struct KeptWidths: Equatable {
-        let manualColumnCount: Int?
-        let orientation: Monitor.Orientation
-
-        func restore(in workspace: NiriWorkspaceState) {
-            if orientation == .horizontal {
-                workspace.manualWidthColumnCount = manualColumnCount
-            } else {
-                workspace.manualHeightColumnCount = manualColumnCount
-            }
-        }
-    }
-
     struct LandingSlot: Equatable {
         let columnId: NodeId
         let targetWindowId: NodeId
@@ -299,7 +286,6 @@ struct LiveColumnMove {
     var originClosedToward: Side?
     var landing: LandingSlot?
     var mateHeight: MateHeight?
-    var keptWidths: KeptWidths?
     var pointerHold: PointerHold?
     var floatingFrame: CGRect?
     var narrowedSlot: NarrowedSlot?

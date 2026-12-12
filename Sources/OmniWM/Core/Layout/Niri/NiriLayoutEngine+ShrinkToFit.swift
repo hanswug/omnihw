@@ -4,54 +4,6 @@
 import CoreGraphics
 
 extension NiriLayoutEngine {
-    func onScreenProjectedColumns(
-        in workspaceId: WorkspaceDescriptor.ID,
-        state: ViewportState,
-        geometry: NiriSizingGeometry
-    ) -> [NiriProjectedColumn] {
-        let projected = projectedColumns(in: workspaceId)
-        let relations = viewportRelations(of: projected, in: workspaceId, state: state, geometry: geometry)
-        var onScreen: [NiriProjectedColumn] = []
-        onScreen.reserveCapacity(projected.count)
-        for index in projected.indices where relations[index] == .intersecting && !projected[index].windows.isEmpty {
-            onScreen.append(projected[index])
-        }
-        return onScreen
-    }
-
-    func shrinkVisibleColumnsToFit(
-        around resized: NiriContainer,
-        onScreen: [NiriProjectedColumn],
-        context: NiriInteractionContext,
-        state: inout ViewportState
-    ) {
-        assertSanctionedMutation()
-        guard onScreen.count > 1,
-              let resizedIndex = onScreen.firstIndex(where: { $0.column === resized }),
-              let targets = shrinkToFitTargets(onScreen, resizedIndex: resizedIndex, context: context)
-        else { return }
-
-        let workspace = ensureState(for: context.workspaceId)
-        let resizedSpan = rawProjectedPrimarySpan(
-            for: onScreen[resizedIndex],
-            workingFrame: context.workingFrame,
-            gap: context.gaps,
-            orientation: context.orientation
-        )
-        for index in onScreen.indices {
-            let column = onScreen[index].column
-            if index == resizedIndex, targets[index] >= resizedSpan { continue }
-            applyShrinkToFitSpan(targets[index], to: column, context: context)
-            workspace.shrinkToFitColumnIds.insert(column.id)
-        }
-        workspace.shrinkToFitGeometry = NiriShrinkToFitGeometry(
-            context.workingFrame,
-            gaps: context.gaps,
-            orientation: context.orientation
-        )
-        alignViewport(toFirstOf: onScreen, context: context, state: &state)
-    }
-
     func shrinkToFitTargets(
         _ onScreen: [NiriProjectedColumn],
         resizedIndex: Int?,
@@ -123,30 +75,6 @@ extension NiriLayoutEngine {
         return free.isEmpty
     }
 
-    func dropStaleShrinkToFit(
-        _ columns: [NiriContainer],
-        in workspace: NiriWorkspaceState,
-        _ geometry: NiriShrinkToFitGeometry
-    ) {
-        guard !workspace.shrinkToFitColumnIds.isEmpty else { return }
-        let stored = workspace.shrinkToFitGeometry
-        let manualCount = geometry.orientation == .horizontal
-            ? workspace.manualWidthColumnCount
-            : workspace.manualHeightColumnCount
-        if manualCount != nil, stored == geometry { return }
-        if let stored, manualCount != nil || stored.orientation != geometry.orientation {
-            for column in columns where workspace.shrinkToFitColumnIds.contains(column.id) {
-                column.invalidateCachedPrimarySpan(orientation: stored.orientation)
-                switch stored.orientation {
-                case .horizontal: column.fittedWidth = nil
-                case .vertical: column.fittedHeight = nil
-                }
-            }
-        }
-        workspace.shrinkToFitColumnIds.removeAll()
-        workspace.shrinkToFitGeometry = nil
-    }
-
     @discardableResult
     func releaseShrinkToFit(_ column: NiriContainer, in workspace: NiriWorkspaceState) -> Bool {
         guard workspace.shrinkToFitColumnIds.remove(column.id) != nil,
@@ -166,19 +94,6 @@ extension NiriLayoutEngine {
             column.fittedHeight = nil
         }
         return true
-    }
-
-    private func applyShrinkToFitSpan(_ span: CGFloat, to column: NiriContainer, context: NiriInteractionContext) {
-        switch context.orientation {
-        case .horizontal:
-            applyPrimarySpanFitWidth(
-                span, fitted: true, to: column, in: context.workspaceId, motion: context.motion
-            )
-        case .vertical:
-            applyPrimarySpanFitHeight(
-                span, fitted: true, to: column, in: context.workspaceId, motion: context.motion
-            )
-        }
     }
 
     func alignViewport(

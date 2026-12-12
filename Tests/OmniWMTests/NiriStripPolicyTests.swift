@@ -132,63 +132,6 @@ final class NiriStripPolicyTests: XCTestCase {
         }
     }
 
-    func testFewerColumnsThanVisibleContainersAreWidenedOnlyWhileFittingIsOn() {
-        for fits in [true, false] {
-            let fixture = makeFixture(
-                widths: [400, 400],
-                policies: NiriStripPolicies(fitsVisibleContainerCount: fits)
-            )
-            for column in fixture.engine.columns(in: fixture.workspaceId) {
-                column.width = .proportion(1.0 / 3.0)
-                column.cachedWidth = 0
-            }
-
-            fixture.engine.reconcilePrimarySpanFit(
-                in: fixture.workspaceId,
-                workingFrame: frame,
-                gaps: gap,
-                orientation: .horizontal,
-                motion: nil
-            )
-
-            let fitted = fixture.engine.columns(in: fixture.workspaceId).contains { $0.fittedWidth != nil }
-            XCTAssertEqual(fitted, fits, "\(fits)")
-        }
-    }
-
-    func testAPortraitStripFitsOnlyWhenVisibleContainersIsOnAndClearsAnOldFit() {
-        let fixture = makeFixture(widths: [400, 400], policies: NiriStripPolicies(fitsVisibleContainerCount: true))
-        let portrait = CGRect(x: 0, y: 0, width: frame.height, height: frame.width)
-        let span = ProportionalSize.proportion(1 / CGFloat(fixture.engine.visibleContainerCount))
-        let columns = fixture.engine.columns(in: fixture.workspaceId)
-        for column in columns {
-            column.height = span
-            column.cachedHeight = 0
-        }
-        func reconcile() {
-            fixture.engine.reconcilePrimarySpanFit(
-                in: fixture.workspaceId,
-                workingFrame: portrait,
-                gaps: gap,
-                orientation: .vertical,
-                motion: .disabled
-            )
-        }
-
-        reconcile()
-        XCTAssertTrue(columns.allSatisfy { $0.fittedHeight != nil })
-
-        fixture.engine.policies.fitsVisibleContainerCount = false
-        reconcile()
-
-        for column in columns {
-            XCTAssertNil(column.fittedHeight)
-            XCTAssertEqual(column.height, span)
-        }
-        reconcile()
-        XCTAssertTrue(columns.allSatisfy { $0.fittedHeight == nil })
-    }
-
     func testBalanceSizesResetsEveryColumnToOneOverVisibleContainersOnAuto() {
         let visibleCount = 4
         for fits in [false, true] {

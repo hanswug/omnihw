@@ -118,8 +118,6 @@ final class NiriWorkspaceState {
     var nodesByToken: [WindowToken: NiriWindow] = [:]
     var onFullscreenChange: ((WindowToken, Bool) -> Void)?
     var attachedMonitorId: Monitor.ID?
-    var manualWidthColumnCount: Int?
-    var manualHeightColumnCount: Int?
     var shrinkToFitColumnIds: Set<NodeId> = []
     var latestChosenColumnId: NodeId?
     var shrinkToFitGeometry: NiriShrinkToFitGeometry?

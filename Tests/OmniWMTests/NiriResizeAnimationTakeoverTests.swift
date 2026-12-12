@@ -18,28 +18,6 @@ final class NiriResizeAnimationTakeoverTests: NiriInteractionTestCase {
     }
 
     @MainActor
-    func testLiveResizeSettlesGrowthBeforeCapturingBaselineAndKeepsClickedEdges() throws {
-        let fixture = try makeFixture()
-        let expectedSpan = fixture.column.settledWidth
-        let start = CGPoint(
-            x: fixture.clickedFrame.minX + fixture.clickedFrame.width * 0.625,
-            y: fixture.clickedFrame.midY
-        )
-        XCTAssertNotNil(fixture.column.widthAnimation)
-
-        XCTAssertTrue(beginResize(fixture, at: start))
-
-        let resize = try XCTUnwrap(fixture.engine.interactiveResize)
-        XCTAssertEqual(try XCTUnwrap(resize.originalContainerSpan), expectedSpan)
-        XCTAssertTrue(resize.edges.contains(.right))
-        XCTAssertFalse(resize.edges.contains(.left))
-        XCTAssertNil(fixture.column.widthAnimation)
-        XCTAssertEqual(fixture.column.cachedWidth, expectedSpan)
-        XCTAssertTrue(fixture.controller.mouseEventHandler.state.isResizing)
-        XCTAssertEqual(fixture.controller.mouseEventHandler.tapInputs.capturedInteractionButton, .right)
-    }
-
-    @MainActor
     func testLeadingResizeCapturesViewportOffsetAfterGestureSettlement() async throws {
         let fixture = try makeFixture()
         let handler = fixture.controller.mouseEventHandler
@@ -74,48 +52,6 @@ final class NiriResizeAnimationTakeoverTests: NiriInteractionTestCase {
         )
         XCTAssertFalse(driver.hasMotion(in: fixture.workspaceId))
         await WindowAdmissionTestSupport.drainLayoutRefreshes(fixture.controller)
-    }
-
-    @MainActor
-    func testIneligibleResizeLeavesGrowthAndViewportMotionRunning() throws {
-        for fullscreen in [true, false] {
-            let fixture = try makeFixture()
-            if fullscreen {
-                fixture.window.sizingMode = .fullscreen
-            } else {
-                fixture.window.constraints = .fixed(size: fixture.clickedFrame.size)
-            }
-            let spring = try XCTUnwrap(fixture.column.widthAnimation)
-            let driver = fixture.controller.workspaceManager.animationDriver
-            let session = driver.beginGesture(in: fixture.workspaceId, isTrackpad: true)
-
-            XCTAssertFalse(beginResize(fixture, at: fixture.clickedFrame.center))
-
-            XCTAssertTrue(fixture.column.widthAnimation === spring)
-            XCTAssertEqual(fixture.column.cachedWidth, fixture.rawSpan)
-            XCTAssertEqual(driver.gestureSessionID(in: fixture.workspaceId), session)
-            XCTAssertNil(fixture.engine.interactiveResize)
-            XCTAssertFalse(fixture.controller.mouseEventHandler.state.isResizing)
-        }
-    }
-
-    @MainActor
-    func testExistingResizeRejectsTakeoverWithoutSettlingGrowth() throws {
-        let fixture = try makeFixture()
-        let spring = try XCTUnwrap(fixture.column.widthAnimation)
-        XCTAssertTrue(fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.workspaceId) {
-            fixture.engine.interactiveResizeBegin(
-                windowId: fixture.window.id, edges: .right, startLocation: fixture.clickedFrame.center,
-                in: fixture.workspaceId, orientation: .horizontal
-            )
-        })
-        let baseline = fixture.engine.interactiveResize?.originalContainerSpan
-
-        XCTAssertFalse(beginResize(fixture, at: fixture.clickedFrame.center))
-
-        XCTAssertTrue(fixture.column.widthAnimation === spring)
-        XCTAssertEqual(fixture.engine.interactiveResize?.originalContainerSpan, baseline)
-        XCTAssertFalse(fixture.controller.mouseEventHandler.state.isResizing)
     }
 
     @MainActor

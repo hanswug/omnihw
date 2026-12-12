@@ -159,7 +159,6 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
         let restored = engine.columns(in: fixture.workspaceId)[1]
         restored.width = .proportion(0.65)
         restored.invalidateCachedPrimarySpan(orientation: .horizontal)
-        engine.ensureState(for: fixture.workspaceId).manualWidthColumnCount = nil
         fixture.controller.settings.niri.shrinkToFit = true
         fixture.controller.updateNiriConfig(shrinkToFit: true)
 

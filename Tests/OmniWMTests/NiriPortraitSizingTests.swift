@@ -571,39 +571,6 @@ final class NiriPortraitSizingTests: NiriInteractionTestCase {
         )
     }
 
-    func testPortraitBalanceResetsRenderedPrimaryAndSecondarySpans() throws {
-        let fixture = try makeTwoWindowRow()
-        fixture.engine.visibleContainerCount = 2
-        fixture.column.width = .fixed(700)
-        fixture.column.height = .fixed(300)
-        fixture.column.cachedHeight = 300
-        fixture.first.height = .fixed(250)
-        fixture.first.windowWidth = .auto(weight: 2)
-        fixture.second.windowWidth = .auto(weight: 1)
-
-        XCTAssertTrue(
-            fixture.engine.balanceSizes(
-                in: fixture.workspaceId,
-                motion: .disabled,
-                workingFrame: portraitFrame,
-                gaps: 0,
-                orientation: .vertical
-            )
-        )
-
-        let frames = portraitLayout(
-            fixture.engine,
-            in: fixture.workspaceId,
-            state: fixture.state
-        )
-        XCTAssertEqual(try XCTUnwrap(frames[fixture.first.token]).height, portraitFrame.height)
-        XCTAssertEqual(try XCTUnwrap(frames[fixture.first.token]).width, 450)
-        XCTAssertEqual(try XCTUnwrap(frames[fixture.second.token]).width, 450)
-        XCTAssertEqual(fixture.column.width, .fixed(700))
-        XCTAssertEqual(fixture.column.height, .proportion(0.5))
-        XCTAssertEqual(fixture.first.height, .fixed(250))
-    }
-
     func testPortraitPresetHeightSpringsFromTheRenderedHeightToThePreset() throws {
         let preset: CGFloat = 0.25
         let fixture = try makeTwoWindowRow()
@@ -648,33 +615,6 @@ final class NiriPortraitSizingTests: NiriInteractionTestCase {
             ).height,
             presetHeight
         )
-    }
-
-    func testPortraitPresetHeightRetargetKeepsTheRunningSpring() throws {
-        let presets: [CGFloat] = [0.25, 0.75]
-        let fixture = try makeTwoWindowRow()
-        fixture.engine.presetContainerPrimarySpans = presets.map { .proportion($0) }
-        fixture.engine.animationClock = AnimationClock()
-        var state = fixture.state
-        _ = portraitLayout(fixture.engine, in: fixture.workspaceId, state: state)
-        let context = NiriInteractionContext(
-            workspaceId: fixture.workspaceId,
-            motion: .enabled,
-            workingFrame: portraitFrame,
-            gaps: 0,
-            orientation: .vertical
-        )
-
-        fixture.engine.toggleContainerPrimarySpan(fixture.column, forwards: true, context: context, state: &state)
-        let firstTarget = try XCTUnwrap(fixture.column.targetHeight)
-        let spring = try XCTUnwrap(fixture.column.heightAnimation)
-        fixture.engine.toggleContainerPrimarySpan(fixture.column, forwards: true, context: context, state: &state)
-
-        XCTAssertEqual(firstTarget, portraitFrame.height * presets[0])
-        XCTAssertEqual(try XCTUnwrap(fixture.column.targetHeight), portraitFrame.height * presets[1])
-        XCTAssertEqual(try XCTUnwrap(fixture.column.heightAnimation).from, spring.from)
-        XCTAssertFalse(fixture.engine.tickAllColumnAnimations(in: fixture.workspaceId, at: .infinity))
-        XCTAssertEqual(fixture.column.cachedHeight, portraitFrame.height * presets[1])
     }
 
     func testPortraitFixedMembersFillTheRowWithoutChangingTheirChosenWidths() throws {

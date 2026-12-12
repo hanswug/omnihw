@@ -73,21 +73,17 @@ struct NiriLayoutSnapshot {
     }
 
     let columns: [Column]
-    let manualWidthColumnCount: Int?
-    let manualHeightColumnCount: Int?
     let focused: WindowToken?
     var away: [NiriLayoutAway] = []
     var foreignTransfer: NiriForeignTransfer?
 
     static var empty: NiriLayoutSnapshot {
-        NiriLayoutSnapshot(columns: [], manualWidthColumnCount: nil, manualHeightColumnCount: nil, focused: nil)
+        NiriLayoutSnapshot(columns: [], focused: nil)
     }
 
     func hasSameLayout(as other: NiriLayoutSnapshot) -> Bool {
         columns.count == other.columns.count
             && zip(columns, other.columns).allSatisfy { $0.hasSameLayout(as: $1) }
-            && manualWidthColumnCount == other.manualWidthColumnCount
-            && manualHeightColumnCount == other.manualHeightColumnCount
     }
 }
 
@@ -245,11 +241,8 @@ extension NiriLayoutEngine {
         guard let root = root(for: workspaceId),
               !root.columns.contains(where: { $0.isLiveDropSpace || $0.isLiveHomeSpot })
         else { return nil }
-        let workspace = ensureState(for: workspaceId)
         return NiriLayoutSnapshot(
             columns: root.columns.map(layoutSnapshotColumn),
-            manualWidthColumnCount: workspace.manualWidthColumnCount,
-            manualHeightColumnCount: workspace.manualHeightColumnCount,
             focused: focused
         )
     }
@@ -392,9 +385,6 @@ extension NiriLayoutEngine {
             container.setActiveTileIdx(column.activeTile)
             updateTabbedColumnVisibility(column: container)
         }
-        let workspace = ensureState(for: workspaceId)
-        workspace.manualWidthColumnCount = snapshot.manualWidthColumnCount
-        workspace.manualHeightColumnCount = snapshot.manualHeightColumnCount
         return true
     }
 }
