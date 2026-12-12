@@ -56,10 +56,6 @@ extension WorkspaceBarManager {
             applyShellProfile(config)
             commandPaletteConfigCache = nil
             updateShellTheme(config, needed: usesShellThemeWithoutHost)
-            controller?.appThemeShellIsOff(
-                theme: { [weak self] in self?.appThemeFallbackTheme() ?? .native },
-                refresh: true
-            )
         }
         if shellHost != nil || commandPaletteResources != nil {
             controller?.commandPaletteController.prewarmShell(from: self)
@@ -98,7 +94,6 @@ extension WorkspaceBarManager {
         if let host {
             updateShellTheme(host.config, needed: usesShellThemeWithoutHost)
         }
-        controller?.appThemeShellIsOff { [weak self] in self?.appThemeFallbackTheme() ?? .native }
         setShellBadgeDemand(false)
         controller?.mouseEventHandler.reconcileMouseMoveSubscription()
     }
@@ -171,9 +166,6 @@ extension WorkspaceBarManager {
             self?.controller?.enqueueWidgetFlexCommand(name) ?? .unavailable
         }
         host.setBarColors(accent: settings.workspaceBar.accentColor, foreground: settings.workspaceBar.textColor)
-        host.onPaletteChange = { [weak self] theme in
-            self?.controller?.appThemePaletteDidChange(theme)
-        }
         host.desktopPrompts = shellPermissionPrompts
         shellPermissionPrompts?.observe(host)
         setShellLocked(controller?.isLockScreenActive == true)
@@ -425,15 +417,6 @@ extension WorkspaceBarManager {
         )
     }
 
-    func offerAppTheme(to service: AppThemeService) {
-        if shellHost != nil {
-            service.setTheme(appTheme())
-        } else {
-            updateShellTheme(commandPaletteConfig)
-            service.setFallbackTheme { [weak self] in self?.appThemeFallbackTheme() ?? .native }
-        }
-    }
-
     func stopShellThemeObservationIfUnused() {
         guard shellHost == nil, !usesShellThemeWithoutHost else { return }
         shellConfiguration.stopObserving(for: .shellTheme)
@@ -488,7 +471,7 @@ extension WorkspaceBarManager {
     }
 
     private var usesShellThemeWithoutHost: Bool {
-        commandPaletteResources != nil || controller?.appThemeService != nil
+        commandPaletteResources != nil
     }
 
     private func stopWallpaperPalette() {

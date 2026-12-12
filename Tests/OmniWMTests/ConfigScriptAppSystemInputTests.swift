@@ -163,9 +163,8 @@ final class ConfigScriptAppSystemInputTests: XCTestCase {
         XCTAssertEqual(received, cases.map(\.0))
     }
 
-    func testThemePublishesAfterNativeAppearanceWithAppThemingOff() {
+    func testThemePublishesAfterNativeAppearance() {
         let controller = InputControllerTestSupport.controller(for: self)
-        XCTAssertFalse(controller.settings.appTheming.values.anyEnabled)
         let initial = WMController.effectiveAppearanceUsesDarkAqua
         controller.refreshEffectiveAppearance(dark: initial)
         var observed: [Bool] = []

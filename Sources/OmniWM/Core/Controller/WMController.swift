@@ -187,7 +187,6 @@ final class WMController {
     @ObservationIgnored
     lazy var footQuickAccessTerminal = makeFootQuickAccessTerminal()
 
-    @ObservationIgnored let appTheming = AppThemingHost()
     @ObservationIgnored
     lazy var commandPaletteController: CommandPaletteController = .init(motionPolicy: motionPolicy)
     @ObservationIgnored var windowSwitcherControllerStorage: WindowSwitcherController?

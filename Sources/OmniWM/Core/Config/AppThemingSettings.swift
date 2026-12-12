@@ -95,55 +95,6 @@ extension SettingsExport {
             neovim = try container.decodeIfPresent(App.self, forKey: .neovim) ?? App()
             custom = try container.decodeIfPresent([Custom].self, forKey: .custom) ?? []
         }
-
-        func isEnabled(_ app: AppThemeBuiltIn) -> Bool {
-            switch app {
-            case .ghostty: ghostty.enabled
-            case .kitty: kitty.enabled
-            case .neovim: neovim.enabled
-            }
-        }
-
-        mutating func setEnabled(_ app: AppThemeBuiltIn, _ enabled: Bool) {
-            switch app {
-            case .ghostty: ghostty.enabled = enabled
-            case .kitty: kitty.enabled = enabled
-            case .neovim: neovim.enabled = enabled
-            }
-        }
-
-        var anyEnabled: Bool {
-            AppThemeBuiltIn.allCases.contains(where: isEnabled) || custom.contains(where: \.enabled)
-        }
-
-        func targets(configHome: URL) -> [AppThemeTarget] {
-            let builtIns = AppThemeBuiltIn.allCases.filter(isEnabled).map { app in
-                AppThemeTarget(
-                    id: app.id,
-                    name: app.name,
-                    outputs: app.outputs(configHome: configHome),
-                    reload: app.reload
-                )
-            }
-            return builtIns + custom.filter(\.enabled).map(\.target)
-        }
-    }
-}
-
-extension AppThemingCustom {
-    var target: AppThemeTarget {
-        let reloadAction: AppThemeReloadAction? = switch reload {
-        case .none: nil
-        case .ghostty: .ghostty
-        case .kitty: .kitty
-        }
-        let dark = darkTemplate.flatMap { $0.isEmpty ? nil : AppThemeTemplateSource.file($0) }
-        return AppThemeTarget(
-            id: targetID,
-            name: name,
-            outputs: [AppThemeOutput(path: output, template: .file(template), darkTemplate: dark)],
-            reload: reloadAction
-        )
     }
 }
 
