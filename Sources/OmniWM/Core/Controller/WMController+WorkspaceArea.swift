@@ -4,13 +4,15 @@
 import CoreGraphics
 
 extension WMController {
-    func areaSource(for _: WorkspaceDescriptor.ID?) -> WorkspaceAreaSource {
-        .display
+    func areaSource(for workspaceId: WorkspaceDescriptor.ID?) -> WorkspaceAreaSource {
+        guard let workspaceId, !workspaceAreaSources.isEmpty else { return .display }
+        return workspaceAreaSources[workspaceId] ?? .display
     }
 
     func outerGaps(for source: WorkspaceAreaSource, on monitor: Monitor) -> ResolvedGapSettings {
         switch source {
         case .display: settings.gaps.resolved(for: monitor)
+        case let .outerGaps(gaps): gaps
         }
     }
 

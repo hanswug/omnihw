@@ -18,4 +18,19 @@ struct WorkspaceArea {
     var niriInteractionGeometry: NiriInteractionGeometry {
         NiriInteractionGeometry(workingFrame: niriWorkingFrame, innerGap: innerGap, scale: scale)
     }
+
+    func snapshot(on monitor: Monitor, orientation: Monitor.Orientation? = nil) -> LayoutMonitorSnapshot {
+        LayoutMonitorSnapshot(
+            monitorId: monitorId,
+            displayId: displayId,
+            frame: monitor.frame,
+            visibleFrame: monitor.visibleFrame,
+            workingFrame: frames.workingFrame,
+            borderSafeFillFrame: frames.borderSafeFillFrame,
+            fullscreenLayoutFrame: frames.fullscreenLayoutFrame,
+            roomGapLimits: frames.roomGapLimits,
+            scale: scale,
+            orientation: orientation ?? monitor.autoOrientation
+        )
+    }
 }

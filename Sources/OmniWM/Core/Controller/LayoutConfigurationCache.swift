@@ -5,6 +5,7 @@ import CoreGraphics
 
 enum WorkspaceAreaSource: Equatable {
     case display
+    case outerGaps(ResolvedGapSettings)
 }
 
 struct MonitorLayoutCacheEntry {
