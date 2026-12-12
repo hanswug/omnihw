@@ -116,7 +116,7 @@ extension DwindleLiveTitleBarDragTests {
             file: StaticString = #filePath,
             line: UInt = #line
         ) throws {
-            let scale = controller.layoutRefreshController.buildMonitorSnapshot(for: base.monitor).scale
+            let scale = controller.layoutRefreshController.backingScale(for: base.monitor)
             let expected = contentFrame(index: 0, grouped: true)
                 .offsetBy(dx: point.x - anchor.x, dy: point.y - anchor.y)
                 .roundedToPhysicalPixels(scale: scale)

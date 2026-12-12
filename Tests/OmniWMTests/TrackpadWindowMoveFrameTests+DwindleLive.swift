@@ -37,7 +37,7 @@ extension TrackpadWindowMoveFrameTests {
             let touch = fixture.touch(at: point, grabbedAt: grab)
             fixture.send(Fixture.event(location: grab, touch: touch, phase: .changed, sample: index + 1))
             let carried = fixture.startFrame.offsetBy(dx: point.x - grab.x, dy: point.y - grab.y)
-            let scale = fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.monitor).scale
+            let scale = fixture.controller.layoutRefreshController.backingScale(for: fixture.monitor)
             XCTAssertEqual(
                 try fixture.projection().frameChanges.first { $0.token == fixture.moved }?.frame,
                 carried.roundedToPhysicalPixels(scale: scale)
@@ -102,7 +102,7 @@ extension TrackpadWindowMoveFrameTests {
         let presented = try XCTUnwrap(engine.presentedFrame(for: fixture.target, in: fixture.workspace, at: sample))
         XCTAssertGreaterThan(presented.midX, fixture.startFrame.midX)
         XCTAssertLessThan(presented.midX, fixture.targetFrame.midX)
-        let scale = refresh.buildMonitorSnapshot(for: fixture.monitor).scale
+        let scale = refresh.backingScale(for: fixture.monitor)
         assertFrameSubmission(fixture.target, frame: presented.roundedToPhysicalPixels(scale: scale))
         assertFrameSubmission(fixture.moved, frame: lastFrame)
         fixture.send(fixture.event(at: nextTouch, phase: .ended, sample: 3))

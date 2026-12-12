@@ -35,7 +35,7 @@ extension CrossDisplayDragTests {
         }
 
         func expectedFrames(index: Int, transferred: Bool) -> [WindowToken: CGRect] {
-            let monitor = controller.layoutRefreshController.buildMonitorSnapshot(for: base.monitors[index])
+            let monitor = controller.layoutRefreshController.shownSnapshot(on: base.monitors[index])
             let area = monitor.workingFrame
             let members = index == 0
                 ? (transferred ? [tokens[0]] : [tokens[0], dragged])

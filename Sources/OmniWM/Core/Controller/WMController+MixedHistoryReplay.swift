@@ -53,7 +53,9 @@ extension WMController {
             return window
         }
         guard let engine = dwindleEngine, let monitor = workspaceManager.monitor(for: move.target) else { return nil }
-        let constraints = layoutRefreshController.destinationConstraints(for: move.token, on: monitor)
+        let constraints = layoutRefreshController.destinationConstraints(
+            for: move.token, entering: move.target, on: monitor
+        )
         guard engine.detachForHistoryTransfer(token: move.token, wholeTile: false, from: move.source) != nil
         else { return nil }
         let window = NiriWindow(token: move.token)

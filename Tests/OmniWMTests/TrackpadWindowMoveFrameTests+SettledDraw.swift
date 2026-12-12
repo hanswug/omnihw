@@ -195,7 +195,10 @@ extension TrackpadWindowMoveFrameTests {
         startSettledCarry(fixture)
         let presenter = fixture.controller.niriEdgePictures
         let transitional = WorkspaceLayoutPlan(
-            workspaceId: fixture.workspace, monitor: refresh.buildMonitorSnapshot(for: fixture.monitor),
+            workspaceId: fixture.workspace, monitor: refresh.buildMonitorSnapshot(
+                for: fixture.workspace,
+                on: fixture.monitor
+            ),
             sessionPatch: WorkspaceSessionPatch(workspaceId: fixture.workspace),
             diff: WorkspaceLayoutDiff(picturePreparation: NiriPicturePreparation(isSettled: false))
         )

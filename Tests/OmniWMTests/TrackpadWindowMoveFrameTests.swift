@@ -142,7 +142,7 @@ final class TrackpadWindowMoveFrameTests: XCTestCase {
                 dy: min(max(display.minY, y), lastScreenPoint.y) - startFrame.midY
             )
             guard kind == .dwindle else { return frame }
-            let scale = controller.layoutRefreshController.buildMonitorSnapshot(for: monitor).scale
+            let scale = controller.layoutRefreshController.backingScale(for: monitor)
             return frame.roundedToPhysicalPixels(scale: scale)
         }
 

@@ -72,7 +72,7 @@ extension WorkspaceNavigationHandler {
                 to: engine
             )
             let bootstrap = engine.hasCurrentFrames(in: target)
-                ? nil : controller.layoutRefreshController.buildMonitorSnapshot(for: monitor)
+                ? nil : controller.layoutRefreshController.buildMonitorSnapshot(for: target, on: monitor)
             if let bootstrap, engine.windowCount(in: target) > 0 {
                 calculateTransferBootstrap(bootstrap, in: target, engine: engine)
             }

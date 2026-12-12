@@ -114,7 +114,7 @@ final class LayoutBuildCompletionTests: XCTestCase {
             manager.withEngineMutationScope(in: workspaceId) {}
             return [WorkspaceLayoutPlan(
                 workspaceId: workspaceId,
-                monitor: controller.layoutRefreshController.buildMonitorSnapshot(for: monitor),
+                monitor: controller.layoutRefreshController.buildMonitorSnapshot(for: workspaceId, on: monitor),
                 sessionPatch: WorkspaceSessionPatch(workspaceId: workspaceId, viewportState: target),
                 diff: WorkspaceLayoutDiff()
             )]

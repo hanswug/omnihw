@@ -500,7 +500,7 @@ extension CrossDisplayDragTests {
             XCTAssertEqual(fixture.manager.workspace(for: token), workspace)
             XCTAssertNotNil(fixture.dwindle.findNode(for: token, in: workspace))
         }
-        let monitor = fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.monitors[index])
+        let monitor = fixture.controller.layoutRefreshController.shownSnapshot(on: fixture.monitors[index])
         let area = monitor.workingFrame
         let cut = area.width * (ratio ?? 1) / 2
         var expected: [WindowToken: CGRect] = [:]
@@ -564,7 +564,7 @@ extension CrossDisplayDragTests {
         let expectedGroups = tokens.map { [$0] }
         XCTAssertEqual(columns.map { $0.windowNodes.map(\.token) }, expectedGroups)
         XCTAssertEqual(Set(fixture.manager.entries(in: workspace).map(\.token)), Set(tokens))
-        let monitor = fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.monitors[index])
+        let monitor = fixture.controller.layoutRefreshController.shownSnapshot(on: fixture.monitors[index])
         let area = fixture.controller.niriWorkingFrame(for: fixture.monitors[index])
         let gap = fixture.controller.innerGap(for: fixture.monitors[index], scale: monitor.scale)
         let proportion: CGFloat = 1 / 4

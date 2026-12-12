@@ -507,7 +507,10 @@ final class WorkspaceMoveIPCIntegrationTests: XCTestCase {
                 workspacePlans: [
                     WorkspaceLayoutPlan(
                         workspaceId: fixture.sourceWorkspaceId,
-                        monitor: controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.left),
+                        monitor: controller.layoutRefreshController.buildMonitorSnapshot(
+                            for: fixture.sourceWorkspaceId,
+                            on: fixture.left
+                        ),
                         sessionPatch: WorkspaceSessionPatch(
                             workspaceId: fixture.sourceWorkspaceId,
                             plannedSeq: manager.worldSeq
@@ -563,7 +566,10 @@ final class WorkspaceMoveIPCIntegrationTests: XCTestCase {
             workspacePlans: [
                 WorkspaceLayoutPlan(
                     workspaceId: fixture.sourceWorkspaceId,
-                    monitor: controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.left),
+                    monitor: controller.layoutRefreshController.buildMonitorSnapshot(
+                        for: fixture.sourceWorkspaceId,
+                        on: fixture.left
+                    ),
                     sessionPatch: WorkspaceSessionPatch(
                         workspaceId: fixture.sourceWorkspaceId,
                         plannedSeq: manager.worldSeq
@@ -1283,7 +1289,7 @@ final class WorkspaceMoveIPCIntegrationTests: XCTestCase {
                 WorkspaceLayoutPlan(
                     workspaceId: fixture.sourceWorkspaceId,
                     monitor: fixture.controller.layoutRefreshController.buildMonitorSnapshot(
-                        for: fixture.center
+                        for: fixture.sourceWorkspaceId, on: fixture.center
                     ),
                     sessionPatch: WorkspaceSessionPatch(
                         workspaceId: fixture.sourceWorkspaceId,

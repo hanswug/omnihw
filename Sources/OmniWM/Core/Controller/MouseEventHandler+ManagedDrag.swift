@@ -20,7 +20,7 @@ extension MouseEventHandler {
         guard frame != move.floatingFrame else { return }
         engine.interactiveMove?.floatingFrame = frame
         let refresh = controller.layoutRefreshController
-        let geometry = refresh.buildMonitorSnapshot(for: monitor)
+        let geometry = refresh.buildMonitorSnapshot(for: move.workspaceId, on: monitor)
         let region = engine.prepareLiveMoveTarget(
             at: location, time: controller.animationClock.now(),
             workspaceFrame: geometry.workingFrame

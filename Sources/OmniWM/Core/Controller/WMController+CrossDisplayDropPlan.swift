@@ -147,7 +147,7 @@ extension WMController {
     ) -> [WindowToken: WindowSizeConstraints] {
         guard workspaceManager.activeLayoutKind(for: workspaceId) == .niri else { return [:] }
         return Dictionary(uniqueKeysWithValues: unit.tokens.map { token in
-            (token, layoutRefreshController.destinationConstraints(for: token, on: monitor))
+            (token, layoutRefreshController.destinationConstraints(for: token, entering: workspaceId, on: monitor))
         })
     }
 

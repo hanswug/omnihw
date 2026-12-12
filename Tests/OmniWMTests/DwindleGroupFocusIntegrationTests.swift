@@ -641,7 +641,10 @@ final class DwindleGroupFocusIntegrationTests: XCTestCase {
             fixture.controller.workspaceManager.monitor(for: fixture.workspaceId)
         )
         XCTAssertFalse(fixture.controller.dwindleLayoutHandler.desiredTabRailInfos().isEmpty)
-        let monitorSnapshot = fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: monitor)
+        let monitorSnapshot = fixture.controller.layoutRefreshController.buildMonitorSnapshot(
+            for: fixture.workspaceId,
+            on: monitor
+        )
         _ = fixture.controller.dwindleLayoutHandler.acceptAnimationTarget(
             .replace(
                 DwindleAnimationTargetCandidate(
@@ -698,7 +701,7 @@ final class DwindleGroupFocusIntegrationTests: XCTestCase {
             animated: true
         )
         let targetTime = 10.5
-        let monitorSnapshot = fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: monitor)
+        let monitorSnapshot = fixture.controller.layoutRefreshController.shownSnapshot(on: monitor)
         let presentedContent = try XCTUnwrap(
             fixture.engine.presentedFrame(
                 for: fixture.activeToken,
@@ -813,7 +816,10 @@ final class DwindleGroupFocusIntegrationTests: XCTestCase {
         XCTAssertEqual(diff.deferredHides.count, 1)
         let plan = WorkspaceLayoutPlan(
             workspaceId: fixture.workspaceId,
-            monitor: fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: monitor),
+            monitor: fixture.controller.layoutRefreshController.buildMonitorSnapshot(
+                for: fixture.workspaceId,
+                on: monitor
+            ),
             sessionPatch: WorkspaceSessionPatch(
                 workspaceId: fixture.workspaceId,
                 rememberedFocusToken: fixture.inactiveToken,
@@ -1009,7 +1015,10 @@ final class DwindleGroupFocusIntegrationTests: XCTestCase {
         )
         let plan = WorkspaceLayoutPlan(
             workspaceId: fixture.workspaceId,
-            monitor: fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: monitor),
+            monitor: fixture.controller.layoutRefreshController.buildMonitorSnapshot(
+                for: fixture.workspaceId,
+                on: monitor
+            ),
             sessionPatch: WorkspaceSessionPatch(
                 workspaceId: fixture.workspaceId,
                 rememberedFocusToken: fixture.inactiveToken,

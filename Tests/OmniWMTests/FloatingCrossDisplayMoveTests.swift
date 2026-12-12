@@ -46,7 +46,7 @@ final class FloatingCrossDisplayMoveTests: XCTestCase {
             workspacePlans: [
                 WorkspaceLayoutPlan(
                     workspaceId: targetId,
-                    monitor: refresh.buildMonitorSnapshot(for: right),
+                    monitor: refresh.buildMonitorSnapshot(for: targetId, on: right),
                     sessionPatch: WorkspaceSessionPatch(workspaceId: targetId, plannedSeq: manager.worldSeq),
                     diff: WorkspaceLayoutDiff()
                 )

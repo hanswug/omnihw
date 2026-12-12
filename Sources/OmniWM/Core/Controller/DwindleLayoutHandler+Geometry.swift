@@ -23,12 +23,13 @@ extension DwindleLayoutHandler {
     }
 
     func geometryContext(
-        monitor: Monitor,
+        for workspaceId: WorkspaceDescriptor.ID,
+        on monitor: Monitor,
         settings: ResolvedDwindleSettings
     ) -> DwindleAnimationGeometryContext? {
         guard let controller else { return nil }
         return geometryContext(
-            monitor: controller.layoutRefreshController.buildMonitorSnapshot(for: monitor),
+            monitor: controller.layoutRefreshController.buildMonitorSnapshot(for: workspaceId, on: monitor),
             settings: settings
         )
     }

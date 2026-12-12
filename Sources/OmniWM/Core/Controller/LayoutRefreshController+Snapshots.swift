@@ -98,11 +98,14 @@ extension LayoutRefreshController {
     }
 
     func buildMonitorSnapshot(
-        for monitor: Monitor,
+        for workspaceId: WorkspaceDescriptor.ID,
+        on monitor: Monitor,
         orientation: Monitor.Orientation? = nil
     ) -> LayoutMonitorSnapshot {
         let scale = backingScale(for: monitor)
-        let layoutFrames = controller?.layoutFrames(for: monitor, scale: scale)
+        let layoutFrames = controller.map {
+            $0.layoutFrames(for: monitor, scale: scale, source: $0.areaSource(for: workspaceId))
+        }
         return LayoutMonitorSnapshot(
             monitorId: monitor.id,
             displayId: monitor.displayId,
@@ -127,7 +130,8 @@ extension LayoutRefreshController {
     ) -> WorkspaceRefreshInput? {
         guard let controller else { return nil }
 
-        let monitorSnapshot = geometry ?? buildMonitorSnapshot(for: monitor, orientation: orientation)
+        let monitorSnapshot = geometry
+            ?? buildMonitorSnapshot(for: workspaceId, on: monitor, orientation: orientation)
         let neighborAxes = monitor.neighborAxes(among: controller.workspaceManager.monitors)
         var excludedTokens: Set<WindowToken> = []
         var windows: [LayoutWindowSnapshot] = []
@@ -162,7 +166,9 @@ extension LayoutRefreshController {
 }
 
 extension LayoutRefreshController {
-    func destinationConstraints(for token: WindowToken, on monitor: Monitor) -> WindowSizeConstraints {
+    func destinationConstraints(
+        for token: WindowToken, entering workspaceId: WorkspaceDescriptor.ID, on monitor: Monitor
+    ) -> WindowSizeConstraints {
         guard let controller, let entry = controller.workspaceManager.entry(for: token) else { return .unconstrained }
         var constraints = controller.workspaceManager.cachedConstraints(
             for: token,
@@ -172,7 +178,7 @@ extension LayoutRefreshController {
         return Self.overflowCappedConstraints(
             constraints,
             layoutReason: entry.layoutReason,
-            workArea: buildMonitorSnapshot(for: monitor).workingFrame.size,
+            workArea: buildMonitorSnapshot(for: workspaceId, on: monitor).workingFrame.size,
             cappedAxes: monitor.neighborAxes(among: controller.workspaceManager.monitors)
         )
     }

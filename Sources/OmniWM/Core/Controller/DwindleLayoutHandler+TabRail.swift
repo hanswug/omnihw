@@ -19,7 +19,7 @@ extension DwindleLayoutHandler {
             }
 
             let presentationTime = controller.animationClock.now()
-            let scale = controller.layoutRefreshController.buildMonitorSnapshot(for: monitor).scale
+            let scale = controller.backingScaleFactor(for: monitor)
             for snapshot in engine.groupedTileSnapshots(in: workspace.id) {
                 let presentedFrame = presentedTileFrame(
                     geometry: .init(

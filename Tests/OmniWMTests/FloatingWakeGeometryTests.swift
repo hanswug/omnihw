@@ -105,7 +105,7 @@ final class FloatingWakeGeometryTests: XCTestCase {
         let refresh = fixture.controller.layoutRefreshController
         var plan = EffectPlan(workspacePlans: [WorkspaceLayoutPlan(
             workspaceId: fixture.workspace,
-            monitor: refresh.buildMonitorSnapshot(for: monitor),
+            monitor: refresh.buildMonitorSnapshot(for: fixture.workspace, on: monitor),
             sessionPatch: WorkspaceSessionPatch(workspaceId: fixture.workspace, plannedSeq: fixture.manager.worldSeq),
             diff: WorkspaceLayoutDiff()
         )])

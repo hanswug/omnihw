@@ -205,9 +205,9 @@ final class TabRailStyleLayoutTests: XCTestCase {
             XCTAssertEqual(dwindle.tabRailWidth, expectedWidth)
             XCTAssertEqual(
                 controller.dwindleLayoutHandler.geometryContext(
-                    monitor: monitor,
+                    monitor: controller.layoutRefreshController.shownSnapshot(on: monitor),
                     settings: controller.resolvedDwindleSettings(for: monitor)
-                )?.tabRailWidth,
+                ).tabRailWidth,
                 expectedWidth
             )
             XCTAssertEqual(controller.layoutRefreshController.layoutState.activeRefresh?.kind, .relayout)
@@ -259,9 +259,9 @@ final class TabRailStyleLayoutTests: XCTestCase {
                 XCTAssertEqual(dwindle.tabRailWidth, 0)
                 XCTAssertEqual(
                     controller.dwindleLayoutHandler.geometryContext(
-                        monitor: monitor,
+                        monitor: controller.layoutRefreshController.shownSnapshot(on: monitor),
                         settings: controller.resolvedDwindleSettings(for: monitor)
-                    )?.tabRailWidth,
+                    ).tabRailWidth,
                     0
                 )
                 XCTAssertEqual(

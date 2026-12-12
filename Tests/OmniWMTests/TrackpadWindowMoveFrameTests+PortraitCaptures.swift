@@ -50,7 +50,7 @@ extension TrackpadWindowMoveFrameTests {
         let orientation = controller.settings.monitors.effectiveOrientation(for: fixture.monitor)
         let plan = WorkspaceLayoutPlan(
             workspaceId: fixture.workspace, monitor: refresh.buildMonitorSnapshot(
-                for: fixture.monitor,
+                for: fixture.workspace, on: fixture.monitor,
                 orientation: orientation
             ),
             sessionPatch: .init(workspaceId: fixture.workspace),

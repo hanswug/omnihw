@@ -194,7 +194,7 @@ extension TrackpadWindowMoveFrameTests {
         move(fixture, to: point)
         let held = try frames(fixture)
         let landing = fixture.base.dwindle.currentFrames(in: fixture.workspace)
-        let scale = fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.monitor).scale
+        let scale = fixture.controller.layoutRefreshController.backingScale(for: fixture.monitor)
         let projectedLanding = landing.mapValues { $0.roundedToPhysicalPixels(scale: scale) }
         let order = fixture.order()
         XCTAssertEqual(held[fixture.moved], fixture.expectedFloatingFrame(at: fixture.touch(at: point)))

@@ -76,7 +76,7 @@ final class HostedWindowTabRailPresentationTests: XCTestCase {
             let entries = try [fixture.add(fixture.notes), fixture.add(fixture.timer)]
             _ = try groupedRail(entries, fixture: fixture)
             let controller = fixture.controller
-            let monitor = controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.management.sourceMonitor)
+            let monitor = controller.layoutRefreshController.shownSnapshot(on: fixture.management.sourceMonitor)
 
             for mode in TabRailMode.allCases {
                 controller.setTabRailMode(mode)

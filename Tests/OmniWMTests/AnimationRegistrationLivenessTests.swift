@@ -808,7 +808,7 @@ final class AnimationRegistrationLivenessTests: XCTestCase {
         targetFrames: [WindowToken: CGRect]
     ) throws -> DwindleAnimationTargetCandidate {
         let monitor = try XCTUnwrap(controller.workspaceManager.monitor(for: workspaceId))
-        let monitorSnapshot = controller.layoutRefreshController.buildMonitorSnapshot(for: monitor)
+        let monitorSnapshot = controller.layoutRefreshController.buildMonitorSnapshot(for: workspaceId, on: monitor)
         return DwindleAnimationTargetCandidate(
             workspaceId: workspaceId,
             engineIdentifier: ObjectIdentifier(engine),
@@ -837,7 +837,7 @@ final class AnimationRegistrationLivenessTests: XCTestCase {
         let monitor = controller.workspaceManager.monitor(for: workspaceId)!
         return WorkspaceLayoutPlan(
             workspaceId: workspaceId,
-            monitor: controller.layoutRefreshController.buildMonitorSnapshot(for: monitor),
+            monitor: controller.layoutRefreshController.buildMonitorSnapshot(for: workspaceId, on: monitor),
             sessionPatch: WorkspaceSessionPatch(
                 workspaceId: workspaceId,
                 plannedSeq: plannedSeq ?? controller.workspaceManager.worldSeq

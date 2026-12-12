@@ -514,7 +514,7 @@ extension CrossDisplayDragTests {
         assertDwindleTransferHistoryMembership(fixture, index: index, groups: groups)
         XCTAssertEqual(root?.splitRatio, ratio)
         XCTAssertEqual(root?.splitOrientation, groups.count == 1 ? nil : orientation)
-        let monitor = fixture.controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.monitors[index])
+        let monitor = fixture.controller.layoutRefreshController.shownSnapshot(on: fixture.monitors[index])
         let area = monitor.workingFrame
         let horizontal = orientation == .horizontal
         let cut = (horizontal ? area.width : area.height) * (ratio ?? 1) / 2

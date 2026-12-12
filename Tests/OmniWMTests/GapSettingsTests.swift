@@ -421,8 +421,8 @@ final class GapSettingsTests: XCTestCase {
         )
         let controller = WMController(settings: settings)
 
-        let builtInFrame = controller.layoutRefreshController.buildMonitorSnapshot(for: builtIn).workingFrame
-        let externalFrame = controller.layoutRefreshController.buildMonitorSnapshot(for: external).workingFrame
+        let builtInFrame = controller.layoutRefreshController.shownSnapshot(on: builtIn).workingFrame
+        let externalFrame = controller.layoutRefreshController.shownSnapshot(on: external).workingFrame
 
         XCTAssertEqual(builtIn.frame.maxY - builtInFrame.maxY, 50)
         XCTAssertEqual(builtIn.visibleFrame.maxY - builtInFrame.maxY, 17)
@@ -761,7 +761,7 @@ final class GapSettingsTests: XCTestCase {
         XCTAssertEqual(controller.insetWorkingFrame(for: monitor), workingFrame)
         XCTAssertEqual(controller.fullscreenLayoutFrame(for: monitor), workingFrame)
 
-        let snapshot = controller.layoutRefreshController.buildMonitorSnapshot(for: monitor)
+        let snapshot = controller.layoutRefreshController.shownSnapshot(on: monitor)
         XCTAssertEqual(snapshot.workingFrame, workingFrame)
         XCTAssertEqual(snapshot.fullscreenLayoutFrame, workingFrame)
     }
@@ -786,8 +786,8 @@ final class GapSettingsTests: XCTestCase {
         )
         let controller = WMController(settings: settings)
 
-        let leftSnapshot = controller.layoutRefreshController.buildMonitorSnapshot(for: left)
-        let rightSnapshot = controller.layoutRefreshController.buildMonitorSnapshot(for: right)
+        let leftSnapshot = controller.layoutRefreshController.shownSnapshot(on: left)
+        let rightSnapshot = controller.layoutRefreshController.shownSnapshot(on: right)
 
         XCTAssertEqual(leftSnapshot.fullscreenLayoutFrame, left.visibleFrame)
         XCTAssertNotEqual(leftSnapshot.fullscreenLayoutFrame, leftSnapshot.workingFrame)

@@ -307,7 +307,7 @@ final class ConfigScriptDwindleReplaceTests: XCTestCase {
     func testMinimumSizesObservedBeforeDwindleCatchesUpAreChecked() async throws {
         let fixture = try await scene()
         let base = fixture.base
-        let area = base.controller.layoutRefreshController.buildMonitorSnapshot(for: display).workingFrame.size
+        let area = base.controller.layoutRefreshController.shownSnapshot(on: display).workingFrame.size
         let wanted = try swapped(try rows(fixture))
         for token in wanted.flatMap(\.members) {
             XCTAssertTrue(base.manager.setObservedSizeEvidence(ObservedSizeEvidence(minSize: area), for: token))
@@ -323,7 +323,7 @@ final class ConfigScriptDwindleReplaceTests: XCTestCase {
         let base = fixture.base
         let gaps = base.controller.settings.gaps
         (gaps.outerGapLeft, gaps.outerGapRight) = (gaps.size, gaps.size)
-        let frames = base.controller.layoutRefreshController.buildMonitorSnapshot(for: display)
+        let frames = base.controller.layoutRefreshController.shownSnapshot(on: display)
         XCTAssertTrue(base.controller.resolvedDwindleSettings(for: display).singleWindowFit.usesFullscreenLayoutFrame)
         XCTAssertGreaterThan(frames.borderSafeFillFrame.width, frames.workingFrame.width)
         let minimum = CGSize(

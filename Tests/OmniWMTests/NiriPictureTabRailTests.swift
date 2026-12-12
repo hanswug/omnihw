@@ -95,7 +95,8 @@ final class NiriPictureTabRailTests: XCTestCase {
         let controller = fixture.controller
         defer { controller.niriEdgePictures.reset() }
         let monitor = controller.layoutRefreshController.buildMonitorSnapshot(
-            for: fixture.monitor, orientation: controller.settings.monitors.effectiveOrientation(for: fixture.monitor)
+            for: fixture.workspaceId, on: fixture.monitor,
+            orientation: controller.settings.monitors.effectiveOrientation(for: fixture.monitor)
         )
         let liveFrame = display.offsetBy(dx: 0, dy: display.height / 2)
         fixture.column.edgeHiddenFrame = liveFrame
@@ -142,7 +143,7 @@ final class NiriPictureTabRailTests: XCTestCase {
         let picture = NiriEdgePictures.Picture(
             workspaceId: fixture.workspaceId,
             monitor: controller.layoutRefreshController.buildMonitorSnapshot(
-                for: fixture.monitor,
+                for: fixture.workspaceId, on: fixture.monitor,
                 orientation: controller.settings.monitors.effectiveOrientation(for: fixture.monitor)
             ),
             geometry: try XCTUnwrap(NiriEdgePictureGeometry(frame: display, displayFrame: display))
@@ -191,7 +192,8 @@ final class NiriPictureTabRailTests: XCTestCase {
         let fixture = try railFixture()
         let controller = fixture.controller
         let monitor = controller.layoutRefreshController.buildMonitorSnapshot(
-            for: fixture.monitor, orientation: controller.settings.monitors.effectiveOrientation(for: fixture.monitor)
+            for: fixture.workspaceId, on: fixture.monitor,
+            orientation: controller.settings.monitors.effectiveOrientation(for: fixture.monitor)
         )
         let active = try XCTUnwrap(fixture.engine.projectedActiveWindow(
             in: fixture.column, workspaceId: fixture.workspaceId
@@ -279,7 +281,7 @@ final class NiriPictureTabRailTests: XCTestCase {
         let controller = fixture.controller
         defer { controller.niriEdgePictures.reset() }
         let monitor = controller.layoutRefreshController.buildMonitorSnapshot(
-            for: fixture.monitor,
+            for: fixture.workspaceId, on: fixture.monitor,
             orientation: .horizontal
         )
         let active = try XCTUnwrap(fixture.engine.projectedActiveWindow(

@@ -132,7 +132,9 @@ extension WorkspaceNavigationHandler {
                 placement: placement
             )
             restoreMixedNiriWindowState(window, engine: niri, controller: controller)
-            window.constraints = controller.layoutRefreshController.destinationConstraints(for: token, on: monitor)
+            window.constraints = controller.layoutRefreshController.destinationConstraints(
+                for: token, entering: niriId, on: monitor
+            )
             dwindle.releaseConstraintsIfUntracked(token)
         }
         return true
@@ -164,7 +166,7 @@ extension WorkspaceNavigationHandler {
             to: engine
         )
         guard !engine.hasCurrentFrames(in: workspaceId) else { return nil }
-        let bootstrap = controller.layoutRefreshController.buildMonitorSnapshot(for: monitor)
+        let bootstrap = controller.layoutRefreshController.buildMonitorSnapshot(for: workspaceId, on: monitor)
         if engine.windowCount(in: workspaceId) > 0 {
             calculateMixedDwindleTarget(bootstrap, in: workspaceId, engine: engine)
         }

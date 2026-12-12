@@ -38,7 +38,7 @@ extension DwindleLayoutHandler {
         guard state.preselection != request.preselection || !candidate.matches(state.root) else { return .unchanged }
         if let refusal = memberRefusal(request, state: state, workspaceId: workspace.id, engine: engine)
             ?? focusRefusal(candidate, state: state, focused: focused)
-            ?? fitRefusal(candidate, engine: engine, monitor: monitor)
+            ?? fitRefusal(candidate, engine: engine, workspaceId: workspace.id, on: monitor)
         {
             return .refused(refusal)
         }
@@ -129,11 +129,12 @@ extension DwindleLayoutHandler {
     private func fitRefusal(
         _ candidate: borrowing DwindleLayoutSnapshot,
         engine: DwindleLayoutEngine,
-        monitor: Monitor
+        workspaceId: WorkspaceDescriptor.ID,
+        on monitor: Monitor
     ) -> DwindleTreeRefusal? {
         guard let controller else { return .busy }
         let refresh = controller.layoutRefreshController
-        let frames = refresh.buildMonitorSnapshot(for: monitor)
+        let frames = refresh.buildMonitorSnapshot(for: workspaceId, on: monitor)
         let bounds = (
             workArea: frames.workingFrame.size,
             cappedAxes: monitor.neighborAxes(among: controller.workspaceManager.monitors)
