@@ -153,40 +153,6 @@ final class ShellAwakeTests: XCTestCase {
         XCTAssertEqual(environment.releases, [1])
     }
 
-    func testTheSwitchAndStyleCommandsShareOneStateAndOnlyAnUntimedOnIsSaved() {
-        let environment = Environment()
-        let manager = environment.manager()
-        let controller = controller()
-        controller.performKeepAwake(.on, manager: manager)
-        XCTAssertTrue(manager.awake.indefinite)
-        XCTAssertTrue(controller.settings.preventSleepEnabled)
-        let minutes = 15.0
-        controller.performKeepAwake(.timed(minutes: minutes), manager: manager)
-        XCTAssertEqual(manager.awake.until, environment.now.timeIntervalSince1970 + minutes * 60)
-        XCTAssertFalse(controller.settings.preventSleepEnabled)
-        controller.setPreventSleepEnabled(controller.settings.preventSleepEnabled, manager: manager)
-        XCTAssertTrue(manager.awake.on)
-        controller.performKeepAwake(.off, manager: manager)
-        XCTAssertFalse(manager.awake.on)
-        XCTAssertFalse(controller.settings.preventSleepEnabled)
-        XCTAssertEqual(environment.releases, environment.acquisitions)
-    }
-
-    func testASavedOnIsAppliedOnceAndAnEndingTimerLeavesTheSettingOff() {
-        let environment = Environment()
-        let manager = environment.manager()
-        let controller = controller()
-        controller.setPreventSleepEnabled(true, manager: manager)
-        controller.setPreventSleepEnabled(true, manager: manager)
-        XCTAssertTrue(manager.awake.indefinite)
-        XCTAssertEqual(environment.acquisitions.count, 1)
-        controller.performKeepAwake(.timed(minutes: 1), manager: manager)
-        environment.fire(0)
-        XCTAssertFalse(manager.awake.on)
-        XCTAssertFalse(controller.settings.preventSleepEnabled)
-        XCTAssertEqual(environment.releases, environment.acquisitions)
-    }
-
     private func controller() -> WMController {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("shell-awake-\(UUID().uuidString)")
         addTeardownBlock { try? FileManager.default.removeItem(at: root) }

@@ -279,7 +279,6 @@ extension WMController {
             "bordersEnabled=\(settings.borders.enabled)",
             "workspaceBarEnabled=\(settings.workspaceBar.enabled)",
             "hiddenBarEnabled=\(settings.hiddenBar.enabled)",
-            "preventSleepEnabled=\(settings.preventSleepEnabled)",
             "worldSeq=\(workspaceManager.worldSeq)",
             "monitors=\(workspaceManager.monitors.count)",
             "workspaces=\(workspaceManager.workspaces.count)",

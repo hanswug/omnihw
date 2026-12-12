@@ -30,7 +30,6 @@ extension SettingsStore {
             monitorDwindleSettings: dwindle.monitorOverrides,
             monitorGapSettings: gaps.monitorOverrides.filter(\.hasOverrides),
             monitorBorderSettings: borders.monitorOverrides,
-            preventSleepEnabled: preventSleepEnabled,
             ipcEnabled: ipcEnabled,
             gestures: gestures.export(),
             statusBar: statusBar.export(),
@@ -55,7 +54,6 @@ extension SettingsStore {
     }
 
     func applyServiceSettings(_ export: SettingsExport) {
-        preventSleepEnabled = export.preventSleepEnabled
         ipcEnabled = export.ipcEnabled
         gestures.apply(export.gestures)
         statusBar.apply(export.statusBar)

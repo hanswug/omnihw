@@ -41,7 +41,6 @@ struct SettingsFileModel: Codable, Equatable {
         var systemHyperTrigger: SystemHyperTrigger
         var hyperKeyModifiers: HyperKeyModifiers
         var defaultLayoutType: LayoutType
-        var preventSleepEnabled: Bool
         var ipcEnabled: Bool
         var animationsEnabled: Bool
         var animationSpeed: Double?
@@ -71,7 +70,6 @@ extension SettingsFileModel.General {
             systemHyperTrigger: export.systemHyperTrigger,
             hyperKeyModifiers: export.hyperKeyModifiers,
             defaultLayoutType: export.defaultLayoutType,
-            preventSleepEnabled: export.preventSleepEnabled,
             ipcEnabled: export.ipcEnabled,
             animationsEnabled: export.animationsEnabled,
             animationSpeed: AnimationSpeed.normalized(export.animationSpeed),
@@ -228,7 +226,6 @@ extension SettingsFileModel {
             monitorDwindleSettings: monitorDwindleOverrides,
             monitorGapSettings: monitorGapOverrides,
             monitorBorderSettings: monitorBorderOverrides,
-            preventSleepEnabled: general.preventSleepEnabled,
             ipcEnabled: general.ipcEnabled,
             gestures: gesturesForExport(),
             statusBar: statusBarForExport(),

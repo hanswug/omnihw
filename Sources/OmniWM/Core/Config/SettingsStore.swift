@@ -102,10 +102,6 @@ final class SettingsStore {
         ruleSet.setScriptRules(rules, configured: appRules)
     }
 
-    var preventSleepEnabled = SettingsStore.defaultExport.preventSleepEnabled {
-        didSet { scheduleSave() }
-    }
-
     var ipcEnabled = SettingsStore.defaultExport.ipcEnabled {
         didSet { saveChange(\.ipcEnabled, from: oldValue) { onIPCEnabledChanged?($0) } }
     }

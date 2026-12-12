@@ -10,18 +10,6 @@ extension WMController {
         windowActionHandlerStorage?.invalidateOverviewDeferredActionsForServiceStop()
     }
 
-    func setPreventSleepEnabled(_ enabled: Bool, manager: SleepPreventionManager = .shared) {
-        guard enabled != manager.awake.indefinite else { return }
-        manager.perform(enabled ? .on : .off)
-    }
-
-    func performKeepAwake(_ command: ShellAwakeCommand, manager: SleepPreventionManager = .shared) {
-        manager.perform(command)
-        if settings.preventSleepEnabled != manager.awake.indefinite {
-            settings.preventSleepEnabled = manager.awake.indefinite
-        }
-    }
-
     func toggleHiddenBarPanel(on monitorId: Monitor.ID? = nil, attachment: PopupAttachment? = nil) {
         statusBarController?.dismissPanel()
         hiddenBarController.toggleDrawer(

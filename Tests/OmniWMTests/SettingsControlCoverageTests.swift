@@ -7,9 +7,7 @@ import XCTest
 
 final class SettingsControlCoverageTests: XCTestCase {
     private let outsideSettings: [String: Set<SettingsFieldID>] = [
-        "Move Mouse to Focused Window has a status-menu control; Keep Awake is set by the bar's awake widget.": [
-            .generalPreventSleepEnabled, .focusMoveMouseToFocusedWindow
-        ],
+        "Move Mouse to Focused Window has a status-menu control.": [.focusMoveMouseToFocusedWindow],
         "The hotkey master switch and scratchpad labels are file preferences.": [
             .generalHotkeysEnabled,
             .scratchpadsLabels

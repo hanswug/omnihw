@@ -44,7 +44,6 @@ struct SettingsExport: Equatable {
     var monitorGapSettings: [MonitorGapSettings]
     var monitorBorderSettings: [MonitorBorderSettings] = []
 
-    var preventSleepEnabled: Bool
     var ipcEnabled: Bool
     var gestures: Gestures
     var statusBar: StatusBar

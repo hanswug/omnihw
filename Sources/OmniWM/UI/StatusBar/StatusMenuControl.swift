@@ -8,7 +8,6 @@ import SwiftUI
 enum StatusMenuControlPreview: Equatable {
     case focusedWindow
     case workspaceBar
-    case keepAwake
     case focusMouse
     case focusEdge
     case mouseToFocused
@@ -22,7 +21,6 @@ enum StatusMenuControlPreview: Equatable {
 enum StatusMenuControl: String, CaseIterable, Identifiable {
     case bordersEnabled
     case workspaceBarEnabled
-    case preventSleepEnabled
     case focusFollowsMouse
     case focusCrossesMonitorAtEdge
     case moveMouseToFocusedWindow
@@ -42,8 +40,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "square.dashed"
         case .workspaceBarEnabled:
             "menubar.rectangle"
-        case .preventSleepEnabled:
-            "moon.zzz"
         case .focusFollowsMouse:
             "cursorarrow.motionlines"
         case .focusCrossesMonitorAtEdge:
@@ -69,8 +65,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Borders"
         case .workspaceBarEnabled:
             "Workspace Bar"
-        case .preventSleepEnabled:
-            "Keep Awake"
         case .focusFollowsMouse:
             "Focus Mouse"
         case .focusCrossesMonitorAtEdge:
@@ -96,8 +90,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Window Borders"
         case .workspaceBarEnabled:
             "Workspace Bar"
-        case .preventSleepEnabled:
-            "Keep Awake"
         case .focusFollowsMouse:
             "Focus Follows Mouse"
         case .focusCrossesMonitorAtEdge:
@@ -127,8 +119,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Shows a colored outline around the currently focused managed window. Customize its appearance in Settings."
         case .workspaceBarEnabled:
             "Shows workspaces and their windows in a clickable bar on each display. Per-display overrides can change an individual bar."
-        case .preventSleepEnabled:
-            "Prevents idle display sleep while your user session is active. Manual sleep and closing the laptop lid still work."
         case .focusFollowsMouse:
             "Focuses a managed window when the pointer enters it—no click needed. Choose whether OmniWM explicitly raises it in Settings, or hold Focus Lock to cross windows without changing focus."
         case .focusCrossesMonitorAtEdge:
@@ -154,8 +144,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             .focusedWindow
         case .workspaceBarEnabled:
             .workspaceBar
-        case .preventSleepEnabled:
-            .keepAwake
         case .focusFollowsMouse:
             .focusMouse
         case .focusCrossesMonitorAtEdge:

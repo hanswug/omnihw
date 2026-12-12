@@ -150,7 +150,6 @@ export type OmniWMSettings = {
         hotkeysEnabled: boolean?,
         hyperKeyModifiers: string?,
         ipcEnabled: boolean?,
-        preventSleepEnabled: boolean?,
         restoreReopenedAppWindows: boolean?,
         showSecureInputExplanation: boolean?,
         slideWorkspaceSwitches: boolean?,
