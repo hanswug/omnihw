@@ -46,7 +46,6 @@ struct SettingsExport: Equatable {
     var monitorBorderSettings: [MonitorBorderSettings] = []
 
     var preventSleepEnabled: Bool
-    var updateChecksEnabled: Bool
     var ipcEnabled: Bool
     var gestures: Gestures
     var statusBar: StatusBar
@@ -66,7 +65,6 @@ struct SettingsExport: Equatable {
     var clipboard: Clipboard
 
     var quakeTerminal: QuakeTerminal
-    var appTheming = AppTheming()
 
     var tabRailAppIcons = false
     var tabRailMode = TabRailMode.reserved
@@ -220,7 +218,6 @@ struct SettingsExport: Equatable {
         var windowMoveSensitivity: Double? = defaultMoveSensitivity
         var windowGestureSensitivity: Double? = defaultResizeSensitivity
         var dwindleGroupDragAcrossDisplays: DwindleGroupDrag? = .group
-        var mouseResizeModifier: ModifierChord? = .off
         var mouseWheelSensitivity: Double? = 1.0
     }
 

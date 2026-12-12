@@ -26,7 +26,6 @@ struct SettingsFileModel: Codable, Equatable {
     var commandPalette: SettingsExport.CommandPalette
     var clipboard: SettingsExport.Clipboard
     var quakeTerminal: SettingsExport.QuakeTerminal
-    var appTheming: SettingsExport.AppTheming
     var scratchpads: SettingsExport.Scratchpads
     var appearance: Appearance
     var hotkeys: [HotkeyBinding]
@@ -46,7 +45,6 @@ struct SettingsFileModel: Codable, Equatable {
         var hyperKeyModifiers: HyperKeyModifiers
         var defaultLayoutType: LayoutType
         var preventSleepEnabled: Bool
-        var updateChecksEnabled: Bool
         var ipcEnabled: Bool
         var animationsEnabled: Bool
         var animationSpeed: Double?
@@ -78,7 +76,6 @@ extension SettingsFileModel.General {
             hyperKeyModifiers: export.hyperKeyModifiers,
             defaultLayoutType: export.defaultLayoutType,
             preventSleepEnabled: export.preventSleepEnabled,
-            updateChecksEnabled: export.updateChecksEnabled,
             ipcEnabled: export.ipcEnabled,
             animationsEnabled: export.animationsEnabled,
             animationSpeed: AnimationSpeed.normalized(export.animationSpeed),
@@ -147,7 +144,6 @@ extension SettingsFileModel {
         commandPalette = try Self.decodeOptionalTable(.commandPalette, from: container) ?? .init()
         clipboard = try container.decode(SettingsExport.Clipboard.self, forKey: .clipboard)
         quakeTerminal = try container.decode(SettingsExport.QuakeTerminal.self, forKey: .quakeTerminal)
-        appTheming = try Self.decodeOptionalTable(.appTheming, from: container) ?? .init()
         scratchpads = try container.decode(SettingsExport.Scratchpads.self, forKey: .scratchpads)
         appearance = try container.decode(Appearance.self, forKey: .appearance)
         hotkeys = try Self.decodeHotkeys(from: container)
@@ -213,7 +209,6 @@ extension SettingsFileModel {
         monitorGapOverrides = export.monitorGapSettings
         monitorBorderOverrides = export.monitorBorderSettings
         shellPermissions = export.shellPermissions
-        appTheming = export.appTheming
     }
 
     func toSettingsExport() -> SettingsExport {
@@ -246,7 +241,6 @@ extension SettingsFileModel {
             monitorGapSettings: monitorGapOverrides,
             monitorBorderSettings: monitorBorderOverrides,
             preventSleepEnabled: general.preventSleepEnabled,
-            updateChecksEnabled: general.updateChecksEnabled,
             ipcEnabled: general.ipcEnabled,
             gestures: gesturesForExport(),
             statusBar: statusBarForExport(),
@@ -261,7 +255,6 @@ extension SettingsFileModel {
             commandPalette: commandPalette,
             clipboard: clipboard,
             quakeTerminal: quakeTerminal,
-            appTheming: appTheming,
             shellPermissions: shellPermissions
         )
         general.applyWorkspaceBehavior(to: &export)
@@ -333,7 +326,6 @@ extension SettingsFileModel {
         gestures.windowGestureSensitivity = gestures.windowGestureSensitivity ?? SettingsExport.Gestures
             .defaultResizeSensitivity
         gestures.dwindleGroupDragAcrossDisplays = gestures.dwindleGroupDragAcrossDisplays ?? .group
-        gestures.mouseResizeModifier = gestures.mouseResizeModifier ?? .off
         return gestures
     }
 }

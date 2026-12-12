@@ -292,13 +292,6 @@ extension WMController {
         )
     }
 
-    func checkCommunityUpdates(runtimeState: RuntimeStateStore) async {
-        await CommunityCatalogService.shared.checkAutomatically(
-            configuration: workspaceBarManager.shellConfiguration, runtimeState: runtimeState,
-            fetches: settings.updateChecksEnabled
-        )
-    }
-
     func openMenuAnywhere() {
         windowActionHandler.openMenuAnywhere()
     }

@@ -112,6 +112,7 @@ enum SettingsTOMLImport {
     private static func retireSettings(in settings: inout [String: TOMLNode], report: inout TOMLImportReport) {
         let retiredFields: [(String, [String])] = [
             ("appearance", ["mode"]),
+            ("general", ["updateChecksEnabled"]),
             ("gestures", [
                 "mouseMoveModifierKey", "mouseResizeModifierKey", "resizePreviewStyle",
                 "adoptNativeResize", "adoptNativeMoveAcrossDisplays"
@@ -120,8 +121,7 @@ enum SettingsTOMLImport {
                 "niri",
                 ["macOSFusion", "macOSFusionModifier", "naturalWindowDrag", "naturalWindowDragModifier", "edgePeek"]
             ),
-            ("commandPalette", ["modifier"]),
-            ("appTheming", ["herdr"])
+            ("commandPalette", ["modifier"])
         ]
         for (section, keys) in retiredFields {
             guard case var .table(fields) = settings[section] else { continue }
@@ -139,27 +139,14 @@ enum SettingsTOMLImport {
             }
             settings["monitorNiriOverrides"] = .array(overrides)
         }
-        disableHerdrReloads(in: &settings, report: &report)
+        if settings.removeValue(forKey: "appTheming") != nil {
+            report.retired.append("appTheming was retired and was left in the original file.")
+        }
     }
 
     private static func noteRetired(_ key: String, in parent: String, report: inout TOMLImportReport) {
         let path = TOMLImport.path(key, in: parent)
         report.retired.append("\(path) was retired and was left in the original file.")
-    }
-
-    private static func disableHerdrReloads(
-        in settings: inout [String: TOMLNode], report: inout TOMLImportReport
-    ) {
-        guard case var .table(theming) = settings["appTheming"],
-              case var .array(custom) = theming["custom"] else { return }
-        for index in custom.indices {
-            guard case var .table(fields) = custom[index], fields["reload"] == .string("herdr") else { continue }
-            fields["reload"] = .string(AppThemeCustomReload.none.rawValue)
-            report.retired.append("appTheming.custom[\(index)].reload used Herdr, so the reload was disabled.")
-            custom[index] = .table(fields)
-        }
-        theming["custom"] = .array(custom)
-        settings["appTheming"] = .table(theming)
     }
 
     private static func originalRoutingPath(_ path: String) -> String {

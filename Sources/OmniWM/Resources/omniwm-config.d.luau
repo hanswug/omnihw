@@ -21,27 +21,6 @@ export type OmniWMSettings = {
         titleRegex: string?,
         titleSubstring: string?,
     } }?,
-    appTheming: {
-        custom: { {
-            darkTemplate: string?,
-            enabled: boolean?,
-            id: string?,
-            name: string?,
-            output: string?,
-            reload: ("none" | "ghostty" | "kitty")?,
-            template: string?,
-        } }?,
-        ghostty: {
-            enabled: boolean?,
-        }?,
-        kitty: {
-            enabled: boolean?,
-        }?,
-        neovim: {
-            enabled: boolean?,
-        }?,
-        terminalColors: ("palette" | "standard")?,
-    }?,
     appearance: {
         tabRailAppIcons: boolean?,
         tabRailMode: ("reserved" | "overlay" | "hidden")?,
@@ -187,7 +166,6 @@ export type OmniWMSettings = {
         showSecureInputExplanation: boolean?,
         slideWorkspaceSwitches: boolean?,
         systemHyperTrigger: string?,
-        updateChecksEnabled: boolean?,
         workspaceAutoBackAndForth: boolean?,
         workspaceSwitchWrapAround: boolean?,
     }?,
@@ -195,7 +173,6 @@ export type OmniWMSettings = {
         dwindleGroupDragAcrossDisplays: ("group" | "window")?,
         fingerCount: number?,
         invertDirection: boolean?,
-        mouseResizeModifier: ("off" | "option" | "control" | "command" | "shift" | "controlOption" | "optionCommand" | "optionShift" | "controlCommand" | "controlShift" | "commandShift" | "controlOptionCommand" | "controlOptionShift" | "optionCommandShift" | "controlCommandShift" | "controlOptionCommandShift")?,
         mouseWheelSensitivity: number?,
         overviewGestureEnabled: boolean?,
         overviewGestureFingerCount: number?,

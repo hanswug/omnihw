@@ -2,19 +2,11 @@
 // Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
 
 enum SettingsFieldID: String, CaseIterable {
-    case appRules, appTheming, appearance, borders, clipboard, commandPalette, dwindle, focus, gaps, general, gestures
-    case hiddenBar, hotkeys, island, keyboardModes, launcher, monitorBarOverrides, monitorBorderOverrides
-    case monitorDwindleOverrides, monitorGapOverrides, monitorNiriOverrides, monitorOrientationOverrides, monitors
-    case mouseWarp, niri, overview, quakeTerminal, routing, scratchpads, shellPermissions, statusBar, statusMenu
-    case windowSwitcher, workspaceBar, workspaces
-    case appThemingCustom = "appTheming.custom"
-    case appThemingGhostty = "appTheming.ghostty"
-    case appThemingGhosttyEnabled = "appTheming.ghostty.enabled"
-    case appThemingKitty = "appTheming.kitty"
-    case appThemingKittyEnabled = "appTheming.kitty.enabled"
-    case appThemingNeovim = "appTheming.neovim"
-    case appThemingNeovimEnabled = "appTheming.neovim.enabled"
-    case appThemingTerminalColors = "appTheming.terminalColors"
+    case appRules, appearance, borders, clipboard, commandPalette, dwindle, focus, gaps, general, gestures, hiddenBar
+    case hotkeys, island, keyboardModes, launcher, monitorBarOverrides, monitorBorderOverrides, monitorDwindleOverrides
+    case monitorGapOverrides, monitorNiriOverrides, monitorOrientationOverrides, monitors, mouseWarp, niri, overview
+    case quakeTerminal, routing, scratchpads, shellPermissions, statusBar, statusMenu, windowSwitcher, workspaceBar
+    case workspaces
     case appearanceTabRailAppIcons = "appearance.tabRailAppIcons"
     case appearanceTabRailMode = "appearance.tabRailMode"
     case bordersAboveWindows = "borders.aboveWindows"
@@ -90,13 +82,11 @@ enum SettingsFieldID: String, CaseIterable {
     case generalShowSecureInputExplanation = "general.showSecureInputExplanation"
     case generalSlideWorkspaceSwitches = "general.slideWorkspaceSwitches"
     case generalSystemHyperTrigger = "general.systemHyperTrigger"
-    case generalUpdateChecksEnabled = "general.updateChecksEnabled"
     case generalWorkspaceAutoBackAndForth = "general.workspaceAutoBackAndForth"
     case generalWorkspaceSwitchWrapAround = "general.workspaceSwitchWrapAround"
     case gesturesDwindleGroupDragAcrossDisplays = "gestures.dwindleGroupDragAcrossDisplays"
     case gesturesFingerCount = "gestures.fingerCount"
     case gesturesInvertDirection = "gestures.invertDirection"
-    case gesturesMouseResizeModifier = "gestures.mouseResizeModifier"
     case gesturesMouseWheelSensitivity = "gestures.mouseWheelSensitivity"
     case gesturesOverviewGestureEnabled = "gestures.overviewGestureEnabled"
     case gesturesOverviewGestureFingerCount = "gestures.overviewGestureFingerCount"

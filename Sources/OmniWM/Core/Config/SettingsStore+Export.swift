@@ -32,7 +32,6 @@ extension SettingsStore {
             monitorGapSettings: gaps.monitorOverrides.filter(\.hasOverrides),
             monitorBorderSettings: borders.monitorOverrides,
             preventSleepEnabled: preventSleepEnabled,
-            updateChecksEnabled: updateChecksEnabled,
             ipcEnabled: ipcEnabled,
             gestures: gestures.export(),
             statusBar: statusBar.export(),
@@ -47,7 +46,6 @@ extension SettingsStore {
             commandPalette: commandPalette.export(),
             clipboard: clipboard.export(),
             quakeTerminal: quakeTerminal.export(),
-            appTheming: appTheming.export(),
             shellPermissions: shellPermissions.export()
         )
         workspaces.exportBehavior(into: &export)
@@ -62,7 +60,6 @@ extension SettingsStore {
 
     func applyServiceSettings(_ export: SettingsExport) {
         preventSleepEnabled = export.preventSleepEnabled
-        updateChecksEnabled = export.updateChecksEnabled
         ipcEnabled = export.ipcEnabled
         gestures.apply(export.gestures)
         statusBar.apply(export.statusBar)
@@ -82,6 +79,5 @@ extension SettingsStore {
         tabRailAppIcons = export.tabRailAppIcons
         tabRailMode = export.tabRailMode
         shellPermissions.apply(export.shellPermissions)
-        appTheming.apply(export.appTheming)
     }
 }

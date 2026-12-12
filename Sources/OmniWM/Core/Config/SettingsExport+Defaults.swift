@@ -38,7 +38,6 @@ extension SettingsExport {
             monitorDwindleSettings: [],
             monitorGapSettings: [],
             preventSleepEnabled: false,
-            updateChecksEnabled: true,
             ipcEnabled: false,
             gestures: Gestures.defaults(),
             statusBar: StatusBar.defaults(),

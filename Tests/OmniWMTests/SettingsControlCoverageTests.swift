@@ -7,15 +7,11 @@ import XCTest
 
 final class SettingsControlCoverageTests: XCTestCase {
     private let outsideSettings: [String: Set<SettingsFieldID>] = [
-        "OmniHW dead keys: still accepted, no control, until they leave the schema.": [
-            .generalUpdateChecksEnabled, .gesturesMouseResizeModifier, .appThemingCustom,
-            .appThemingGhosttyEnabled, .appThemingKittyEnabled, .appThemingNeovimEnabled, .appThemingTerminalColors
-        ],
         "Clipboard history is enabled from the command palette.": [.clipboardHistoryEnabled],
         "Clipboard retention and type filters are edited in the file.": [
             .clipboardIgnoredTypes, .clipboardMaxItemBytes, .clipboardMaxItems, .clipboardMaxTotalBytes
         ],
-        "Move Mouse to Focused Window has a status-menu control; Keep Awake is an OmniHW dead key.": [
+        "Move Mouse to Focused Window has a status-menu control; Keep Awake is set by the bar's awake widget.": [
             .generalPreventSleepEnabled, .focusMoveMouseToFocusedWindow
         ],
         "The hotkey master switch and scratchpad labels are file preferences.": [

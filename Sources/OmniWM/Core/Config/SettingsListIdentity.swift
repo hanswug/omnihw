@@ -28,7 +28,6 @@ enum SettingsListIdentity {
         switch path {
         case ["appRules"]: namespace = 1
         case ["launcher", "entries"]: namespace = 2
-        case ["appTheming", "custom"]: namespace = 3
         default: return rows
         }
         guard rows.contains(where: { $0["id"] == nil }) else { return rows }
@@ -94,7 +93,6 @@ enum SettingsListIdentity {
     static func key(for row: SettingsLuauValue, in path: [String]) -> SettingsLuauValue {
         if case let .string(id) = row["id"] {
             if path == ["hotkeys"] { return .string(HotkeyBindingRegistry.canonicalizeSavedID(id)) }
-            if path == ["appTheming", "custom"] { return .string(id) }
             return .string(UUID(uuidString: id)?.uuidString ?? id)
         }
         if path == ["monitorOrientationOverrides"] || (path.first == "routing" && path.last == "monitors") {

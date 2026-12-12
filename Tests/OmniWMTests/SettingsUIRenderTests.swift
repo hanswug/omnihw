@@ -651,7 +651,6 @@ import XCTest
             switch section {
             case .general: "Start at Login"
             case .appearance: "App Appearance"
-            case .appTheming: "Apply Now"
             case .styles: "Bar Widgets"
             case .menuBar: "Show Workspace"
             case .network: "Built-in Services"
