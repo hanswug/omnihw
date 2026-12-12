@@ -8,7 +8,9 @@ import XCTest
 
 final class OmniWMStoragePathsTests: XCTestCase {
     func testTheIPCSocketLivesInOmniHWsOwnSupportFolder() throws {
-        try XCTSkipIf(getenv(IPCSocketPath.environmentKey) != nil, "the socket override is set")
+        let override = getenv(IPCSocketPath.environmentKey).map { String(cString: $0) }
+        unsetenv(IPCSocketPath.environmentKey)
+        defer { if let override { setenv(IPCSocketPath.environmentKey, override, 1) } }
         let socket = URL(fileURLWithPath: IPCSocketPath.resolvedPath())
         XCTAssertEqual(socket.deletingLastPathComponent().lastPathComponent, "com.hanswug.OmniHW")
         XCTAssertEqual(socket.deletingLastPathComponent().deletingLastPathComponent(), URL.applicationSupportDirectory)
