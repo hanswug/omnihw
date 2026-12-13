@@ -56,15 +56,15 @@ struct IPCCommandArgumentSource {
         return value
     }
 
-    func switchState() throws(IPCCommandRequestConstructionError) -> Bool {
-        guard values.count == 1, case let .switchState(value) = values[0] else {
+    func dimmingDirection() throws(IPCCommandRequestConstructionError) -> IPCInactiveDimmingDirection {
+        guard values.count == 1, case let .dimmingDirection(value) = values[0] else {
             throw .invalidArgumentType
         }
         return value
     }
 
-    func dimmingDirection() throws(IPCCommandRequestConstructionError) -> IPCInactiveDimmingDirection {
-        guard values.count == 1, case let .dimmingDirection(value) = values[0] else {
+    func focusFeedbackMode() throws(IPCCommandRequestConstructionError) -> IPCFocusFeedbackMode {
+        guard values.count == 1, case let .focusFeedbackMode(value) = values[0] else {
             throw .invalidArgumentType
         }
         return value

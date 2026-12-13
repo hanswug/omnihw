@@ -23,7 +23,7 @@ final class NiriFullscreenOuterGapsTests: XCTestCase {
         controller.settings.gaps.outerGapTop = outerGap
         controller.settings.gaps.outerGapBottom = outerGap
         controller.settings.gaps.fullscreenUsesOuterGaps = true
-        controller.settings.borders.enabled = bordersEnabled
+        controller.settings.borders.focusFeedback = bordersEnabled ? .border : .off
         controller.settings.borders.width = 8
         let monitor = Monitor(
             id: .init(displayId: 92), displayId: 92,

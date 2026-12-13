@@ -2,6 +2,7 @@
 // Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
 
 import Foundation
+import OmniWMAutomation
 import OmniWMIPC
 
 struct SettingsExport: Equatable {
@@ -173,7 +174,7 @@ struct SettingsExport: Equatable {
     }
 
     struct Borders: Codable, Equatable {
-        var enabled: Bool
+        var focusFeedback: IPCFocusFeedbackMode
         var width: Double
         var color: SettingsColor
         var darkColor: SettingsColor?

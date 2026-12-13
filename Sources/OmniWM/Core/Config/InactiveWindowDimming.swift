@@ -7,9 +7,8 @@ import OmniWMAutomation
 
 struct InactiveWindowDimming: Codable, Equatable, Sendable {
     static let strengthRange = IPCInactiveDimmingStrength.range
-    static let `default` = InactiveWindowDimming(enabled: false, direction: .dark, strength: 0.05)
+    static let `default` = InactiveWindowDimming(direction: .dark, strength: 0.05)
 
-    var enabled: Bool
     var direction: IPCInactiveDimmingDirection
     var strength: Double
 
@@ -98,14 +97,22 @@ struct InactiveDimmingConfiguration: Equatable {
     var level: Float = 0
     var monitorOverrides: [MonitorBorderSettings] = []
 
-    init(dimming: InactiveWindowDimming = .default, monitorOverrides: [MonitorBorderSettings] = []) {
-        enabled = dimming.enabled
+    init(
+        enabled: Bool = false,
+        dimming: InactiveWindowDimming = .default,
+        monitorOverrides: [MonitorBorderSettings] = []
+    ) {
+        self.enabled = enabled
         level = dimming.brightnessLevel
         self.monitorOverrides = monitorOverrides
     }
 
     @MainActor init(_ borders: BorderSettings) {
-        self.init(dimming: borders.inactiveWindowDimming, monitorOverrides: borders.monitorOverrides)
+        self.init(
+            enabled: borders.focusFeedback == .dim,
+            dimming: borders.inactiveWindowDimming,
+            monitorOverrides: borders.monitorOverrides
+        )
     }
 
     var dimsAnyDisplay: Bool {

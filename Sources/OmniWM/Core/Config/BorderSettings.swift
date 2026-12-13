@@ -2,18 +2,23 @@
 // Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
 
 import Observation
+import OmniWMAutomation
 
 @MainActor @Observable
 final class BorderSettings {
     private nonisolated static let defaults = SettingsExport.Borders.defaults()
     @ObservationIgnored var onChange: (() -> Void)?
 
-    var enabled = BorderSettings.defaults.enabled {
+    var focusFeedback = BorderSettings.defaults.focusFeedback {
         didSet { onChange?() }
     }
 
-    var enabledUntracked: Bool {
-        _enabled
+    var showsBorders: Bool {
+        focusFeedback == .border
+    }
+
+    var showsBordersUntracked: Bool {
+        _focusFeedback == .border
     }
 
     var width = BorderSettings.defaults.width {
@@ -69,7 +74,7 @@ final class BorderSettings {
 
     func export() -> SettingsExport.Borders {
         SettingsExport.Borders(
-            enabled: enabled,
+            focusFeedback: focusFeedback,
             width: width,
             color: color,
             darkColor: darkColor,
@@ -83,7 +88,7 @@ final class BorderSettings {
     }
 
     func apply(_ values: SettingsExport.Borders) {
-        enabled = values.enabled
+        focusFeedback = values.focusFeedback
         width = Self.validatedWidth(values.width)
         if Self.isFinite(values.color) {
             color = Self.validatedColor(values.color)

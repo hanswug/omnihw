@@ -819,7 +819,7 @@ final class TrackpadWindowGestureTests: XCTestCase {
         controller.settings.gaps.outerGapRight = 0
         controller.settings.gaps.outerGapTop = 0
         controller.settings.gaps.outerGapBottom = 0
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.workspaceManager.applySettings()
         let frame = fixture.monitor.frame
         let width = frame.width / 2

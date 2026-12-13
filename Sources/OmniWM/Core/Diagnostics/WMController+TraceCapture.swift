@@ -276,7 +276,7 @@ extension WMController {
             "windowMoveEnabled=\(settings.gestures.windowMoveEnabled)",
             "windowResizeEnabled=\(settings.gestures.windowResizeEnabled)",
             "mouseWarpEnabled=\(settings.pointer.enabled)",
-            "bordersEnabled=\(settings.borders.enabled)",
+            "focusFeedback=\(settings.borders.focusFeedback.rawValue)",
             "workspaceBarEnabled=\(settings.workspaceBar.enabled)",
             "hiddenBarEnabled=\(settings.hiddenBar.enabled)",
             "worldSeq=\(workspaceManager.worldSeq)",

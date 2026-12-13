@@ -128,7 +128,7 @@ final class SurfaceReconciler {
     }
 
     func reconcileAnimationTick() {
-        guard let controller, controller.settings.borders.enabled else { return }
+        guard let controller, controller.settings.borders.showsBorders else { return }
         let world = WorldView(controller: controller)
         let desiredBorder = world.hasStartedServices
             ? SurfaceDerivation.deriveAnimationBorder(world: world, previous: appliedScene.border)
@@ -351,7 +351,7 @@ extension SurfaceReconciler {
 extension SurfaceReconciler {
     func fadeFocusBorder(afterSwitchTo workspaceId: WorkspaceDescriptor.ID) {
         guard let controller, controller.settings.workspaces.focusBorderFadeIn,
-              controller.motionPolicy.animationsEnabled, controller.settings.borders.enabled
+              controller.motionPolicy.animationsEnabled, controller.settings.borders.showsBorders
         else { return }
         armWorkspaceBorderFade(afterSwitchTo: workspaceId, on: controller)
     }

@@ -487,7 +487,7 @@ final class NiriPageFillTests: XCTestCase {
             ),
             autosaveEnabled: false
         )
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         settings.gaps.size = Double(gap)
         settings.niri.visibleContainerCount = visibleCount

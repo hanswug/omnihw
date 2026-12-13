@@ -268,7 +268,7 @@ extension ShellRoomLayoutTests {
             runtimeState: RuntimeStateStore(directory: root.appendingPathComponent("state"), deferSaves: false),
             autosaveEnabled: false
         )
-        settings.borders.enabled = borders
+        settings.borders.focusFeedback = borders ? .border : .off
         settings.island.enabled = true
         settings.workspaceBar.enabled = true
         settings.workspaceBar.reserveLayoutSpace = false

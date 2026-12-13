@@ -80,7 +80,7 @@ final class HostedChildPresentationTests: XCTestCase {
         let sheet = try XCTUnwrap(fixture.sheet)
         let controller = fixture.base.controller
         let manager = fixture.base.world
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         let frame = fixture.base.management.centeredFrame(on: fixture.base.management.sourceMonitor)
         let config = BorderConfig.from(settings: controller.settings, isDark: controller.borderUsesDarkAppearance)
         var liveQueries: [Int] = []

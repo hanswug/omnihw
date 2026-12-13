@@ -176,8 +176,8 @@ def command():
                 transformed.append(line)
                 continue
             parameters = dict((part.strip().split(': ', 1) for part in found.group(1).split(',')))
-            types = {'direction': 'IPCDirection', 'layout': 'IPCWorkspaceLayout', 'paletteMode': 'IPCCommandPaletteMode', 'sizeChange': 'IPCSizeChange', 'resizeOperation': 'IPCResizeOperation', 'axis': 'IPCResizeAxis', 'operation': 'IPCResizeOperation', 'workspaceNumber': 'Int', 'enabled': 'Bool', 'dimmingDirection': 'IPCInactiveDimmingDirection', 'strength': 'Double'}
-            names = {'paletteMode': 'mode', 'sizeChange': 'change', 'resizeOperation': 'operation', 'dimmingDirection': 'direction'}
+            types = {'direction': 'IPCDirection', 'layout': 'IPCWorkspaceLayout', 'paletteMode': 'IPCCommandPaletteMode', 'sizeChange': 'IPCSizeChange', 'resizeOperation': 'IPCResizeOperation', 'axis': 'IPCResizeAxis', 'operation': 'IPCResizeOperation', 'workspaceNumber': 'Int', 'enabled': 'Bool', 'dimmingDirection': 'IPCInactiveDimmingDirection', 'focusFeedbackMode': 'IPCFocusFeedbackMode', 'strength': 'Double'}
+            names = {'paletteMode': 'mode', 'sizeChange': 'change', 'resizeOperation': 'operation', 'dimmingDirection': 'direction', 'focusFeedbackMode': 'mode'}
             if 'integer' in parameters:
                 fields = {parameters['field'].removeprefix('.'): field(parameters['integer'], 'Int')}
             else:

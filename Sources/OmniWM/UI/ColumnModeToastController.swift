@@ -2,6 +2,7 @@
 // Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
 
 import AppKit
+import OmniWMAutomation
 import SwiftUI
 
 @MainActor
@@ -14,17 +15,20 @@ final class ColumnModeToastController {
     enum Message: Equatable {
         case columnMode(isTabbed: Bool)
         case overflowUndone(columnId: NodeId, window: WindowToken?)
+        case focusFeedback(IPCFocusFeedbackMode)
 
         var displayDuration: Duration {
             switch self {
-            case .columnMode: .milliseconds(1500)
+            case .columnMode,
+                 .focusFeedback: .milliseconds(1500)
             case .overflowUndone: .milliseconds(4000)
             }
         }
 
         var followed: (columnId: NodeId, window: WindowToken?)? {
             switch self {
-            case .columnMode: nil
+            case .columnMode,
+                 .focusFeedback: nil
             case let .overflowUndone(columnId, window): (columnId, window)
             }
         }
@@ -191,6 +195,7 @@ struct ColumnModeToastView: View {
         switch message {
         case let .columnMode(isTabbed): isTabbed ? "Tabbed mode on" : "Tabbed mode off"
         case .overflowUndone: "Not enough room for these windows, so the change was undone."
+        case let .focusFeedback(mode): "Focus feedback: \(mode.displayName)"
         }
     }
 

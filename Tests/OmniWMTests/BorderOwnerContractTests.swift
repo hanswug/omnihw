@@ -45,9 +45,9 @@ final class BorderOwnerContractTests: XCTestCase {
         let originalData = try Data(contentsOf: settings.settingsFileURL)
         let changes = Mutex<[String]>([])
         withObservationTracking {
-            _ = settings.borders.enabled
+            _ = settings.borders.focusFeedback
         } onChange: {
-            changes.withLock { $0.append("enabled") }
+            changes.withLock { $0.append("focusFeedback") }
         }
         withObservationTracking {
             _ = settings.borders.width
@@ -61,19 +61,19 @@ final class BorderOwnerContractTests: XCTestCase {
         }
         var desired = settings.toExport()
         desired.borders = SettingsExport.Borders(
-            enabled: false,
+            focusFeedback: .off,
             width: 99,
             color: SettingsColor(red: -2, green: 3, blue: 0.25, alpha: 0.75)
         )
 
         settings.applyExport(desired)
 
-        XCTAssertEqual(changes.withLock { $0 }, ["enabled", "width", "color"])
-        XCTAssertFalse(settings.borders.enabled)
+        XCTAssertEqual(changes.withLock { $0 }, ["focusFeedback", "width", "color"])
+        XCTAssertEqual(settings.borders.focusFeedback, .off)
         XCTAssertEqual(settings.borders.width, 12)
         XCTAssertEqual(settings.borders.color, SettingsColor(red: 0, green: 1, blue: 0.25, alpha: 0.75))
         XCTAssertEqual(try Data(contentsOf: settings.settingsFileURL), originalData)
-        settings.borders.enabled = true
+        settings.borders.focusFeedback = .border
         let saved = try SettingsLuauDocument(Data(contentsOf: settings.settingsFileURL)).export
         XCTAssertEqual(saved, settings.toExport())
     }

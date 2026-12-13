@@ -1031,7 +1031,7 @@ final class EventIntakeReplayTests: XCTestCase {
         let zeroWorld = WorldView(controller: controller, liveBoundsProvider: { _ in .zero })
         XCTAssertNil(SurfaceDerivation.deriveBorder(world: zeroWorld))
 
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         let disabledWorld = WorldView(controller: controller, liveBoundsProvider: { _ in frame })
         XCTAssertNil(SurfaceDerivation.deriveBorder(world: disabledWorld))
     }

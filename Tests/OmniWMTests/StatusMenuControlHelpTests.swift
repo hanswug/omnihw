@@ -409,12 +409,17 @@ final class StatusMenuControlHelpTests: XCTestCase {
             XCTAssertEqual(fixture.model.toggleTiles.last?.control, control)
             let tile = try XCTUnwrap(fixture.model.toggleTiles.last)
 
-            XCTAssertEqual(tile.isOn.wrappedValue, InactiveWindowDimming.default.enabled)
+            let bordersTile = try XCTUnwrap(fixture.model.toggleTiles.first { $0.control == .bordersEnabled })
+            XCTAssertEqual(tile.isOn.wrappedValue, settings.borders.focusFeedback == .dim)
             tile.isOn.wrappedValue = true
-            XCTAssertTrue(settings.borders.inactiveWindowDimming.enabled)
+            XCTAssertEqual(settings.borders.focusFeedback, .dim)
             XCTAssertTrue(tile.isOn.wrappedValue)
-            tile.isOn.wrappedValue = false
-            XCTAssertFalse(settings.borders.inactiveWindowDimming.enabled)
+            XCTAssertFalse(bordersTile.isOn.wrappedValue)
+            bordersTile.isOn.wrappedValue = true
+            XCTAssertEqual(settings.borders.focusFeedback, .border)
+            XCTAssertFalse(tile.isOn.wrappedValue)
+            bordersTile.isOn.wrappedValue = false
+            XCTAssertEqual(settings.borders.focusFeedback, .off)
         }
     }
 

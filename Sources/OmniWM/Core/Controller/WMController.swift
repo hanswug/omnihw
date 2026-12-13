@@ -270,7 +270,7 @@ final class WMController {
         self.settings = settings
         presentationShortcutCache = PresentationShortcutCache(bindings: settings.hotkeyBindings)
         appliedBorderLayoutConfig = BorderLayoutConfig(
-            enabled: settings.borders.enabled,
+            enabled: settings.borders.showsBorders,
             width: CGFloat(settings.borders.width)
         )
         self.workspaceBarIconResolver = workspaceBarIconResolver
@@ -368,7 +368,7 @@ extension WMController {
 
     func borderSettingsChanged() {
         let current = BorderLayoutConfig(
-            enabled: settings.borders.enabled,
+            enabled: settings.borders.showsBorders,
             width: CGFloat(settings.borders.width)
         )
         applySurfaceBorderSettings(bordersEnabled: current.enabled)

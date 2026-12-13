@@ -36,7 +36,8 @@ final class PresentationActionContractTests: XCTestCase {
     func testPresentationRegistrationKeepsInterleavedWorkspaceLayoutOrder() {
         let expectedTail = [
             "toggleWorkspaceBarVisibility", "toggleHiddenBarPanel", "toggleQuakeTerminal",
-            "toggleWorkspaceLayout", "toggleOverview", "toggleSystemStats", "cycleWorkspacePadding"
+            "toggleWorkspaceLayout", "toggleOverview", "toggleSystemStats", "cycleWorkspacePadding",
+            "cycleFocusFeedback"
         ]
         XCTAssertEqual(Array(ActionCatalog.allSpecs().suffix(expectedTail.count).map(\.id)), expectedTail)
         XCTAssertEqual(

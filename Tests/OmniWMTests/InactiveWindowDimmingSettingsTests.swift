@@ -4,6 +4,7 @@
 import CoreGraphics
 import Foundation
 @testable import OmniWM
+import OmniWMAutomation
 import XCTest
 
 @MainActor
@@ -21,14 +22,34 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
         )
     }
 
-    func testDimmingDefaultsOffTowardDarkAndRoundTripsThroughLuau() throws {
+    func testFocusFeedbackDefaultsToBorderAndEveryModeRoundTripsThroughLuau() throws {
+        XCTAssertEqual(SettingsExport.defaults().borders.focusFeedback, .border)
+        for mode in IPCFocusFeedbackMode.allCases {
+            var export = SettingsExport.defaults()
+            export.borders.focusFeedback = mode
+            let data = try SettingsLuauDocument.initialSource(export)
+            XCTAssertEqual(try SettingsLuauFixture.decode(data).borders.focusFeedback, mode)
+        }
+    }
+
+    func testTheRetiredEnabledFlagsAreRejected() throws {
+        for path in [["borders", "enabled"], ["borders", "inactiveWindowDimming", "enabled"]] {
+            var root = try SettingsLuauValue.record(SettingsLuauFixture.fields())
+            if path.count == 3 {
+                root.set(.record(["enabled": .boolean(true)]), at: path.dropLast())
+            } else {
+                root.set(.boolean(true), at: path[...])
+            }
+            guard case let .record(fields) = root else { return XCTFail("Expected a settings record") }
+            XCTAssertThrowsError(try SettingsLuauFixture.decode(SettingsLuauFixture.source(fields)), "\(path)")
+        }
+    }
+
+    func testDimmingDefaultsTowardDarkAndRoundTripsThroughLuau() throws {
         let defaults = try XCTUnwrap(SettingsExport.defaults().borders.inactiveWindowDimming)
-        XCTAssertFalse(defaults.enabled)
         XCTAssertEqual(defaults.direction, .dark)
         var export = SettingsExport.defaults()
-        let custom = InactiveWindowDimming(
-            enabled: true, direction: .light, strength: InactiveWindowDimming.strengthRange.upperBound
-        )
+        let custom = InactiveWindowDimming(direction: .light, strength: InactiveWindowDimming.strengthRange.upperBound)
         export.borders.inactiveWindowDimming = custom
 
         let data = try SettingsLuauDocument.initialSource(export)
@@ -39,7 +60,10 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
 
     func testPartialDimmingTableTakesTheOtherValuesFromDefaults() throws {
         var root = try SettingsLuauValue.record(SettingsLuauFixture.fields())
-        root.set(.record(["enabled": .boolean(true)]), at: ["borders", "inactiveWindowDimming"][...])
+        root.set(
+            .record(["direction": .string(IPCInactiveDimmingDirection.light.rawValue)]),
+            at: ["borders", "inactiveWindowDimming"][...]
+        )
         guard case let .record(fields) = root else { return XCTFail("Expected a settings record") }
 
         let decoded = try XCTUnwrap(
@@ -47,7 +71,7 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
         )
 
         var expected = InactiveWindowDimming.default
-        expected.enabled = true
+        expected.direction = .light
         XCTAssertEqual(decoded, expected)
     }
 
@@ -105,9 +129,9 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
     func testDisplayOverridesResolvePerDisplay() {
         let excluded = monitor(916_001)
         let other = monitor(916_002)
-        var enabled = InactiveWindowDimming.default
-        enabled.enabled = true
+        let enabled = InactiveWindowDimming.default
         let exclusion = InactiveDimmingConfiguration(
+            enabled: true,
             dimming: enabled,
             monitorOverrides: [MonitorBorderSettings(
                 monitorName: excluded.name, monitorDisplayUUID: excluded.displayUUID, inactiveWindowDimming: false
@@ -125,20 +149,20 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
         XCTAssertFalse(globalOff.dims(on: excluded))
         XCTAssertFalse(globalOff.dimsAnyDisplay)
 
-        let globalOn = InactiveDimmingConfiguration(dimming: enabled, monitorOverrides: included)
+        let globalOn = InactiveDimmingConfiguration(enabled: true, dimming: enabled, monitorOverrides: included)
         XCTAssertTrue(globalOn.dims(on: other))
         XCTAssertTrue(globalOn.dims(on: excluded))
         XCTAssertTrue(globalOn.dimsAnyDisplay)
 
         var transparent = enabled
         transparent.strength = InactiveWindowDimming.strengthRange.lowerBound
-        XCTAssertFalse(InactiveDimmingConfiguration(dimming: transparent).dimsAnyDisplay)
+        XCTAssertFalse(InactiveDimmingConfiguration(enabled: true, dimming: transparent).dimsAnyDisplay)
         XCTAssertFalse(InactiveDimmingConfiguration(dimming: .default).dimsAnyDisplay)
     }
 
     func testDisplaySwitchStoresOnlyAnExclusionAndForgetsItWhenTurnedBackOn() throws {
         let borders = BorderSettings()
-        borders.inactiveWindowDimming.enabled = true
+        borders.focusFeedback = .dim
         let connected = monitor(916_001)
         let display = MonitorOverrideTarget.connected(connected)
         XCTAssertTrue(borders.dimsInactiveWindows(on: display))

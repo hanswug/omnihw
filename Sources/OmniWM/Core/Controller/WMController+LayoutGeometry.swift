@@ -304,7 +304,7 @@ extension WMController {
 
     private func borderClearance(scale: CGFloat) -> CGFloat {
         BorderConfig.layoutClearance(
-            enabled: settings.borders.enabled,
+            enabled: settings.borders.showsBorders,
             width: CGFloat(settings.borders.width),
             scale: scale
         )

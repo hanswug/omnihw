@@ -546,7 +546,7 @@ final class WorkspaceSwipePresentationTests: XCTestCase {
                 from: source,
                 wrapAround: true
             ))
-            controller.settings.borders.enabled = true
+            controller.settings.borders.focusFeedback = .border
             controller.settings.workspaceBar.enabled = false
             controller.settings.workspaces.focusBorderFadeIn = true
             let token = WindowToken(pid: 764_945, windowId: 764_946)

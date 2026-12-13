@@ -323,7 +323,7 @@ extension ConfigScriptLayoutChangedTests {
             )
             settings.hotkeyBindings = []
             settings.animationsEnabled = false
-            settings.borders.enabled = false
+            settings.borders.focusFeedback = .off
             settings.workspaceBar.enabled = false
             settings.island.enabled = false
             settings.workspaces.defaultLayoutType = .niri

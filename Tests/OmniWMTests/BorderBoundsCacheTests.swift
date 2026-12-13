@@ -413,7 +413,7 @@ final class BorderBoundsCacheTests: XCTestCase {
             ownedWindowRegistry: OwnedWindowRegistry(surfaceCoordinator: SurfaceCoordinator())
         )
         controller.settings.workspaceBar.enabled = false
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         let monitor = Monitor(
             id: .init(displayId: 815_101), displayId: 815_101,
             frame: CGRect(x: 0, y: 0, width: 1600, height: 1000), visibleFrame: .zero,

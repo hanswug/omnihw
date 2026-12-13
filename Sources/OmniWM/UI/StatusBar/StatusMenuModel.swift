@@ -3,6 +3,7 @@
 
 import AppKit
 import Observation
+import OmniWMAutomation
 import SwiftUI
 
 @MainActor
@@ -110,13 +111,7 @@ final class StatusMenuModel {
         var tiles: [ToggleTileSpec] = [
             ToggleTileSpec(
                 control: .bordersEnabled,
-                isOn: Binding(
-                    get: { settings.borders.enabled },
-                    set: {
-                        settings.borders.enabled = $0
-                        controller?.borderSettingsChanged()
-                    }
-                )
+                isOn: Self.focusFeedbackBinding(.border, settings: settings, controller: controller)
             ),
             ToggleTileSpec(
                 control: .workspaceBarEnabled,
@@ -209,13 +204,21 @@ final class StatusMenuModel {
         tiles.append(
             ToggleTileSpec(
                 control: .inactiveDimmingEnabled,
-                isOn: Binding(
-                    get: { settings.borders.inactiveWindowDimming.enabled },
-                    set: { _ = controller?.performInactiveDimming(.set(enabled: $0)) }
-                )
+                isOn: Self.focusFeedbackBinding(.dim, settings: settings, controller: controller)
             )
         )
         return tiles
+    }
+
+    private static func focusFeedbackBinding(
+        _ mode: IPCFocusFeedbackMode,
+        settings: SettingsStore,
+        controller: WMController?
+    ) -> Binding<Bool> {
+        Binding(
+            get: { settings.borders.focusFeedback == mode },
+            set: { _ = controller?.performInactiveDimming(.setFocusFeedback($0 ? mode : .off)) }
+        )
     }
 
     func openSettings(section: SettingsSection? = nil) {

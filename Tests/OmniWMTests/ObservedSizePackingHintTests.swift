@@ -791,7 +791,7 @@ final class ObservedSizePackingHintTests: XCTestCase {
         controller.settings.gaps.outerGapRight = 0
         controller.settings.gaps.outerGapTop = 0
         controller.settings.gaps.outerGapBottom = 0
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         controller.settings.borders.width = 3
         controller.settings.workspaceBar.reserveLayoutSpace = false
         controller.settings.niri.infiniteLoop = false

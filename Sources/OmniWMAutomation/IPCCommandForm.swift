@@ -135,8 +135,8 @@ package struct IPCCommandForm: Sendable {
         .init(.workspaceLayout(.toggle)),
         .init(.workspaceLayout(.set), arguments: [.layout]),
         .init(.workspaceLayout(.cyclePadding)),
-        .init(.inactiveDimming(.toggle)),
-        .init(.inactiveDimming(.set), arguments: [.switchState]),
+        .init(.inactiveDimming(.cycleFocusFeedback)),
+        .init(.inactiveDimming(.setFocusFeedback), arguments: [.focusFeedbackMode]),
         .init(
             .inactiveDimming(.setDirection),
             words: ["set-inactive-dimming", "direction"],

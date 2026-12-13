@@ -3,11 +3,21 @@
 
 import OmniWMAutomation
 
+extension IPCFocusFeedbackMode {
+    var displayName: String {
+        switch self {
+        case .border: "Border"
+        case .dim: "Dim"
+        case .off: "Off"
+        }
+    }
+}
+
 extension IPCInactiveDimmingCommand {
     func actionDisplayName() -> String {
         switch self {
-        case .toggle: "Toggle Dim Inactive Windows"
-        case let .set(enabled): enabled ? "Turn On Dim Inactive Windows" : "Turn Off Dim Inactive Windows"
+        case .cycleFocusFeedback: "Cycle Focus Feedback"
+        case let .setFocusFeedback(mode): "Set Focus Feedback to \(mode.displayName)"
         case .setDirection: "Set Dim Inactive Windows Direction"
         case .setStrength: "Set Dim Inactive Windows Strength"
         }

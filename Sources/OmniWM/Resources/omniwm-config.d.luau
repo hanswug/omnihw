@@ -39,7 +39,6 @@ export type OmniWMSettings = {
             green: number,
             red: number,
         }?,
-        enabled: boolean?,
         floatingColor: {
             alpha: number,
             blue: number,
@@ -52,6 +51,7 @@ export type OmniWMSettings = {
             green: number,
             red: number,
         }?,
+        focusFeedback: ("border" | "dim" | "off")?,
         glow: {
             color: {
                 alpha: number,
@@ -101,7 +101,6 @@ export type OmniWMSettings = {
         }?,
         inactiveWindowDimming: {
             direction: ("dark" | "light")?,
-            enabled: boolean?,
             strength: number?,
         }?,
         width: number?,
@@ -750,6 +749,7 @@ export type ConfigCommands = {
     read consumeOrExpelWindowLeft: () -> ConfigAction,
     read consumeOrExpelWindowRight: () -> ConfigAction,
     read consumeWindowIntoColumn: () -> ConfigAction,
+    read cycleFocusFeedback: () -> ConfigAction,
     read cycleSize: ((word2: "backward") -> ConfigAction)
         & ((word2: "forward") -> ConfigAction),
     read cycleWindowPrimarySpan: ((word2: "backward") -> ConfigAction)
@@ -814,9 +814,9 @@ export type ConfigCommands = {
     read scratchpad: ((word2: "assign", scratchpad_index: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | number) -> ConfigAction)
         & ((word2: "toggle", scratchpad_index: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | number) -> ConfigAction),
     read setContainerPrimarySpan: (size_change: string) -> ConfigAction,
+    read setFocusFeedback: (focus_feedback_mode: "border" | "dim" | "off") -> ConfigAction,
     read setInactiveDimming: ((word2: "direction", dimming_direction: "dark" | "light") -> ConfigAction)
-        & ((word2: "strength", dimming_strength: number) -> ConfigAction)
-        & ((state: "on" | "off") -> ConfigAction),
+        & ((word2: "strength", dimming_strength: number) -> ConfigAction),
     read setVisibleContainers: (visible_container_count: "0" | "1" | "2" | "3" | "4" | "5") -> ConfigAction,
     read setWindowPrimarySpan: (size_change: string) -> ConfigAction,
     read setWindowSecondarySpan: (size_change: string) -> ConfigAction,
@@ -834,7 +834,6 @@ export type ConfigCommands = {
     read toggleFloatingFocus: () -> ConfigAction,
     read toggleFocusedWindowFloating: () -> ConfigAction,
     read toggleFullscreen: () -> ConfigAction,
-    read toggleInactiveDimming: () -> ConfigAction,
     read toggleNativeFullscreen: () -> ConfigAction,
     read toggleOverview: () -> ConfigAction,
     read toggleQuakeTerminal: () -> ConfigAction,

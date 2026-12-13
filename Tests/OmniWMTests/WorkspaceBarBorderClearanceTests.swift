@@ -53,9 +53,9 @@ final class WorkspaceBarBorderClearanceTests: XCTestCase {
         controller.settings.gaps.outerGapRight = 16
         for position in WorkspaceBarPosition.allCases {
             controller.settings.workspaceBar.position = position
-            controller.settings.borders.enabled = false
+            controller.settings.borders.focusFeedback = .off
             let withoutBorders = controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame
-            controller.settings.borders.enabled = true
+            controller.settings.borders.focusFeedback = .border
             XCTAssertEqual(
                 controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame,
                 withoutBorders,
@@ -95,7 +95,7 @@ final class WorkspaceBarBorderClearanceTests: XCTestCase {
         )
         let expected = try room.envelope(on: monitor)
         for bordersEnabled in [false, true] {
-            controller.settings.borders.enabled = bordersEnabled
+            controller.settings.borders.focusFeedback = bordersEnabled ? .border : .off
             for position in WorkspaceBarPosition.allCases {
                 controller.settings.workspaceBar.position = position
                 for fullscreenUsesOuterGaps in [false, true] {
@@ -153,7 +153,7 @@ final class WorkspaceBarBorderClearanceTests: XCTestCase {
             runtimeState: RuntimeStateStore(directory: root.appendingPathComponent("state"), deferSaves: false),
             autosaveEnabled: false
         )
-        settings.borders.enabled = true
+        settings.borders.focusFeedback = .border
         settings.borders.width = 2.25
         settings.gaps.outerGapTop = 0
         settings.gaps.outerGapBottom = 0

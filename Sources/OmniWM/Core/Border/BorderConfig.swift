@@ -53,7 +53,7 @@ struct BorderConfig: Equatable {
 
     @MainActor static func from(settings: SettingsStore, isDark: Bool) -> BorderConfig {
         BorderConfig(
-            enabled: settings.borders.enabled,
+            enabled: settings.borders.showsBorders,
             width: CGFloat(settings.borders.width),
             color: resolvedColor(settings.borders.color, dark: settings.borders.darkColor, isDark: isDark),
             gradient: settings.borders.gradient.map { resolvedGradient($0, isDark: isDark) },

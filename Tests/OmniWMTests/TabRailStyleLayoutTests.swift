@@ -176,7 +176,7 @@ final class TabRailStyleLayoutTests: XCTestCase {
     @MainActor
     func testControllerToggleAndReloadUpdateBothEngines() throws {
         let settings = makeSettings()
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         let controller = WMController(settings: settings)
         defer { controller.layoutRefreshController.resetState() }
@@ -231,7 +231,7 @@ final class TabRailStyleLayoutTests: XCTestCase {
     @MainActor
     func testOverlayAndHiddenRailsReserveNoWidth() throws {
         let settings = makeSettings()
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         let controller = WMController(settings: settings)
         defer { controller.layoutRefreshController.resetState() }

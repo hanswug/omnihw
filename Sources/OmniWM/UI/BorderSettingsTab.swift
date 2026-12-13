@@ -9,15 +9,10 @@ struct BorderSettingsTab: View {
 
     var body: some View {
         Form {
-            Section("Window Borders") {
-                Toggle("Enable Borders", isOn: Bindable(settings.borders).enabled)
-                    .id("Enable Borders")
-                    .settingsField(.bordersEnabled)
-                    .onChange(of: settings.borders.enabled) { _, _ in
-                        controller.borderSettingsChanged()
-                    }
+            FocusFeedbackSection(borders: settings.borders, controller: controller)
 
-                if settings.borders.enabled {
+            Section("Window Borders") {
+                if settings.borders.showsBorders {
                     SettingsSliderRow(
                         field: .init(.bordersWidth),
                         label: "Border Width",
@@ -142,7 +137,7 @@ struct BorderSettingsTab: View {
                     workspaces: settings.workspaces,
                     animationsEnabled: controller.motionPolicy.animationsEnabled
                 )
-                .disabled(!settings.borders.enabled)
+                .disabled(!settings.borders.showsBorders)
             }
             .id("Window Borders")
 

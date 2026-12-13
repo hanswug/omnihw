@@ -95,7 +95,7 @@ final class WorkspaceBarNativeFullscreenSettingsTests: XCTestCase {
         var reservedFullscreen = builtIn.visibleFrame
         reservedFullscreen.size.height -= CGFloat(settings.workspaceBar.height)
         let clearance = BorderConfig.layoutClearance(
-            enabled: settings.borders.enabled, width: CGFloat(settings.borders.width),
+            enabled: settings.borders.showsBorders, width: CGFloat(settings.borders.width),
             scale: controller.backingScaleFactor(for: builtIn)
         )
         XCTAssertEqual(reservedWorkingBefore, reservedFullscreen.insetBy(dx: clearance, dy: clearance))

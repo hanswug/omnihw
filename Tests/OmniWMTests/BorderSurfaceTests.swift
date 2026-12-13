@@ -270,7 +270,7 @@ final class BorderSurfaceTests: XCTestCase {
     ) throws -> (controller: WMController, entry: WindowState) {
         let controller = WindowAdmissionTestSupport.controller(prefix: "BorderMotionQueryTests")
         controller.settings.workspaceBar.enabled = false
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         let monitor = Monitor(
             id: .init(displayId: 814_101), displayId: 814_101,
             frame: CGRect(origin: .zero, size: monitorSize), visibleFrame: .zero,
@@ -485,7 +485,7 @@ final class BorderSurfaceTests: XCTestCase {
         let (controller, entry) = try reconcileFixture()
         let surfaceIds = registerOwnedWindows([entry.windowId], in: controller)
         defer { unregisterOwnedWindows(surfaceIds, in: controller) }
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.borderSettingsChanged()
         controller.surfaceReconciler.reconcileNow()
         XCTAssertFalse(controller.surfaceReconciler.reconcileScheduled)
@@ -2418,7 +2418,7 @@ final class WindowCornerRadiiTests: XCTestCase {
     func testCompletedBorderDerivationReturnsToLiveBoundsAfterAnimation() throws {
         let fixture = try borderFrameFixture()
         fixture.controller.hasStartedServices = true
-        fixture.controller.settings.borders.enabled = true
+        fixture.controller.settings.borders.focusFeedback = .border
         XCTAssertTrue(fixture.controller.workspaceManager.setManagedFocus(
             fixture.entry.token,
             in: fixture.entry.workspaceId
@@ -2445,7 +2445,7 @@ final class WindowCornerRadiiTests: XCTestCase {
         XCTAssertTrue(controller.workspaceManager.setWindowMode(.tiling, for: initialEntry.token))
         let entry = try XCTUnwrap(controller.workspaceManager.entry(for: initialEntry.token))
         controller.hasStartedServices = true
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         defer { controller.hasStartedServices = false }
         XCTAssertTrue(controller.workspaceManager.setManagedFocus(entry.token, in: entry.workspaceId))
         let fullHeight = CGRect(x: 10, y: 10, width: 1265, height: 1395)

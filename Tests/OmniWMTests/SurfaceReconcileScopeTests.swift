@@ -109,7 +109,7 @@ final class SurfaceReconcileScopeTests: XCTestCase {
     func testDisabledBorderRemovesDisplayScaleObserver() {
         let controller = WindowAdmissionTestSupport.controller(prefix: "SurfaceReconcileScopeTests")
         let reconciler = controller.surfaceReconciler
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.borderSettingsChanged()
         reconciler.reconcileNow()
 
@@ -508,7 +508,7 @@ final class SurfaceReconcileScopeTests: XCTestCase {
 
     func testClearanceChangingBorderWidthSchedulesFullSceneAndLayout() {
         let controller = WindowAdmissionTestSupport.controller(prefix: "SurfaceReconcileScopeTests")
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         controller.settings.borders.width = 5
         controller.borderSettingsChanged()
         controller.surfaceReconciler.reconcileNow()

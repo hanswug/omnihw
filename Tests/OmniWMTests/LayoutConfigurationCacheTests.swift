@@ -16,7 +16,7 @@ final class LayoutConfigurationCacheTests: XCTestCase {
         )
         controller.settings.gaps.outerGapLeft = 17
         XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 17)
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         controller.settings.borders.width = 2.25
         XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 1, source: .display).workingFrame.minY, 3)
         XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minY, 2.5)
@@ -81,7 +81,7 @@ final class LayoutConfigurationCacheTests: XCTestCase {
         XCTAssertFalse(WorldView(controller: controller).borderConfig.enabled)
         var imported = controller.settings.toExport()
         imported.gaps.outer.left = 27
-        imported.borders.enabled = true
+        imported.borders.focusFeedback = .border
         imported.borders.width = 6
         controller.settings.applyExport(imported)
         XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 27)
@@ -101,11 +101,11 @@ final class LayoutConfigurationCacheTests: XCTestCase {
         XCTAssertEqual(controller.innerGap(for: monitor, scale: 2), 7)
         controller.settings.gaps.remove(for: monitor)
         controller.workspaceManager.setGaps(to: 0)
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         controller.settings.borders.width = 2.25
         XCTAssertEqual(controller.innerGap(for: monitor, scale: 1), 3)
         XCTAssertEqual(controller.innerGap(for: monitor, scale: 2), 2.5)
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         XCTAssertEqual(controller.innerGap(for: monitor, scale: 2), 0)
     }
 
@@ -114,7 +114,7 @@ final class LayoutConfigurationCacheTests: XCTestCase {
         let world = WorldView(controller: controller)
         let red = SettingsColor(red: 1, green: 0, blue: 0, alpha: 1)
         let blue = SettingsColor(red: 0, green: 0, blue: 1, alpha: 1)
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         controller.settings.borders.color = red
         controller.settings.borders.darkColor = blue
         controller.borderUsesDarkAppearance = false
@@ -137,7 +137,7 @@ final class LayoutConfigurationCacheTests: XCTestCase {
         XCTAssertEqual(world.borderConfig.glow?.color, red)
         controller.settings.borders.width = 6
         XCTAssertEqual(world.borderConfig.width, 6)
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         XCTAssertFalse(world.borderConfig.enabled)
     }
 
@@ -184,7 +184,7 @@ final class LayoutConfigurationCacheTests: XCTestCase {
             runtimeState: RuntimeStateStore(directory: root.appendingPathComponent("state"), deferSaves: false),
             autosaveEnabled: false
         )
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         settings.gaps.outerGapLeft = 0
         settings.gaps.outerGapRight = 0

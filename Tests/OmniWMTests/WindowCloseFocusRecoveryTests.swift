@@ -90,7 +90,7 @@ final class WindowCloseFocusRecoveryTests: XCTestCase {
                 controller.surfaceReconciler.cleanup()
                 Self.stop(fixture)
             }
-            controller.settings.borders.enabled = true
+            controller.settings.borders.focusFeedback = .border
             let frame = fixture.closingAppKitFrame
             controller.axManager.confirmFrameWrite(for: fixture.closingToken.windowId, frame: frame)
             controller.surfaceReconciler.cleanup()
@@ -185,7 +185,7 @@ final class WindowCloseFocusRecoveryTests: XCTestCase {
             controller.workspaceManager.workspaceId(for: "1", createIfMissing: true)
         )
         _ = controller.workspaceManager.focusWorkspace(named: "1")
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         defer {
             controller.surfaceReconciler.cleanup()
         }
@@ -239,7 +239,7 @@ final class WindowCloseFocusRecoveryTests: XCTestCase {
             controller.surfaceReconciler.cleanup()
             Self.stop(fixture)
         }
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         let frame = fixture.closingAppKitFrame
         controller.axManager.confirmFrameWrite(for: fixture.closingToken.windowId, frame: frame)
         let world = WorldView(controller: controller, liveBoundsProvider: { _ in frame })

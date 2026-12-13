@@ -210,7 +210,7 @@ final class GapSettingsTests: XCTestCase {
     func testDwindleGeneralGapUsesDisplayOverrideWithoutChangingSpecificGapPrecedence() {
         let settings = makeSettingsStore()
         let monitor = makeMonitor(displayId: 1, name: "Built-in")
-        settings.borders.enabled = true
+        settings.borders.focusFeedback = .border
         settings.borders.width = 8
         settings.gaps.size = 16
         settings.dwindle.useGlobalGaps = true
@@ -328,7 +328,7 @@ final class GapSettingsTests: XCTestCase {
     @MainActor
     private func assertLayoutRoutesInnerGapByWorkspaceDisplay(_ layout: LayoutType) throws {
         let settings = makeSettingsStore()
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         let left = makeMonitor(displayId: 1, name: "Left", originX: 0)
         let right = makeMonitor(displayId: 2, name: "Right", originX: 1440)
         settings.workspaces.configurations = [
@@ -400,7 +400,7 @@ final class GapSettingsTests: XCTestCase {
     @MainActor
     func testTopGapIsMeasuredFromPhysicalTopAcrossDisplays() {
         let settings = makeSettingsStore()
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         settings.gaps.outerGapLeft = 0
         settings.gaps.outerGapRight = 0
@@ -434,7 +434,7 @@ final class GapSettingsTests: XCTestCase {
     @MainActor
     func testLiveReloadOfDisplayTopGapOverrideMovesNextLayout() throws {
         let settings = makeSettingsStore()
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         settings.gaps.size = 0
         settings.gaps.outerGapTop = 50
@@ -514,7 +514,7 @@ final class GapSettingsTests: XCTestCase {
         let connectedDisplayIds = Set(NSScreen.screens.map(\.displayId))
         let displayId = try XCTUnwrap((1 ... CGDirectDisplayID.max).first { !connectedDisplayIds.contains($0) })
         let monitor = makeMonitor(displayId: displayId, name: "Built-in")
-        settings.borders.enabled = true
+        settings.borders.focusFeedback = .border
         settings.borders.width = 5.2
         settings.gaps.size = 0
         settings.gaps.outerGapLeft = 0
@@ -555,7 +555,7 @@ final class GapSettingsTests: XCTestCase {
     func testNiriInteractionGeometryUsesOneResolvedScaleForFrameAndGap() {
         let settings = makeSettingsStore()
         let monitor = makeMonitor(displayId: 1, name: "Built-in")
-        settings.borders.enabled = true
+        settings.borders.focusFeedback = .border
         settings.borders.width = 5.2
         settings.gaps.size = 0
         settings.gaps.outerGapLeft = 0
@@ -588,7 +588,7 @@ final class GapSettingsTests: XCTestCase {
     func testDisabledBordersPreserveZeroGapGeometry() {
         let settings = makeSettingsStore()
         let monitor = makeMonitor(displayId: 1, name: "Built-in")
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.gaps.size = 0
         settings.gaps.outerGapLeft = 0
         settings.gaps.outerGapRight = 0
@@ -615,7 +615,7 @@ final class GapSettingsTests: XCTestCase {
     @MainActor
     func testBorderClearanceFloorsTopAfterMenuBarNormalization() {
         let settings = makeSettingsStore()
-        settings.borders.enabled = true
+        settings.borders.focusFeedback = .border
         settings.borders.width = 8
         settings.gaps.outerGapLeft = 0
         settings.gaps.outerGapRight = 0
@@ -671,7 +671,7 @@ final class GapSettingsTests: XCTestCase {
             name: "Built-in"
         )
 
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         let cases: [(WorkspaceBarPosition, CGRect, CGRect)] = [
             (
                 .overlappingMenuBar,
@@ -699,7 +699,7 @@ final class GapSettingsTests: XCTestCase {
     @MainActor
     func testOverlappingBarReservesOnlyDisplayedIntrusionInLayoutFrames() {
         let settings = makeSettingsStore()
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.gaps.outerGapLeft = 0
         settings.gaps.outerGapRight = 0
         settings.gaps.outerGapTop = 0

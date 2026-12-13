@@ -12,10 +12,7 @@ struct InactiveWindowDimmingSection: View {
 
     var body: some View {
         Section("Dim Inactive Windows") {
-            Toggle("Dim Inactive Windows", isOn: enabledBinding)
-                .id("Dim Inactive Windows")
-                .settingsField(.bordersInactiveWindowDimmingEnabled)
-            if borders.inactiveWindowDimming.enabled {
+            if borders.focusFeedback == .dim {
                 Picker("Dim Toward", selection: directionBinding) {
                     Text("Dark").tag(IPCInactiveDimmingDirection.dark)
                     Text("Light").tag(IPCInactiveDimmingDirection.light)
@@ -39,6 +36,8 @@ struct InactiveWindowDimmingSection: View {
                         + "utility and Picture in Picture windows keep their brightness."
                 )
                 displayToggles
+            } else {
+                SettingsCaption("Choose Dim under Focus Feedback to dim inactive windows.")
             }
         }
         .onReceive(
@@ -65,13 +64,6 @@ struct InactiveWindowDimmingSection: View {
 
     private var defaultStrength: Double {
         InactiveWindowDimming.default.strength
-    }
-
-    private var enabledBinding: Binding<Bool> {
-        Binding(
-            get: { borders.inactiveWindowDimming.enabled },
-            set: { _ = controller.performInactiveDimming(.set(enabled: $0)) }
-        )
     }
 
     private var directionBinding: Binding<IPCInactiveDimmingDirection> {

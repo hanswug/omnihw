@@ -24,7 +24,11 @@ extension IPCJSONWriter {
         }
     }
 
-    mutating func argument(_ name: StaticString, _ value: borrowing Bool, _ first: inout Bool) throws {
+    mutating func value(_ value: borrowing IPCFocusFeedbackMode) throws {
+        try self.value(value.rawValue)
+    }
+
+    mutating func argument(_ name: StaticString, _ value: borrowing IPCFocusFeedbackMode, _ first: inout Bool) throws {
         self.key("arguments", &first)
         begin(123)
         var argumentFirst = true
@@ -57,13 +61,13 @@ extension IPCJSONWriter {
 
     mutating func arguments(_ value: borrowing IPCInactiveDimmingCommand, _ first: inout Bool) throws {
         switch value {
-        case let .set(enabled):
-            try argument("enabled", enabled, &first)
+        case let .setFocusFeedback(mode):
+            try argument("mode", mode, &first)
         case let .setDirection(direction):
             try argument("direction", direction, &first)
         case let .setStrength(strength):
             try argument("strength", strength, &first)
-        case .toggle:
+        case .cycleFocusFeedback:
             break
         }
     }

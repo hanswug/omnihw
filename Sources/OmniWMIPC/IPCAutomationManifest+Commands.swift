@@ -37,9 +37,9 @@ extension IPCAutomationManifest {
         case .resizeAxis: .resizeAxis
         case .resizeOperation: .resizeOperation
         case .sizeChange: .sizeChange
-        case .switchState: .switchState
         case .dimmingDirection: .dimmingDirection
         case .dimmingStrength: .dimmingStrength
+        case .focusFeedbackMode: .focusFeedbackMode
         case .workspaceNumber:
             switch command {
             case .workspace(.switchSlot),
@@ -139,8 +139,8 @@ extension IPCAutomationManifest {
         .workspaceLayout(.toggle): "Toggle the current workspace between Niri and Dwindle.",
         .workspaceLayout(.set): "Set the current workspace layout explicitly.",
         .workspaceLayout(.cyclePadding): "Cycle the current workspace through the padding presets on its display.",
-        .inactiveDimming(.toggle): "Turn Dim Inactive Windows on or off and save the setting.",
-        .inactiveDimming(.set): "Turn Dim Inactive Windows on or off explicitly and save the setting.",
+        .inactiveDimming(.cycleFocusFeedback): "Cycle focus feedback through border, dim and off, and save it.",
+        .inactiveDimming(.setFocusFeedback): "Set focus feedback to border, dim or off, and save it.",
         .inactiveDimming(.setDirection): "Set whether Dim Inactive Windows darkens or lightens inactive windows, and save it.",
         .inactiveDimming(.setStrength): "Set the Dim Inactive Windows strength from 0 to 1, and save it.",
         .fullscreen(.managed): "Toggle OmniWM-managed fullscreen.",

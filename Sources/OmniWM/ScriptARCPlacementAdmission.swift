@@ -127,7 +127,7 @@ private final class PlacementAdmissionAudit {
         controller.settings.niri.keepExistingWindowWidth = false
         controller.settings.niri.shrinkToFit = false
         controller.settings.niri.defaultContainerPrimarySpan = 1 / Double(Self.baseColumns + 2)
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.island.enabled = false
         controller.motionPolicy.animationsEnabled = false
         let frame = first.frame.offsetBy(dx: first.frame.width, dy: 0)

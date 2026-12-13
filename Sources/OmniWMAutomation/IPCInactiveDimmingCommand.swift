@@ -6,27 +6,33 @@ public enum IPCInactiveDimmingDirection: String, Codable, CaseIterable, Equatabl
     case light
 }
 
+public enum IPCFocusFeedbackMode: String, Codable, CaseIterable, Equatable, Hashable, Sendable {
+    case border
+    case dim
+    case off
+}
+
 public enum IPCInactiveDimmingStrength {
     public static let range: ClosedRange<Double> = 0 ... 1
 }
 
 public enum IPCInactiveDimmingCommandName: String, CaseIterable, Hashable, Sendable {
-    case toggle = "toggle-inactive-dimming"
-    case set = "set-inactive-dimming"
+    case cycleFocusFeedback = "cycle-focus-feedback"
+    case setFocusFeedback = "set-focus-feedback"
     case setDirection = "set-inactive-dimming-direction"
     case setStrength = "set-inactive-dimming-strength"
 }
 
 public enum IPCInactiveDimmingCommand: Equatable, Hashable, Sendable {
-    case toggle
-    case set(enabled: Bool)
+    case cycleFocusFeedback
+    case setFocusFeedback(IPCFocusFeedbackMode)
     case setDirection(IPCInactiveDimmingDirection)
     case setStrength(Double)
 
     public var name: IPCInactiveDimmingCommandName {
         switch self {
-        case .toggle: .toggle
-        case .set: .set
+        case .cycleFocusFeedback: .cycleFocusFeedback
+        case .setFocusFeedback: .setFocusFeedback
         case .setDirection: .setDirection
         case .setStrength: .setStrength
         }
@@ -36,10 +42,10 @@ public enum IPCInactiveDimmingCommand: Equatable, Hashable, Sendable {
         throws(IPCCommandRequestConstructionError)
     {
         switch name {
-        case .toggle:
-            self = try arguments.requireNoArguments(.toggle)
-        case .set:
-            self = try .set(enabled: arguments.switchState())
+        case .cycleFocusFeedback:
+            self = try arguments.requireNoArguments(.cycleFocusFeedback)
+        case .setFocusFeedback:
+            self = try .setFocusFeedback(arguments.focusFeedbackMode())
         case .setDirection:
             self = try .setDirection(arguments.dimmingDirection())
         case .setStrength:

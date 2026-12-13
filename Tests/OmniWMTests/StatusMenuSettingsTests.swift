@@ -129,7 +129,7 @@ final class StatusMenuSettingsTests: XCTestCase {
         let hidden = StatusMenuControl.bordersEnabled
         withStatusMenuSettings(source: "return {statusMenu = {hiddenControls = {'\(hidden.rawValue)'}}}") { settings, _ in
             let shown = StatusMenuControl.workspaceBarEnabled
-            let featureState = settings.borders.enabled
+            let featureState = settings.borders.showsBorders
             settings.statusMenu.setControl(hidden.rawValue, isVisible: false)
             settings.statusMenu.setControl(shown.rawValue, isVisible: true)
             let tab = StatusMenuSettingsTab(settings: settings)
@@ -146,7 +146,7 @@ final class StatusMenuSettingsTests: XCTestCase {
             XCTAssertTrue(settings.statusMenu.isControlVisible(shown.rawValue))
             XCTAssertFalse(hiddenBinding.wrappedValue)
             XCTAssertTrue(shownBinding.wrappedValue)
-            XCTAssertEqual(settings.borders.enabled, featureState)
+            XCTAssertEqual(settings.borders.showsBorders, featureState)
         }
     }
 

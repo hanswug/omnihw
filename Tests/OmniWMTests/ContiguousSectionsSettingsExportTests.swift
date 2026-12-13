@@ -8,7 +8,7 @@ import XCTest
 final class ContiguousSectionsSettingsExportTests: XCTestCase {
     func testAllMovedFieldsRemainRequired() throws {
         let sections = [
-            "borders": ["enabled", "width"],
+            "borders": ["focusFeedback", "width"],
             "borders.color": ["red", "green", "blue", "alpha"],
             "gestures": [
                 "scrollEnabled", "scrollSensitivity", "scrollModifierKey",

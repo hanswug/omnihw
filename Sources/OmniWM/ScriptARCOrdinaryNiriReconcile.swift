@@ -60,7 +60,7 @@ private struct OrdinaryNiriReconcileFixture {
             name: "Viewport Reconcile"
         )
         controller.motionPolicy.animationsEnabled = false
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.workspaceBar.enabled = false
         controller.settings.niri.shrinkToFit = false
         controller.settings.niri.centerFocusedColumn = mode == .centered ? .always : .never

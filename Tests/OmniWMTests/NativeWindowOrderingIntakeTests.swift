@@ -529,7 +529,7 @@ final class NativeWindowOrderingIntakeTests: XCTestCase {
             mode: .floating
         )
         manager.updateFloatingGeometry(frame: info(orderedIn: true).frame, for: token)
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         XCTAssertTrue(manager.setManagedFocus(token, in: workspace))
         return controller
     }

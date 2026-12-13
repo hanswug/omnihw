@@ -75,7 +75,7 @@ final class NiriPageWholePointTests: XCTestCase {
             ),
             autosaveEnabled: false
         )
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         settings.gaps.size = Double(gap)
         settings.gaps.outerGapLeft = Double(padding)

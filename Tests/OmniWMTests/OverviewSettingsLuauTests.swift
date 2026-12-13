@@ -59,7 +59,7 @@ final class OverviewSettingsLuauTests: XCTestCase {
     @MainActor
     func testAppearanceFollowsFocusBorderUnlessDetached() {
         let settings = makeSettingsStore()
-        settings.borders.enabled = true
+        settings.borders.focusFeedback = .border
         settings.borders.width = 9
         settings.borders.color = SettingsColor(red: 0.9, green: 0.1, blue: 0.2, alpha: 1)
         settings.borders.darkColor = SettingsColor(red: 0.1, green: 0.9, blue: 0.2, alpha: 1)
@@ -89,7 +89,7 @@ final class OverviewSettingsLuauTests: XCTestCase {
         XCTAssertNil(matched.focusBorder?.gradient?.dark)
         XCTAssertEqual(matched.focusBorder?.glow?.color, darkGlow)
         XCTAssertNil(matched.focusBorder?.glow?.darkColor)
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         XCTAssertEqual(OverviewAppearance(settings: settings, isDark: false).focusBorder?.enabled, false)
 
         settings.overview.matchFocusBorder = false

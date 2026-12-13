@@ -137,7 +137,7 @@ private struct BatchScene {
         self.left = left
         self.right = right
 
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.island.enabled = false
         refresh.layoutState.isRefreshSuspendedForLockScreen = true
         refresh.layoutState.backingScaleByDisplay = [monitor.displayId: monitor.backingScale]

@@ -176,7 +176,7 @@ struct NiriWorkspaceScrollFixture {
         _ = manager.focusWorkspace(named: workspaceName)
         XCTAssertEqual(controller.settings.workspaces.layoutType(for: workspaceName), layout)
         controller.motionPolicy.animationsEnabled = false
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.workspaceBar.enabled = false
         controller.settings.niri.shrinkToFit = false
         controller.settings.niri.centerFocusedColumn = center

@@ -88,7 +88,7 @@ final class WorkspaceAreaTests: XCTestCase {
             runtimeState: RuntimeStateStore(directory: root.appendingPathComponent("state"), deferSaves: false),
             autosaveEnabled: false
         )
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         settings.gaps.outerGapLeft = 0
         settings.gaps.outerGapRight = 0

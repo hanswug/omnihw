@@ -52,24 +52,24 @@ extension IPCCommandArgumentValue {
         case .sizeChange:
             guard let change = IPCSizeChange(token: token) else { return nil }
             self = .sizeChange(change)
-        case .switchState,
-             .dimmingDirection,
-             .dimmingStrength:
+        case .dimmingDirection,
+             .dimmingStrength,
+             .focusFeedbackMode:
             self.init(inactiveDimmingToken: token, kind: kind)
         }
     }
 
     private init?(inactiveDimmingToken token: String, kind: IPCCommandArgumentKind) {
         switch kind {
-        case .switchState:
-            guard let state = IPCSwitchState(rawValue: token) else { return nil }
-            self = .switchState(state == .on)
         case .dimmingDirection:
             guard let direction = IPCInactiveDimmingDirection(rawValue: token) else { return nil }
             self = .dimmingDirection(direction)
         case .dimmingStrength:
             guard let strength = Double(token) else { return nil }
             self = .dimmingStrength(strength)
+        case .focusFeedbackMode:
+            guard let mode = IPCFocusFeedbackMode(rawValue: token) else { return nil }
+            self = .focusFeedbackMode(mode)
         default:
             return nil
         }

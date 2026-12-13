@@ -43,7 +43,7 @@ private struct ScriptARCScrollWorkspace {
         name = workspace.name
         self.monitor = monitor
 
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.niri.shrinkToFit = false
         controller.settings.niri.centerFocusedColumn = .always
         controller.settings.niri.allowOverscroll = kind != .refused

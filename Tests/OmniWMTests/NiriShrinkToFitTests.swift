@@ -291,7 +291,7 @@ final class NiriShrinkToFitTests: XCTestCase {
             ),
             autosaveEnabled: false
         )
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         settings.gaps.size = Double(gap)
         settings.gaps.outerGapLeft = portrait ? 0 : Double(padding)

@@ -197,7 +197,7 @@ final class WorkspaceBarRevealSettingsTests: XCTestCase {
                 name: "Built-in"
             )
             let workingInset = entry.customGaps ? 0 : BorderConfig.layoutClearance(
-                enabled: settings.borders.enabled, width: CGFloat(settings.borders.width),
+                enabled: settings.borders.showsBorders, width: CGFloat(settings.borders.width),
                 scale: controller.backingScaleFactor(for: monitor)
             )
             let overlayWorking = entry.overlayFullscreen.insetBy(dx: workingInset, dy: workingInset)

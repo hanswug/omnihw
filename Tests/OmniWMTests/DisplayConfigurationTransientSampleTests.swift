@@ -19,7 +19,7 @@ final class DisplayConfigurationTransientSampleTests: XCTestCase {
         bar.position = .left
         bar.fullWidth = true
         controller.settings.gaps.outerGapTop = 0
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
 
         lifecycle.monitorConfiguration.refreshForServiceStart(currentMonitors: [withMenuBar])
         XCTAssertEqual(controller.workspaceManager.monitors, [withMenuBar])

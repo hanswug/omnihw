@@ -303,7 +303,7 @@ private func makeAreaFixture(
         ),
         autosaveEnabled: false
     )
-    settings.borders.enabled = false
+    settings.borders.focusFeedback = .off
     settings.workspaceBar.enabled = false
     settings.gaps.size = Double(geometry.gap)
     settings.gaps.outerGapLeft = Double(geometry.padding)

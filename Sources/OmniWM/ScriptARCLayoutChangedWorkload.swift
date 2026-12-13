@@ -41,7 +41,7 @@ private final class LayoutChangedAudit {
         self.fixture = fixture
         let controller = fixture.controller
         let manager = controller.workspaceManager
-        controller.settings.borders.enabled = true
+        controller.settings.borders.focusFeedback = .border
         controller.settings.island.enabled = false
         controller.layoutRefreshController.layoutState.isRefreshSuspendedForLockScreen = true
         guard let workspace = manager.workspace(for: fixture.token),

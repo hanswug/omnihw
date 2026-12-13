@@ -45,7 +45,7 @@ final class BorderAppearanceTests: XCTestCase {
         XCTAssertNil(defaults.gradient)
         XCTAssertNil(defaults.glow)
         XCTAssertNil(defaults.darkColor)
-        XCTAssertTrue(defaults.enabled)
+        XCTAssertEqual(defaults.focusFeedback, .border)
         XCTAssertEqual(defaults.width, 5)
         let data = try SettingsLuauDocument.initialSource(.defaults())
         let fields = try SettingsLuauFixture.fields(in: data)

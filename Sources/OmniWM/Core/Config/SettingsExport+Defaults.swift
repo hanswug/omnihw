@@ -175,7 +175,7 @@ extension SettingsExport.QuakeTerminal {
 extension SettingsExport.Borders {
     static func defaults() -> Self {
         Self(
-            enabled: true,
+            focusFeedback: .border,
             width: 5.0,
             color: SettingsColor(
                 red: 0.084585202284378935,

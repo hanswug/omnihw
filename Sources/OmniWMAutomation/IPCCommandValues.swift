@@ -23,11 +23,6 @@ public enum IPCCommandPaletteMode: String, Codable, CaseIterable, Equatable, Sen
     case commands
 }
 
-public enum IPCSwitchState: String, Codable, CaseIterable, Equatable, Sendable {
-    case on
-    case off
-}
-
 public enum IPCResizeOperation: String, Codable, CaseIterable, Equatable, Sendable {
     case grow
     case shrink
@@ -75,9 +70,9 @@ public enum IPCCommandArgumentValue: Equatable, Sendable {
     case resizeAxis(IPCResizeAxis)
     case resizeOperation(IPCResizeOperation)
     case sizeChange(IPCSizeChange)
-    case switchState(Bool)
     case dimmingDirection(IPCInactiveDimmingDirection)
     case dimmingStrength(Double)
+    case focusFeedbackMode(IPCFocusFeedbackMode)
 }
 
 public enum IPCCommandRequestConstructionError: Error, Equatable, Sendable {
@@ -98,9 +93,9 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
     case resizeAxis = "resize-axis"
     case resizeOperation = "resize-operation"
     case sizeChange = "size-change"
-    case switchState = "state"
     case dimmingDirection = "dimming-direction"
     case dimmingStrength = "dimming-strength"
+    case focusFeedbackMode = "focus-feedback-mode"
 
     public var literalValues: [String]? {
         switch self {
@@ -111,8 +106,8 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
         case .resizeOperation: IPCResizeOperation.allCases.map(\.rawValue)
         case .scratchpadIndex: IPCScratchpadSlots.range.map(String.init)
         case .visibleContainerCount: IPCVisibleContainerCounts.range.map(String.init)
-        case .switchState: IPCSwitchState.allCases.map(\.rawValue)
         case .dimmingDirection: IPCInactiveDimmingDirection.allCases.map(\.rawValue)
+        case .focusFeedbackMode: IPCFocusFeedbackMode.allCases.map(\.rawValue)
         case .appID,
              .workspaceNumber,
              .columnIndex,

@@ -77,7 +77,7 @@ import XCTest
                 app.appearance = previousAppearance
             }
             let settings = controller.settings
-            settings.borders.enabled = true
+            settings.borders.focusFeedback = .border
             settings.borders.width = 8
             settings.borders.color = SettingsColor(red: 1, green: 0, blue: 0, alpha: 1)
             settings.borders.gradient = BorderGradient(

@@ -116,14 +116,10 @@ final class InactiveWindowDimmingTests: XCTestCase {
         bundleId: nil,
         attributeFetchSucceeded: true
     )
-    private static let enabled: InactiveWindowDimming = {
-        var dimming = InactiveWindowDimming.default
-        dimming.enabled = true
-        return dimming
-    }()
+    private static let dimmed = InactiveWindowDimming.default
 
     private var level: Float {
-        Self.enabled.brightnessLevel
+        Self.dimmed.brightnessLevel
     }
 
     private func calls() -> [[UInt32: Float]] {
@@ -174,13 +170,13 @@ final class InactiveWindowDimmingTests: XCTestCase {
 
     private func makeFixture(
         windowCount: Int = 3,
-        dimming: InactiveWindowDimming? = InactiveWindowDimmingTests.enabled,
+        dimming: InactiveWindowDimming? = InactiveWindowDimmingTests.dimmed,
         deferSaves: Bool = false,
         brightness: InactiveDimmingSystem.SetWindowListBrightness? = recordBrightness
     ) throws -> DimmingFixture {
         let (controller, runtimeState) = makeController(deferSaves: deferSaves)
         controller.settings.workspaceBar.enabled = false
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         let monitor = Self.monitor(displayId: Self.displayId, x: 0)
         controller.workspaceManager.applyMonitorConfigurationChange([monitor])
         let workspace = try XCTUnwrap(controller.workspaceManager.workspaceId(for: "1", createIfMissing: true))
@@ -195,6 +191,7 @@ final class InactiveWindowDimmingTests: XCTestCase {
         let server = DimmingWindowServer()
         controller.surfaceReconciler.inactiveDimmer.system = server.system(brightness: brightness)
         if let dimming {
+            controller.settings.borders.focusFeedback = .dim
             controller.settings.borders.inactiveWindowDimming = dimming
             controller.borderSettingsChanged()
         }
@@ -237,10 +234,10 @@ final class InactiveWindowDimmingTests: XCTestCase {
     }
 
     func testDimmingFollowsTheConfiguredDirectionAndStrength() throws {
-        var light = Self.enabled
+        var light = Self.dimmed
         light.direction = .light
         XCTAssertEqual(light.brightnessLevel, Float(light.strength))
-        XCTAssertEqual(Self.enabled.brightnessLevel, -Float(Self.enabled.strength))
+        XCTAssertEqual(Self.dimmed.brightnessLevel, -Float(Self.dimmed.strength))
 
         let fixture = try makeFixture(dimming: light)
 
@@ -448,7 +445,7 @@ final class InactiveWindowDimmingTests: XCTestCase {
     func testDisplayOverrideCannotDimWhileTheGlobalSwitchIsOff() throws {
         let fixture = try makeFixture(dimming: nil)
         let borders = fixture.controller.settings.borders
-        XCTAssertFalse(borders.inactiveWindowDimming.enabled)
+        XCTAssertNotEqual(borders.focusFeedback, .dim)
         MonitorSettingsStore.update(
             MonitorBorderSettings(monitorName: fixture.monitor.name, inactiveWindowDimming: true),
             for: fixture.monitor, in: &borders.monitorOverrides
@@ -459,13 +456,15 @@ final class InactiveWindowDimmingTests: XCTestCase {
         XCTAssertEqual(calls(), [])
         XCTAssertTrue(fixture.records.isEmpty)
 
-        borders.inactiveWindowDimming = Self.enabled
+        borders.focusFeedback = .dim
+
+        borders.inactiveWindowDimming = Self.dimmed
         fixture.controller.borderSettingsChanged()
         fixture.reconciler.reconcileNow()
         XCTAssertEqual(calls(), [dimmed(fixture, except: 0)])
 
         clearCalls()
-        borders.inactiveWindowDimming.enabled = false
+        borders.focusFeedback = .off
         fixture.controller.borderSettingsChanged()
         fixture.reconciler.reconcileNow()
         XCTAssertEqual(calls(), [restored(fixture, except: 0)])
@@ -474,12 +473,12 @@ final class InactiveWindowDimmingTests: XCTestCase {
 
     func testCommandsApplyDimmingDirectionAndStrengthAtOnce() throws {
         let fixture = try makeFixture(dimming: nil)
-        XCTAssertEqual(fixture.controller.performInactiveDimming(.toggle), .executed)
+        XCTAssertEqual(fixture.controller.performInactiveDimming(.setFocusFeedback(.dim)), .executed)
         fixture.reconciler.reconcileNow()
         XCTAssertEqual(calls(), [dimmed(fixture, except: 0)])
 
         clearCalls()
-        var light = Self.enabled
+        var light = Self.dimmed
         light.direction = .light
         XCTAssertEqual(fixture.controller.performInactiveDimming(.setDirection(.light)), .executed)
         fixture.reconciler.reconcileNow()
@@ -492,7 +491,7 @@ final class InactiveWindowDimmingTests: XCTestCase {
         XCTAssertEqual(calls(), [dimmed(fixture, except: 0).mapValues { _ in light.brightnessLevel }])
 
         clearCalls()
-        XCTAssertEqual(fixture.controller.performInactiveDimming(.set(enabled: false)), .executed)
+        XCTAssertEqual(fixture.controller.performInactiveDimming(.setFocusFeedback(.off)), .executed)
         fixture.reconciler.reconcileNow()
         XCTAssertEqual(calls(), [restored(fixture, except: 0)])
         XCTAssertTrue(fixture.records.isEmpty)
@@ -673,7 +672,7 @@ final class InactiveWindowDimmingTests: XCTestCase {
             XCTAssertTrue(fixture.manager.recordOwnedSurfaceFocus())
             XCTAssertEqual(fixture.manager.selectedManagedToken, fixture.windows[0])
 
-            XCTAssertEqual(fixture.controller.performInactiveDimming(.set(enabled: true)), .executed)
+            XCTAssertEqual(fixture.controller.performInactiveDimming(.setFocusFeedback(.dim)), .executed)
             fixture.reconciler.reconcileNow()
             XCTAssertEqual(calls(), [dimmed(fixture, except: 0)], name)
 
@@ -728,7 +727,8 @@ final class InactiveWindowDimmingTests: XCTestCase {
     func testWindowsDimOnlyAfterTheirOwnerStartTimeIsVerified() throws {
         let fixture = try makeFixture(dimming: nil)
         processStarts.withLock { $0[Self.pid] = InactiveDimmingSystem.unknownProcessStart }
-        fixture.controller.settings.borders.inactiveWindowDimming = Self.enabled
+        fixture.controller.settings.borders.focusFeedback = .dim
+        fixture.controller.settings.borders.inactiveWindowDimming = Self.dimmed
         fixture.controller.borderSettingsChanged()
         fixture.reconciler.reconcileNow()
         XCTAssertEqual(calls(), [])
@@ -754,7 +754,9 @@ final class InactiveWindowDimmingTests: XCTestCase {
             XCTAssertEqual(calls(), [])
             XCTAssertEqual(fixture.records, [unmanaged.windowId])
 
-            fixture.controller.settings.borders.inactiveWindowDimming = Self.enabled
+            fixture.controller.settings.borders.focusFeedback = .dim
+
+            fixture.controller.settings.borders.inactiveWindowDimming = Self.dimmed
             fixture.controller.borderSettingsChanged()
             fixture.reconciler.reconcileNow()
             XCTAssertEqual(calls(), [dimmed(fixture, except: 0)])
@@ -896,7 +898,7 @@ final class InactiveWindowDimmingTests: XCTestCase {
         let lookups = parentLookups
         parentAvailable = true
 
-        XCTAssertEqual(fixture.controller.performInactiveDimming(.set(enabled: true)), .executed)
+        XCTAssertEqual(fixture.controller.performInactiveDimming(.setFocusFeedback(.dim)), .executed)
         fixture.reconciler.reconcileNow()
 
         XCTAssertEqual(parentLookups, lookups)
@@ -937,7 +939,7 @@ final class InactiveWindowDimmingTests: XCTestCase {
         XCTAssertNil(fixture.manager.externalFocusIdentity?.parentToken)
         XCTAssertEqual(parentQueries, 0)
 
-        XCTAssertEqual(fixture.controller.performInactiveDimming(.set(enabled: true)), .executed)
+        XCTAssertEqual(fixture.controller.performInactiveDimming(.setFocusFeedback(.dim)), .executed)
         XCTAssertEqual(parentQueries, 1)
         XCTAssertEqual(fixture.manager.externalFocusIdentity?.modalParentToken, parent)
         XCTAssertNil(fixture.manager.borderFocusToken)
@@ -982,7 +984,7 @@ final class InactiveWindowDimmingTests: XCTestCase {
             if teardown {
                 fixture.reconciler.cleanup()
             } else {
-                fixture.controller.settings.borders.inactiveWindowDimming.enabled = false
+                fixture.controller.settings.borders.focusFeedback = .off
                 fixture.controller.borderSettingsChanged()
                 fixture.reconciler.reconcileNow()
             }
@@ -1093,7 +1095,7 @@ final class InactiveWindowDimmingTests: XCTestCase {
         brightnessResult.withLock { $0 = .failure }
         clearCalls()
 
-        fixture.controller.settings.borders.inactiveWindowDimming.enabled = false
+        fixture.controller.settings.borders.focusFeedback = .off
         fixture.controller.borderSettingsChanged()
         fixture.reconciler.reconcileNow()
 
@@ -1126,7 +1128,9 @@ final class InactiveWindowDimmingTests: XCTestCase {
         processStarts.withLock { $0[fixture.windows[1].pid] = start }
         clearCalls()
 
-        fixture.controller.settings.borders.inactiveWindowDimming = Self.enabled
+        fixture.controller.settings.borders.focusFeedback = .dim
+
+        fixture.controller.settings.borders.inactiveWindowDimming = Self.dimmed
         fixture.controller.borderSettingsChanged()
         fixture.reconciler.reconcileNow()
 

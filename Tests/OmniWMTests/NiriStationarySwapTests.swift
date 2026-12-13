@@ -228,7 +228,7 @@ final class NiriStationarySwapTests: XCTestCase {
             outerGapLeft: outerGap, outerGapRight: outerGap, outerGapTop: outerGap, outerGapBottom: outerGap
         ), for: monitor)
         controller.motionPolicy.animationsEnabled = true
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.workspaceBar.enabled = false
         controller.settings.niri.edgeGaps = true
         controller.settings.niri.edgePeekPercent = 0
