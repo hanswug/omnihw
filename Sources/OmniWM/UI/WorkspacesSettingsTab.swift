@@ -150,6 +150,7 @@ struct WorkspacesSettingsTab: View {
                 configuration: config,
                 isNew: false,
                 connectedMonitors: connectedMonitors,
+                paddingPresetNames: paddingPresetNames,
                 onSave: { updated in
                     updateConfiguration(updated)
                     editingConfig = nil
@@ -166,6 +167,7 @@ struct WorkspacesSettingsTab: View {
                 ),
                 isNew: true,
                 connectedMonitors: connectedMonitors,
+                paddingPresetNames: paddingPresetNames,
                 onSave: { newConfig in
                     addConfiguration(newConfig)
                     isAddingNew = false
@@ -187,6 +189,10 @@ struct WorkspacesSettingsTab: View {
         } message: { config in
             Text(deleteConfirmationMessage(for: config))
         }
+    }
+
+    private var paddingPresetNames: [String] {
+        settings.gaps.paddingPresets.map(\.name)
     }
 
     private var sortedConfigurations: [WorkspaceConfiguration] {
@@ -302,6 +308,8 @@ struct WorkspaceConfigurationRow: View {
                 .background(Color.accentColor.opacity(0.1))
                 .cornerRadius(4)
 
+            WorkspacePaddingTag(padding: configuration.padding)
+
             Spacer()
 
             Button(action: onEdit) {
@@ -345,6 +353,7 @@ struct WorkspaceEditSheet: View {
     @State private var configuration: WorkspaceConfiguration
     let isNew: Bool
     let connectedMonitors: [Monitor]
+    let paddingPresetNames: [String]
     let onSave: (WorkspaceConfiguration) -> Void
     let onCancel: () -> Void
 
@@ -352,12 +361,14 @@ struct WorkspaceEditSheet: View {
         configuration: WorkspaceConfiguration,
         isNew: Bool,
         connectedMonitors: [Monitor],
+        paddingPresetNames: [String],
         onSave: @escaping (WorkspaceConfiguration) -> Void,
         onCancel: @escaping () -> Void
     ) {
         _configuration = State(initialValue: configuration)
         self.isNew = isNew
         self.connectedMonitors = connectedMonitors
+        self.paddingPresetNames = paddingPresetNames
         self.onSave = onSave
         self.onCancel = onCancel
     }
@@ -405,6 +416,8 @@ struct WorkspaceEditSheet: View {
                 }
                 .settingsField(.workspaces, row: row, leaf: "layoutType")
                 .id("Layout")
+
+                WorkspacePaddingPicker(selection: $configuration.padding, presetNames: paddingPresetNames, row: row)
             }
 
             HStack {

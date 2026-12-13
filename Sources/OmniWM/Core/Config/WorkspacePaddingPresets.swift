@@ -82,3 +82,40 @@ struct WorkspacePaddingDisplayValues: MonitorSettingsType {
         try container.encode(bottom, forKey: .bottom)
     }
 }
+
+enum WorkspacePaddingPresetEdits {
+    static func nextName(in presets: [WorkspacePaddingPreset]) -> String {
+        let taken = Set(presets.map(\.name))
+        var number = presets.count + 1
+        while taken.contains("Preset \(number)") {
+            number += 1
+        }
+        return "Preset \(number)"
+    }
+
+    @discardableResult
+    static func rename(
+        _ oldName: String,
+        to newName: String,
+        presets: inout [WorkspacePaddingPreset],
+        workspaces: inout [WorkspaceConfiguration]
+    ) -> Bool {
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, !presets.contains(where: { $0.name == name }),
+              let index = presets.firstIndex(where: { $0.name == oldName })
+        else { return false }
+        presets[index].name = name
+        workspaces = workspaces.map { $0.padding == oldName ? $0.with(padding: name) : $0 }
+        return true
+    }
+
+    static func remove(
+        at index: Int,
+        presets: inout [WorkspacePaddingPreset],
+        workspaces: inout [WorkspaceConfiguration]
+    ) {
+        let name = presets.remove(at: index).name
+        guard !presets.contains(where: { $0.name == name }) else { return }
+        workspaces = workspaces.map { $0.padding == name ? $0.with(padding: nil) : $0 }
+    }
+}

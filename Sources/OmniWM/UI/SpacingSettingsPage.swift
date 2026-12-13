@@ -11,10 +11,7 @@ struct SpacingSettingsPage: View {
     @State private var connectedMonitors: [Monitor] = Monitor.current()
 
     var body: some View {
-        let choices = MonitorOverrideTarget.choices(
-            monitors: connectedMonitors,
-            layers: [settings.gaps.monitorOverrides]
-        )
+        let choices = displayChoices
         let selected = choices.first { $0.id == selectedGapMonitor }
         Form {
             MonitorScopeSection(
@@ -127,6 +124,7 @@ struct SpacingSettingsPage: View {
                     SettingsCaption(
                         "Keeps these margins for OmniWM Full Screen and the Single Window ‘Full Screen’ fit. Any active Workspace Bar reservation is also kept; native macOS Full Screen is unchanged."
                     )
+                    SettingsCaption(Self.paddingPresetFullscreenCaption)
                 } else {
                     SettingsSliderRow(
                         field: .init(.gapsOuterLeft),
@@ -191,9 +189,12 @@ struct SpacingSettingsPage: View {
                     SettingsCaption(
                         "Keeps these margins for OmniWM Full Screen and the Single Window ‘Full Screen’ fit. Any active Workspace Bar reservation is also kept; native macOS Full Screen is unchanged."
                     )
+                    SettingsCaption(Self.paddingPresetFullscreenCaption)
                 }
             }
             .id("Outer Margins")
+
+            SpacingPaddingPresetsSection(settings: settings, controller: controller, target: selected)
         }
         .formStyle(.grouped)
         .onAppear { connectedMonitors = Monitor.current() }
@@ -203,6 +204,22 @@ struct SpacingSettingsPage: View {
         ) { _ in
             connectedMonitors = Monitor.current()
         }
+    }
+
+    private static let paddingPresetFullscreenCaption =
+        "Workspaces with a padding preset always fill the preset's area, whatever this switch says."
+
+    private var displayChoices: [MonitorOverrideTarget] {
+        let gapChoices = MonitorOverrideTarget.choices(
+            monitors: connectedMonitors,
+            layers: [settings.gaps.monitorOverrides]
+        )
+        let presetChoices = MonitorOverrideTarget.choices(
+            monitors: connectedMonitors,
+            layers: [settings.gaps.paddingPresets.flatMap(\.displays)]
+        )
+        let known = Set(gapChoices.map(\.id))
+        return gapChoices + presetChoices.filter { !known.contains($0.id) }
     }
 
     private func topGapCaption(_ top: Double, on monitor: Monitor) -> String {
