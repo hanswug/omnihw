@@ -26,27 +26,45 @@ extension WMController {
         return areaSource(for: workspaceId, on: monitor)
     }
 
+    func updatePaddingPresets() {
+        refreshStatusBar()
+        layoutRefreshController.requestRelayout(
+            reason: .workspacePaddingChanged,
+            affectedWorkspaceIds: workspacesToLayOutAfterPaddingChange()
+        )
+    }
+
     func workspacesToLayOutAfterPaddingChange() -> Set<WorkspaceDescriptor.ID> {
-        let padded = Set(workspaceManager.workspaces.map(\.id).filter { self.paddingPreset(for: $0) != nil })
-        guard !padded.isEmpty else { return [] }
-        return layoutRefreshController.currentActiveWorkspaceIds().union(padded)
+        refreshPaddingIndex()
+        let names = workspacePaddingIndex.changedNames
+        guard !names.isEmpty else { return [] }
+        workspacePaddingIndex.changedNames = []
+        let changed = workspaceManager.workspaces.filter { names.contains($0.name) }.map(\.id)
+        return layoutRefreshController.currentActiveWorkspaceIds().union(changed)
     }
 
     func paddingPreset(for workspaceId: WorkspaceDescriptor.ID) -> WorkspacePaddingPreset? {
-        let revision = settings.layoutConfigurationRevision
-        if workspacePaddingIndex.revision != revision { rebuildPaddingIndex(revision: revision) }
+        refreshPaddingIndex()
         guard workspacePaddingIndex.inUse,
               let name = workspaceManager.descriptor(for: workspaceId)?.name
         else { return nil }
         return workspacePaddingIndex.presets[name]
     }
 
-    private func rebuildPaddingIndex(revision: UInt64) {
+    private func refreshPaddingIndex() {
+        let revision = settings.layoutConfigurationRevision
+        guard workspacePaddingIndex.revision != revision else { return }
         let presets = Self.paddingPresetsByWorkspaceName(
             workspaces: settings.workspaces.configurationsUntracked,
             presets: settings.gaps.paddingPresetsUntracked
         )
-        workspacePaddingIndex = WorkspacePaddingIndex(revision: revision, inUse: !presets.isEmpty, presets: presets)
+        let old = workspacePaddingIndex
+        var changed = old.changedNames
+        changed.formUnion(old.presets.keys.filter { presets[$0] != old.presets[$0] })
+        changed.formUnion(presets.keys.filter { old.presets[$0] == nil })
+        workspacePaddingIndex = WorkspacePaddingIndex(
+            revision: revision, inUse: !presets.isEmpty, presets: presets, changedNames: changed
+        )
     }
 
     private static func paddingPresetsByWorkspaceName(

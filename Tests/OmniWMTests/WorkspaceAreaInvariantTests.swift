@@ -206,11 +206,31 @@ final class WorkspacePaddingCommandTests: XCTestCase {
         try fixture.show("2")
         let controller = fixture.controller
         defer { controller.layoutRefreshController.resetState() }
+        _ = controller.workspacesToLayOutAfterPaddingChange()
+        XCTAssertEqual(controller.workspacesToLayOutAfterPaddingChange(), [])
         controller.layoutRefreshController.resetState()
+        controller.settings.gaps.paddingPresets[0].displays[0].top += Double(geometry.presetTop)
         controller.updateMonitorGapSettings()
+        XCTAssertEqual(affectedWorkspaces(controller), [try fixture.workspace("1"), try fixture.workspace("2")])
+    }
+
+    func testTakingAHiddenWorkspaceOffItsPresetInSettingsLaysItOut() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("2")
+        let controller = fixture.controller
+        defer { controller.layoutRefreshController.resetState() }
+        _ = controller.workspacesToLayOutAfterPaddingChange()
+        controller.layoutRefreshController.resetState()
+        controller.settings.workspaces.configurations = controller.settings.workspaces.configurations.map {
+            $0.name == "1" ? $0.with(padding: nil) : $0
+        }
+        controller.updateWorkspaceConfig()
+        XCTAssertEqual(affectedWorkspaces(controller), [try fixture.workspace("1"), try fixture.workspace("2")])
+    }
+
+    private func affectedWorkspaces(_ controller: WMController) -> Set<WorkspaceDescriptor.ID>? {
         let state = controller.layoutRefreshController.layoutState
-        let affected = (state.pendingRefresh ?? state.activeRefresh)?.affectedWorkspaceIds
-        XCTAssertEqual(affected, [try fixture.workspace("1"), try fixture.workspace("2")])
+        return (state.pendingRefresh ?? state.activeRefresh)?.affectedWorkspaceIds
     }
 
     func testTogglingTheLayoutKeepsThePadding() throws {

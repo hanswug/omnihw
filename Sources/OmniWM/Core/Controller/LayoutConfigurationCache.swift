@@ -25,6 +25,7 @@ struct WorkspacePaddingIndex {
     var revision: UInt64 = .max
     var inUse = false
     var presets: [String: WorkspacePaddingPreset] = [:]
+    var changedNames: Set<String> = []
 }
 
 struct FocusAreaConfiguration {

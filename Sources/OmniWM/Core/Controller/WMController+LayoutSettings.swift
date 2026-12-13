@@ -63,7 +63,10 @@ extension WMController {
         workspaceManager.applySettings()
         refreshStatusBar()
         syncMonitorsToNiriEngine()
-        layoutRefreshController.requestRelayout(reason: .workspaceConfigChanged)
+        layoutRefreshController.requestRelayout(
+            reason: .workspaceConfigChanged,
+            affectedWorkspaceIds: workspacesToLayOutAfterPaddingChange()
+        )
     }
 
     func updateAppRules() {

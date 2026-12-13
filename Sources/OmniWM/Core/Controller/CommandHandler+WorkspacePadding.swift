@@ -40,8 +40,7 @@ extension CommandHandler {
         configs[index] = configs[index].with(padding: padding)
         controller.settings.workspaces.configurations = configs
         guard controller.settings.workspaces.configurations == configs else { return .noChange }
-        controller.refreshStatusBar()
-        controller.layoutRefreshController.requestRelayout(reason: .workspacePaddingChanged)
+        controller.updatePaddingPresets()
         if let ipcApplicationBridge = controller.ipcApplicationBridge {
             Task {
                 await ipcApplicationBridge.publishEvent(.layoutChanged)
