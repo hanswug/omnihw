@@ -51,6 +51,7 @@ extension ShellWidgetHost {
                 monitor: target.monitor.name,
                 monitorId: target.monitor.id.displayIdentifier,
                 layout: bar?.layout,
+                padding: bar?.padding,
                 style: bar?.style ?? ShellBarStyle(),
                 barEnabled: bar != nil,
                 workspaces: bar?.workspaces ?? [],

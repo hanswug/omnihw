@@ -11,5 +11,9 @@ return function(bar: Bar?): (string?, string?)
     if mark == nil then
         return nil, nil
     end
-    return mark.symbol, mark.name
+    local padding = bar and bar.padding
+    if padding == nil then
+        return mark.symbol, mark.name
+    end
+    return mark.symbol .. ".fill", mark.name .. " · " .. padding
 end

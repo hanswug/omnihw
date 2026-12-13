@@ -145,6 +145,7 @@ struct ShellBarData: Equatable, Sendable {
     var island = WorkspaceBarIslandSlice.all
     var badges = "off"
     var layout: ActiveLayoutKind?
+    var padding: String?
     var style = ShellBarStyle()
     var barEnabled = true
     var workspaces: [ShellBarWorkspace] = []
@@ -166,7 +167,7 @@ struct ShellBarData: Equatable, Sendable {
     }
 
     func write(to writer: inout ShellValueWriter) {
-        writer.map(8 + (layout == nil ? 0 : 1) + (workspacesRoom == nil ? 0 : 1))
+        writer.map(8 + (layout == nil ? 0 : 1) + (padding == nil ? 0 : 1) + (workspacesRoom == nil ? 0 : 1))
         writer.key("drag")
         if let drag {
             drag.write(to: &writer)
@@ -184,6 +185,10 @@ struct ShellBarData: Equatable, Sendable {
         if let layout {
             writer.key("layout")
             writer.string(layout.rawValue)
+        }
+        if let padding {
+            writer.key("padding")
+            writer.string(padding)
         }
         if let workspacesRoom {
             writer.key("workspacesRoom")

@@ -117,6 +117,18 @@ final class WorkspacePaddingPresetTests: XCTestCase {
         XCTAssertEqual(plain.workingFrame, geometry.displayWorkingFrame)
     }
 
+    func testTheBarNamesAPresetOnlyWhereItIsOn() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        let workspace = try fixture.workspace("1")
+        XCTAssertEqual(fixture.controller.paddingName(for: workspace, on: fixture.monitor), "Roomy")
+        XCTAssertNil(fixture.controller.paddingName(for: try fixture.workspace("2"), on: fixture.monitor))
+
+        var options = AreaFixtureOptions()
+        options.presetDisplayId = geometry.displayId + 1
+        let elsewhere = try makeAreaFixture(geometry, options: options, testCase: self)
+        XCTAssertNil(elsewhere.controller.paddingName(for: try elsewhere.workspace("1"), on: elsewhere.monitor))
+    }
+
     func testALoneWindowFillsThePresetAreaWhateverTheFullscreenSwitchSays() throws {
         let fixture = try makeFixture(AreaFixtureOptions(fullscreenUsesOuterGaps: false))
         try fixture.show("1")

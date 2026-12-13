@@ -268,6 +268,7 @@ export type Bar = {
     drag: BarDrag?,
     badges: "off" | "dot" | "text",
     layout: ("niri" | "dwindle")?,
+    padding: string?,
     workspacesRoom: number?,
     style: BarStyle?,
     workspaces: { BarWorkspace },

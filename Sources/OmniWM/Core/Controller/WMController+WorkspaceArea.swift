@@ -26,6 +26,11 @@ extension WMController {
         return areaSource(for: workspaceId, on: monitor)
     }
 
+    func paddingName(for workspaceId: WorkspaceDescriptor.ID, on monitor: Monitor) -> String? {
+        guard let preset = paddingPreset(for: workspaceId), preset.values(for: monitor) != nil else { return nil }
+        return preset.name
+    }
+
     func updatePaddingPresets() {
         refreshStatusBar()
         layoutRefreshController.requestRelayout(

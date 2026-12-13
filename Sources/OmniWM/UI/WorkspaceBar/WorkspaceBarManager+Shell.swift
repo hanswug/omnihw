@@ -322,8 +322,9 @@ extension WorkspaceBarManager {
                 icons: &icons
             )
             data.drag = ShellBarDrag(shellDrag, snapshot: bar.snapshot, sessionToken: shellSessionToken)
-            if showsLayout, let workspaceId = controller.workspaceManager.visibleWorkspaceId(on: bar.monitor.id) {
-                data.layout = controller.workspaceManager.activeLayoutKind(for: workspaceId)
+            if let workspaceId = controller.workspaceManager.visibleWorkspaceId(on: bar.monitor.id) {
+                if showsLayout { data.layout = controller.workspaceManager.activeLayoutKind(for: workspaceId) }
+                data.padding = controller.paddingName(for: workspaceId, on: bar.monitor)
             }
             if controller.visibleContainersDemanded {
                 data.visibleContainers = controller.settings.niri.visibleContainerCountUntracked(for: bar.monitor)
