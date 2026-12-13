@@ -21,6 +21,11 @@ struct MonitorLayoutCacheEntry {
     let value: MonitorLayoutFrames
 }
 
+struct WorkspacePaddingIndex {
+    let revision: UInt64
+    let presets: [String: WorkspacePaddingPreset]
+}
+
 struct FocusAreaConfiguration {
     let revision: UInt64
     let runtimeGap: Double

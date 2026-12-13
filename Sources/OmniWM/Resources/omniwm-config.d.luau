@@ -480,6 +480,19 @@ export type OmniWMSettings = {
         xOffset: number?,
         yOffset: number?,
     }?,
+    workspacePaddingPresets: { {
+        displays: { {
+            bottom: number?,
+            id: string,
+            left: number?,
+            monitorDisplayId: number?,
+            monitorDisplayUUID: string?,
+            monitorName: string,
+            right: number?,
+            top: number?,
+        } },
+        name: string,
+    } }?,
     workspaces: { {
         displayName: string?,
         id: string,
@@ -499,6 +512,7 @@ export type OmniWMSettings = {
             type: "specificDisplay",
         },
         name: string,
+        padding: string?,
     } }?,
 }
 

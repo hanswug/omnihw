@@ -43,6 +43,7 @@ struct SettingsExport: Equatable {
 
     var monitorGapSettings: [MonitorGapSettings]
     var monitorBorderSettings: [MonitorBorderSettings] = []
+    var workspacePaddingPresets: [WorkspacePaddingPreset] = []
 
     var ipcEnabled: Bool
     var gestures: Gestures

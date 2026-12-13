@@ -92,6 +92,7 @@ struct WorkspaceConfiguration: Codable, Identifiable, Equatable {
     var displayName: String?
     var monitorAssignment: MonitorAssignment
     var layoutType: LayoutType
+    var padding: String?
 
     var effectiveDisplayName: String {
         displayName.flatMap { $0.isEmpty ? nil : $0 } ?? name
@@ -102,18 +103,26 @@ struct WorkspaceConfiguration: Codable, Identifiable, Equatable {
         name: String,
         displayName: String? = nil,
         monitorAssignment: MonitorAssignment = .main,
-        layoutType: LayoutType = .defaultLayout
+        layoutType: LayoutType = .defaultLayout,
+        padding: String? = nil
     ) {
         self.id = id
         self.name = name
         self.displayName = displayName
         self.monitorAssignment = monitorAssignment
         self.layoutType = layoutType
+        self.padding = padding
     }
 
     func with(layoutType: LayoutType) -> WorkspaceConfiguration {
         var copy = self
         copy.layoutType = layoutType
+        return copy
+    }
+
+    func with(padding: String?) -> WorkspaceConfiguration {
+        var copy = self
+        copy.padding = padding
         return copy
     }
 

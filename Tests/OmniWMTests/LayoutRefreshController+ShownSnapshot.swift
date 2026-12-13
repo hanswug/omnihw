@@ -34,7 +34,7 @@ extension WMController {
     }
 
     func shownNiriGeometry(on monitor: Monitor, scale: CGFloat) -> NiriInteractionGeometry {
-        let source = areaSource(for: workspaceManager.activeWorkspace(on: monitor.id)?.id)
+        let source = areaSource(for: workspaceManager.activeWorkspace(on: monitor.id)?.id, on: monitor)
         let frames = layoutFrames(for: monitor, scale: scale, source: source)
         let gap = innerGap(for: monitor, scale: scale)
         return NiriInteractionGeometry(

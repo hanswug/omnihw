@@ -271,7 +271,7 @@ private final class PlacementAdmissionAudit {
             throw ScriptARCError("Missing placement audit target monitor")
         }
         let scale = refresh.backingScale(for: monitor)
-        _ = controller.layoutFrames(for: monitor, scale: scale, source: controller.areaSource(for: target))
+        _ = controller.layoutFrames(for: monitor, scale: scale, source: controller.areaSource(for: target, on: monitor))
         _ = controller.innerGap(for: monitor, scale: scale)
         if report { script_arc_begin() }
         let effect = refresh.buildRelayoutEffectPlan(

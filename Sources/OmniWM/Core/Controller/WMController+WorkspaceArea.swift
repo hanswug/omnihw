@@ -4,9 +4,59 @@
 import CoreGraphics
 
 extension WMController {
-    func areaSource(for workspaceId: WorkspaceDescriptor.ID?) -> WorkspaceAreaSource {
-        guard let workspaceId, !workspaceAreaSources.isEmpty else { return .display }
-        return workspaceAreaSources[workspaceId] ?? .display
+    func areaSource(for workspaceId: WorkspaceDescriptor.ID?, on monitor: Monitor) -> WorkspaceAreaSource {
+        guard let workspaceId,
+              let values = paddingPreset(for: workspaceId)?.values(for: monitor)
+        else { return .display }
+        let display = settings.gaps.resolved(for: monitor)
+        return .outerGaps(ResolvedGapSettings(
+            innerGap: display.innerGap,
+            outerGapLeft: CGFloat(values.left),
+            outerGapRight: CGFloat(values.right),
+            outerGapTop: CGFloat(values.top),
+            outerGapBottom: CGFloat(values.bottom),
+            fullscreenUsesOuterGaps: true
+        ))
+    }
+
+    func areaSource(for workspaceId: WorkspaceDescriptor.ID, onMonitorId monitorId: Monitor.ID) -> WorkspaceAreaSource {
+        guard paddingPreset(for: workspaceId) != nil,
+              let monitor = workspaceManager.monitor(byId: monitorId)
+        else { return .display }
+        return areaSource(for: workspaceId, on: monitor)
+    }
+
+    func paddingPreset(for workspaceId: WorkspaceDescriptor.ID) -> WorkspacePaddingPreset? {
+        let presets = paddingPresetsByWorkspaceName()
+        guard !presets.isEmpty, let name = workspaceManager.descriptor(for: workspaceId)?.name else { return nil }
+        return presets[name]
+    }
+
+    private func paddingPresetsByWorkspaceName() -> [String: WorkspacePaddingPreset] {
+        let revision = settings.layoutConfigurationRevision
+        if let workspacePaddingIndex, workspacePaddingIndex.revision == revision {
+            return workspacePaddingIndex.presets
+        }
+        let presets = Self.paddingPresetsByWorkspaceName(
+            workspaces: settings.workspaces.configurationsUntracked,
+            presets: settings.gaps.paddingPresetsUntracked
+        )
+        workspacePaddingIndex = WorkspacePaddingIndex(revision: revision, presets: presets)
+        return presets
+    }
+
+    private static func paddingPresetsByWorkspaceName(
+        workspaces: [WorkspaceConfiguration],
+        presets: [WorkspacePaddingPreset]
+    ) -> [String: WorkspacePaddingPreset] {
+        guard !presets.isEmpty else { return [:] }
+        let byName = Dictionary(presets.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        var result: [String: WorkspacePaddingPreset] = [:]
+        for workspace in workspaces {
+            guard let name = workspace.padding, let preset = byName[name] else { continue }
+            result[workspace.name] = preset
+        }
+        return result
     }
 
     func outerGaps(for source: WorkspaceAreaSource, on monitor: Monitor) -> ResolvedGapSettings {
@@ -22,11 +72,11 @@ extension WMController {
     }
 
     func area(for workspaceId: WorkspaceDescriptor.ID, on monitor: Monitor) -> WorkspaceArea {
-        area(on: monitor, source: areaSource(for: workspaceId))
+        area(on: monitor, source: areaSource(for: workspaceId, on: monitor))
     }
 
     func area(shownOn monitor: Monitor) -> WorkspaceArea {
-        area(on: monitor, source: areaSource(for: workspaceManager.activeWorkspace(on: monitor.id)?.id))
+        area(on: monitor, source: areaSource(for: workspaceManager.activeWorkspace(on: monitor.id)?.id, on: monitor))
     }
 
     private func area(on monitor: Monitor, source: WorkspaceAreaSource) -> WorkspaceArea {

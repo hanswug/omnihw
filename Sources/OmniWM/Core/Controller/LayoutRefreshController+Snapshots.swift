@@ -104,7 +104,7 @@ extension LayoutRefreshController {
     ) -> LayoutMonitorSnapshot {
         let scale = backingScale(for: monitor)
         let layoutFrames = controller.map {
-            $0.layoutFrames(for: monitor, scale: scale, source: $0.areaSource(for: workspaceId))
+            $0.layoutFrames(for: monitor, scale: scale, source: $0.areaSource(for: workspaceId, on: monitor))
         }
         return LayoutMonitorSnapshot(
             monitorId: monitor.id,

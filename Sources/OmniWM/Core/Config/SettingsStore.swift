@@ -221,6 +221,7 @@ final class SettingsStore {
         island.onChange = { [weak self] in self?.scheduleSave() }
         shellPermissions.onChange = { [weak self] in self?.scheduleSave() }
         workspaces.onChange = { [weak self] in self?.workspacesDidChange(configuredNamesChanged: $0) }
+        workspaces.onPaddingChange = { [weak self] in self?.layoutConfigurationRevision &+= 1 }
         borders.onChange = { [weak self] in self?.layoutConfigurationDidChange() }
         overview.onChange = { [weak self] in
             self?.scheduleSave()
@@ -411,6 +412,7 @@ extension SettingsStore {
         dwindle.apply(export.dwindle)
         dwindle.monitorOverrides = export.monitorDwindleSettings
         gaps.monitorOverrides = export.monitorGapSettings.filter(\.hasOverrides)
+        gaps.paddingPresets = export.workspacePaddingPresets
         borders.monitorOverrides = export.monitorBorderSettings.filter(\.hasOverrides)
 
         applyServiceSettings(export)

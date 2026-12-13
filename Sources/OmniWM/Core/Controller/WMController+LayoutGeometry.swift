@@ -145,7 +145,7 @@ extension WMController {
         scale: CGFloat
     ) -> NiriInteractionGeometry {
         let gap = innerGap(for: monitor, scale: scale)
-        let frames = layoutFrames(for: monitor, scale: scale, source: areaSource(for: workspaceId))
+        let frames = layoutFrames(for: monitor, scale: scale, source: areaSource(for: workspaceId, on: monitor))
         return NiriInteractionGeometry(
             workingFrame: niriWorkingFrame(frames.workingFrame, roomGapLimits: frames.roomGapLimits, gap: gap),
             innerGap: gap,
@@ -159,7 +159,10 @@ extension WMController {
               workspaceManager.activeLayoutKind(for: workspaceId) == .niri,
               let monitorId = workspaceManager.monitorIdShowingWorkspace(workspaceId),
               !workspaceManager.animationDriver.hasInteractiveViewportMotion(in: workspaceId),
-              let geometry = cachedNiriFocusArea(on: monitorId, source: areaSource(for: workspaceId))
+              let geometry = cachedNiriFocusArea(
+                  on: monitorId,
+                  source: areaSource(for: workspaceId, onMonitorId: monitorId)
+              )
         else { return nil }
         let state = workspaceManager.niriViewportState(for: workspaceId)
         guard let engine = niriEngine,
@@ -226,7 +229,7 @@ extension WMController {
 
     func insetWorkingFrame(for workspaceId: WorkspaceDescriptor.ID, on monitor: Monitor) -> CGRect {
         let scale = backingScaleFactor(for: monitor)
-        return layoutFrames(for: monitor, scale: scale, source: areaSource(for: workspaceId)).workingFrame
+        return layoutFrames(for: monitor, scale: scale, source: areaSource(for: workspaceId, on: monitor)).workingFrame
     }
 
     func computeMonitorWorkingFrame(for monitor: borrowing Monitor) -> CGRect {
@@ -237,7 +240,7 @@ extension WMController {
 
     func niriWorkingFrame(for workspaceId: WorkspaceDescriptor.ID, on monitor: Monitor) -> CGRect {
         let scale = backingScaleFactor(for: monitor)
-        let frames = layoutFrames(for: monitor, scale: scale, source: areaSource(for: workspaceId))
+        let frames = layoutFrames(for: monitor, scale: scale, source: areaSource(for: workspaceId, on: monitor))
         return niriWorkingFrame(
             frames.workingFrame, roomGapLimits: frames.roomGapLimits, gap: innerGap(for: monitor, scale: scale)
         )
@@ -289,7 +292,8 @@ extension WMController {
         area: (workspaceId: WorkspaceDescriptor.ID, monitor: Monitor),
         gap: CGFloat
     ) -> CGRect {
-        let usesOuterGaps = outerGaps(for: areaSource(for: area.workspaceId), on: area.monitor).fullscreenUsesOuterGaps
+        let usesOuterGaps = outerGaps(for: areaSource(for: area.workspaceId, on: area.monitor), on: area.monitor)
+            .fullscreenUsesOuterGaps
         guard usesOuterGaps else { return fullscreenLayoutFrame }
         return niriWorkingFrame(workingFrame, roomGapLimits: roomGapLimits, gap: gap).insetBy(dx: gap, dy: gap)
     }

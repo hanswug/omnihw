@@ -39,6 +39,14 @@ final class GapSettings {
         didSet { onChange?() }
     }
 
+    var paddingPresets: [WorkspacePaddingPreset] = [] {
+        didSet { onChange?() }
+    }
+
+    var paddingPresetsUntracked: [WorkspacePaddingPreset] {
+        _paddingPresets
+    }
+
     func export() -> SettingsExport.Gaps {
         let size = self.size
         let outer = SettingsExport.OuterGaps(

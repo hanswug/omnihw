@@ -34,6 +34,7 @@ struct SettingsFileModel: Codable, Equatable {
     var monitorDwindleOverrides: [MonitorDwindleSettings]
     var monitorGapOverrides: [MonitorGapSettings]
     var monitorBorderOverrides: [MonitorBorderSettings]
+    var workspacePaddingPresets: [WorkspacePaddingPreset]
     var shellPermissions: ShellPermissionDecisions
 
     struct General: Codable, Equatable {
@@ -154,6 +155,7 @@ extension SettingsFileModel {
         monitorGapOverrides = try container
             .decodeIfPresent([MonitorGapSettings].self, forKey: .monitorGapOverrides) ?? []
         monitorBorderOverrides = try Self.decodeOptionalTable(.monitorBorderOverrides, from: container) ?? []
+        workspacePaddingPresets = try Self.decodeOptionalTable(.workspacePaddingPresets, from: container) ?? []
         shellPermissions = try container
             .decodeIfPresent(ShellPermissionDecisions.self, forKey: .shellPermissions) ?? ShellPermissionDecisions()
     }
@@ -195,6 +197,7 @@ extension SettingsFileModel {
         monitorDwindleOverrides = export.monitorDwindleSettings
         monitorGapOverrides = export.monitorGapSettings
         monitorBorderOverrides = export.monitorBorderSettings
+        workspacePaddingPresets = export.workspacePaddingPresets
         shellPermissions = export.shellPermissions
     }
 
@@ -241,6 +244,7 @@ extension SettingsFileModel {
         )
         general.applyWorkspaceBehavior(to: &export)
         appearance.apply(to: &export)
+        export.workspacePaddingPresets = workspacePaddingPresets
         return export
     }
 

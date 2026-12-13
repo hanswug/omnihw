@@ -8,6 +8,9 @@ import XCTest
 final class SettingsControlCoverageTests: XCTestCase {
     private let outsideSettings: [String: Set<SettingsFieldID>] = [
         "Move Mouse to Focused Window has a status-menu control.": [.focusMoveMouseToFocusedWindow],
+        "Padding presets are edited in the file until the Spacing page gets its presets section.": [
+            .workspacePaddingPresets
+        ],
         "The hotkey master switch and scratchpad labels are file preferences.": [
             .generalHotkeysEnabled,
             .scratchpadsLabels
@@ -156,6 +159,7 @@ final class SettingsControlCoverageTests: XCTestCase {
             if ["monitorDisplayId", "monitorDisplayUUID", "monitorName"]
                 .contains(member) { return "The monitor picker selects the hardware identity." }
         case .workspaces where member == "name": return "The workspace ID is displayed as read-only."
+        case .workspaces where member == "padding": return "Cycle Workspace Padding writes the preset name."
         case .monitorsRanking: return "Monitor Roles reorders complete display identities and marks the ranking."
         case .shellPermissionsPrograms: return "Allow, Deny, and Reset replace the complete program approval and mark the row."
         case .shellPermissionsLinks: return "Allow, Revoke, and Reset replace the complete link decision and mark the row."

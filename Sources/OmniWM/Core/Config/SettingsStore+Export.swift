@@ -30,6 +30,7 @@ extension SettingsStore {
             monitorDwindleSettings: dwindle.monitorOverrides,
             monitorGapSettings: gaps.monitorOverrides.filter(\.hasOverrides),
             monitorBorderSettings: borders.monitorOverrides,
+            workspacePaddingPresets: gaps.paddingPresets,
             ipcEnabled: ipcEnabled,
             gestures: gestures.export(),
             statusBar: statusBar.export(),

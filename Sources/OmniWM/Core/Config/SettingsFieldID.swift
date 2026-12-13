@@ -5,7 +5,8 @@ enum SettingsFieldID: String, CaseIterable {
     case appRules, appearance, borders, commandPalette, dwindle, focus, gaps, general, gestures, hiddenBar, hotkeys
     case island, keyboardModes, monitorBarOverrides, monitorBorderOverrides, monitorDwindleOverrides
     case monitorGapOverrides, monitorNiriOverrides, monitorOrientationOverrides, monitors, mouseWarp, niri, overview
-    case quakeTerminal, routing, scratchpads, shellPermissions, statusBar, statusMenu, workspaceBar, workspaces
+    case quakeTerminal, routing, scratchpads, shellPermissions, statusBar, statusMenu, workspaceBar
+    case workspacePaddingPresets, workspaces
     case appearanceTabRailAppIcons = "appearance.tabRailAppIcons"
     case appearanceTabRailMode = "appearance.tabRailMode"
     case bordersAboveWindows = "borders.aboveWindows"

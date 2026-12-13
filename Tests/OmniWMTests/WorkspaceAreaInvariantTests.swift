@@ -8,11 +8,18 @@ import XCTest
 
 @MainActor
 final class WorkspaceAreaInvariantTests: XCTestCase {
-    private let monitorFrame = CGRect(x: 0, y: 0, width: 2400, height: 1200)
-    private let displayId: CGDirectDisplayID = 9_321
-    private let padding: CGFloat = 20
-    private let presetPadding: CGFloat = 200
-    private let gap: CGFloat = 10
+    private let geometry = AreaGeometry()
+    private var monitorFrame: CGRect {
+        geometry.monitorFrame
+    }
+
+    private var padding: CGFloat {
+        geometry.padding
+    }
+
+    private var presetPadding: CGFloat {
+        geometry.presetPadding
+    }
 
     func testEachWorkspaceLaysOutInItsOwnArea() throws {
         let fixture = try makeFixture()
@@ -57,7 +64,7 @@ final class WorkspaceAreaInvariantTests: XCTestCase {
     }
 
     func testAHiddenDwindleWorkspaceKeepsAnAnimationTargetBuiltForItsArea() throws {
-        let fixture = try makeFixture(roomyLayout: .dwindle)
+        let fixture = try makeFixture(AreaFixtureOptions(roomyLayout: .dwindle))
         let workspaceId = try fixture.workspace("1")
         let controller = fixture.controller
         controller.enableDwindleLayout()
@@ -79,63 +86,162 @@ final class WorkspaceAreaInvariantTests: XCTestCase {
         _ = try fixture.addWindow(id: 947, to: "1")
         let workspaceId = try fixture.workspace("1")
         let slot = try XCTUnwrap(fixture.controller.cachedMonitorLayout)
-        XCTAssertEqual(slot.key.source, fixture.controller.areaSource(for: workspaceId))
+        XCTAssertEqual(slot.key.source, fixture.controller.areaSource(for: workspaceId, on: fixture.monitor))
         XCTAssertEqual(slot.value.workingFrame, fixture.controller.area(for: workspaceId).map(\.workingFrame))
     }
 
-    private func makeFixture(roomyLayout: LayoutType = .niri) throws -> Fixture {
-        let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("OmniWMWorkspaceAreaInvariantTests-\(UUID().uuidString)", isDirectory: true)
-        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
-        let settings = SettingsStore(
-            persistence: SettingsFilePersistence(
-                directory: root.appendingPathComponent("config", isDirectory: true),
-                startWatching: false,
-                deferSaves: false
-            ),
-            runtimeState: RuntimeStateStore(
-                directory: root.appendingPathComponent("state", isDirectory: true),
-                deferSaves: false
-            ),
-            autosaveEnabled: false
-        )
-        settings.borders.enabled = false
-        settings.workspaceBar.enabled = false
-        settings.gaps.size = Double(gap)
-        settings.gaps.outerGapLeft = Double(padding)
-        settings.gaps.outerGapRight = Double(padding)
-        settings.gaps.outerGapTop = Double(padding)
-        settings.gaps.outerGapBottom = Double(padding)
-        settings.niri.edgeGaps = false
-        settings.gaps.fullscreenUsesOuterGaps = true
-        let monitor = Monitor(
-            id: .init(displayId: displayId), displayId: displayId,
-            frame: monitorFrame, visibleFrame: monitorFrame, hasNotch: false, name: "Area"
-        )
-        let output = OutputId(from: monitor)
-        settings.workspaces.configurations = [
-            WorkspaceConfiguration(name: "1", monitorAssignment: .specificDisplay(output), layoutType: roomyLayout),
-            WorkspaceConfiguration(name: "2", monitorAssignment: .specificDisplay(output), layoutType: .niri)
-        ]
-        let controller = WMController(settings: settings)
-        controller.motionPolicy.animationsEnabled = false
-        controller.setGapSize(gap, publishChange: false)
-        controller.workspaceManager.applyMonitorConfigurationChange([monitor])
-        controller.workspaceManager.applySettings()
-        controller.niriLayoutHandler.enableNiriLayout()
-        controller.syncMonitorsToNiriEngine()
-        let fixture = Fixture(controller: controller, monitor: monitor)
-        let base = settings.gaps.resolved(for: monitor)
-        controller.workspaceAreaSources[try fixture.workspace("1")] = .outerGaps(ResolvedGapSettings(
-            innerGap: base.innerGap,
-            outerGapLeft: presetPadding,
-            outerGapRight: presetPadding,
-            outerGapTop: base.outerGapTop,
-            outerGapBottom: base.outerGapBottom,
-            fullscreenUsesOuterGaps: base.fullscreenUsesOuterGaps
-        ))
-        return fixture
+    private func makeFixture(_ options: AreaFixtureOptions = AreaFixtureOptions()) throws -> Fixture {
+        try makeAreaFixture(geometry, options: options, testCase: self)
     }
+}
+
+@MainActor
+final class WorkspacePaddingPresetTests: XCTestCase {
+    private let geometry = AreaGeometry()
+
+    func testAPresetOnForTheDisplayGivesItsOuterGaps() throws {
+        let fixture = try makeFixture()
+        let area = try XCTUnwrap(fixture.controller.area(for: try fixture.workspace("1")))
+        XCTAssertEqual(area.workingFrame, geometry.presetWorkingFrame)
+    }
+
+    func testAPresetOffOnTheDisplayOrAnUnknownNameGivesTheDisplayGaps() throws {
+        let otherDisplay = try makeFixture(AreaFixtureOptions(presetDisplayId: geometry.displayId + 1))
+        XCTAssertEqual(
+            otherDisplay.controller.areaSource(for: try otherDisplay.workspace("1"), on: otherDisplay.monitor),
+            .display
+        )
+        let unknown = try makeFixture(AreaFixtureOptions(roomyPadding: "Missing"))
+        XCTAssertEqual(unknown.controller.areaSource(for: try unknown.workspace("1"), on: unknown.monitor), .display)
+        let plain = try XCTUnwrap(unknown.controller.area(for: try unknown.workspace("1")))
+        XCTAssertEqual(plain.workingFrame, geometry.displayWorkingFrame)
+    }
+
+    func testALoneWindowFillsThePresetAreaWhateverTheFullscreenSwitchSays() throws {
+        let fixture = try makeFixture(AreaFixtureOptions(fullscreenUsesOuterGaps: false))
+        try fixture.show("1")
+        let lone = try fixture.addWindow(id: 951, to: "1")
+        XCTAssertEqual(try fixture.frame(of: lone, in: "1"), geometry.presetWorkingFrame)
+        try fixture.show("2")
+        let plain = try fixture.addWindow(id: 952, to: "2")
+        XCTAssertEqual(try fixture.frame(of: plain, in: "2"), geometry.monitorFrame)
+    }
+
+    func testChangingAWorkspacePaddingChangesItsArea() throws {
+        let fixture = try makeFixture(AreaFixtureOptions(roomyPadding: nil))
+        let workspaceId = try fixture.workspace("1")
+        XCTAssertEqual(fixture.controller.area(for: workspaceId)?.workingFrame, geometry.displayWorkingFrame)
+        let settings = fixture.controller.settings.workspaces
+        settings.configurations = settings.configurations.map { $0.name == "1" ? $0.with(padding: "Roomy") : $0 }
+        XCTAssertEqual(fixture.controller.area(for: workspaceId)?.workingFrame, geometry.presetWorkingFrame)
+    }
+
+    func testPresetsAndPaddingRoundTripThroughLuau() throws {
+        var export = SettingsExport.defaults()
+        export.workspacePaddingPresets = [WorkspacePaddingPreset(name: "Single", displays: [
+            WorkspacePaddingDisplayValues(
+                monitorName: "Ark", monitorDisplayUUID: "37D8832A-2D66-02CA-B9F7-8F30A301B231",
+                left: 640, right: 640, top: 720
+            )
+        ])]
+        export.workspaceConfigurations[0] = export.workspaceConfigurations[0].with(padding: "Single")
+        let decoded = try SettingsLuauFixture.decode(SettingsLuauDocument.initialSource(export))
+        XCTAssertEqual(decoded.workspacePaddingPresets, export.workspacePaddingPresets)
+        XCTAssertEqual(decoded.workspaceConfigurations[0].padding, "Single")
+        XCTAssertNil(decoded.workspaceConfigurations[1].padding)
+    }
+
+    private func makeFixture(_ options: AreaFixtureOptions = AreaFixtureOptions()) throws -> Fixture {
+        try makeAreaFixture(geometry, options: options, testCase: self)
+    }
+}
+
+private struct AreaGeometry {
+    let monitorFrame = CGRect(x: 0, y: 0, width: 2400, height: 1200)
+    let displayId: CGDirectDisplayID = 9_321
+    let padding: CGFloat = 20
+    let presetPadding: CGFloat = 200
+    let presetTop: CGFloat = 300
+    let gap: CGFloat = 10
+
+    var displayWorkingFrame: CGRect {
+        monitorFrame.insetBy(dx: padding, dy: padding)
+    }
+
+    var presetWorkingFrame: CGRect {
+        CGRect(
+            x: monitorFrame.minX + presetPadding,
+            y: monitorFrame.minY,
+            width: monitorFrame.width - 2 * presetPadding,
+            height: monitorFrame.height - presetTop
+        )
+    }
+}
+
+private struct AreaFixtureOptions {
+    var roomyLayout: LayoutType = .niri
+    var fullscreenUsesOuterGaps = true
+    var presetDisplayId: CGDirectDisplayID?
+    var roomyPadding: String? = "Roomy"
+}
+
+@MainActor
+private func makeAreaFixture(
+    _ geometry: AreaGeometry,
+    options: AreaFixtureOptions,
+    testCase: XCTestCase
+) throws -> Fixture {
+    let root = FileManager.default.temporaryDirectory
+        .appendingPathComponent("OmniWMWorkspaceAreaInvariantTests-\(UUID().uuidString)", isDirectory: true)
+    testCase.addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+    let settings = SettingsStore(
+        persistence: SettingsFilePersistence(
+            directory: root.appendingPathComponent("config", isDirectory: true),
+            startWatching: false,
+            deferSaves: false
+        ),
+        runtimeState: RuntimeStateStore(
+            directory: root.appendingPathComponent("state", isDirectory: true),
+            deferSaves: false
+        ),
+        autosaveEnabled: false
+    )
+    settings.borders.enabled = false
+    settings.workspaceBar.enabled = false
+    settings.gaps.size = Double(geometry.gap)
+    settings.gaps.outerGapLeft = Double(geometry.padding)
+    settings.gaps.outerGapRight = Double(geometry.padding)
+    settings.gaps.outerGapTop = Double(geometry.padding)
+    settings.gaps.outerGapBottom = Double(geometry.padding)
+    settings.niri.edgeGaps = false
+    settings.gaps.fullscreenUsesOuterGaps = options.fullscreenUsesOuterGaps
+    let monitor = Monitor(
+        id: .init(displayId: geometry.displayId), displayId: geometry.displayId,
+        frame: geometry.monitorFrame, visibleFrame: geometry.monitorFrame, hasNotch: false, name: "Area"
+    )
+    let output = OutputId(from: monitor)
+    settings.gaps.paddingPresets = [WorkspacePaddingPreset(name: "Roomy", displays: [
+        WorkspacePaddingDisplayValues(
+            monitorName: monitor.name, monitorDisplayId: options.presetDisplayId ?? geometry.displayId,
+            left: Double(geometry.presetPadding), right: Double(geometry.presetPadding),
+            top: Double(geometry.presetTop), bottom: 0
+        )
+    ])]
+    settings.workspaces.configurations = [
+        WorkspaceConfiguration(
+            name: "1", monitorAssignment: .specificDisplay(output), layoutType: options.roomyLayout,
+            padding: options.roomyPadding
+        ),
+        WorkspaceConfiguration(name: "2", monitorAssignment: .specificDisplay(output), layoutType: .niri)
+    ]
+    let controller = WMController(settings: settings)
+    controller.motionPolicy.animationsEnabled = false
+    controller.setGapSize(geometry.gap, publishChange: false)
+    controller.workspaceManager.applyMonitorConfigurationChange([monitor])
+    controller.workspaceManager.applySettings()
+    controller.niriLayoutHandler.enableNiriLayout()
+    controller.syncMonitorsToNiriEngine()
+    return Fixture(controller: controller, monitor: monitor)
 }
 
 @MainActor
