@@ -117,7 +117,7 @@ struct SpacingPaddingPresetsSection: View {
                     updated[keyPath: key] = max(0, newValue)
                     store(updated, index: index, target: target)
                 }
-            ), format: .number) {
+            ), format: .number.grouping(.never)) {
                 Text(verbatim: label)
             }
             .labelsHidden()
@@ -169,6 +169,7 @@ private struct PaddingPresetNameField: View {
         TextField(text: $draft) {
             Text(verbatim: "Preset Name")
         }
+        .labelsHidden()
         .textFieldStyle(.roundedBorder)
         .onSubmit {
             if draft != name { onCommit(draft) }

@@ -216,7 +216,7 @@ struct SpacingSettingsPage: View {
         )
         let presetChoices = MonitorOverrideTarget.choices(
             monitors: connectedMonitors,
-            layers: [settings.gaps.paddingPresets.flatMap(\.displays)]
+            layers: settings.gaps.paddingPresets.map(\.displays)
         )
         let known = Set(gapChoices.map(\.id))
         return gapChoices + presetChoices.filter { !known.contains($0.id) }

@@ -105,6 +105,8 @@ extension SettingsSearchIndex {
         setting("Top", section: .layouts, tab: "spacing", anchor: "Top"),
         setting("Bottom", section: .layouts, tab: "spacing", anchor: "Bottom"),
         setting("Keep Outer Margins in Full Screen", section: .layouts, tab: "spacing", anchor: "Outer Margins"),
+        setting("Padding Presets", section: .layouts, tab: "spacing", anchor: "Padding Presets"),
+        setting("Add Padding Preset", section: .layouts, tab: "spacing", anchor: "Add Padding Preset"),
         setting("Niri Layout", section: .layouts, tab: "niri", anchor: "Niri Layout"),
         setting("Visible Containers", section: .layouts, tab: "niri", anchor: "Visible Containers"),
         setting("Infinite Loop Navigation", section: .layouts, tab: "niri", anchor: "Infinite Loop Navigation"),

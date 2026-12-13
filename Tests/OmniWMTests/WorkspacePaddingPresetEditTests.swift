@@ -68,6 +68,13 @@ final class WorkspacePaddingPresetEditTests: XCTestCase {
         XCTAssertEqual(workspaces, original)
     }
 
+    @MainActor
+    func testSearchFindsThePaddingPresetsSection() throws {
+        let title = "Padding Presets"
+        let result = try XCTUnwrap(SettingsSearchIndex.results(for: title).first { $0.title == title })
+        XCTAssertEqual(result.route, SettingsRoute(section: .layouts, tab: "spacing", anchor: title))
+    }
+
     func testNewPresetNamesSkipTakenOnes() {
         let taken = [WorkspacePaddingPreset(name: "Preset 2")]
         XCTAssertEqual(WorkspacePaddingPresetEdits.nextName(in: []), "Preset 1")
