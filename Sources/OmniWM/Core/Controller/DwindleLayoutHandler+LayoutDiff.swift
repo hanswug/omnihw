@@ -73,7 +73,7 @@ extension DwindleLayoutHandler {
                 continue
             }
             appendVisibleFrame(
-                frame(for: token)?.roundedToPhysicalPixels(scale: effectiveScale), for: window, context: context,
+                frame(for: token).map(context.pixelFrame), for: window, context: context,
                 allowsReversion: allowsReversion, diff: &diff
             )
         }
