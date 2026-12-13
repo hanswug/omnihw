@@ -72,6 +72,7 @@ final class FocusNotificationDispatcher {
 
         if currentToken != lastNotifiedFocusedToken || currentWindowId != lastNotifiedFocusedWindowId {
             controller.refreshFocusedRuleShortcutYield(for: currentToken)
+            controller.scheduleScratchpadAutoHide(afterFocusOf: currentToken)
             var info: [AnyHashable: Any] = [:]
             if let oldToken = lastNotifiedFocusedToken {
                 info[OmniWMFocusNotificationKey.oldWindowToken] = oldToken

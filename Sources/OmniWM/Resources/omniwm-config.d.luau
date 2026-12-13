@@ -385,6 +385,7 @@ export type OmniWMSettings = {
         mode: ("macOS" | "custom")?,
     }?,
     scratchpads: {
+        autoHide: boolean?,
         labels: { [string]: string }?,
     }?,
     shellPermissions: {

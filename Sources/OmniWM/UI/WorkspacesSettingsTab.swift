@@ -107,6 +107,19 @@ struct WorkspacesSettingsTab: View {
             }
 
             Section {
+                Toggle(isOn: Bindable(settings).scratchpadAutoHide) {
+                    Text(verbatim: "Hide When Another Window Takes Focus")
+                }
+                .id("Hide When Another Window Takes Focus")
+                .settingsField(.scratchpadsAutoHide)
+                SettingsCaption(
+                    "A shown scratchpad hides again as soon as you focus a window that isn't in a scratchpad."
+                )
+            } header: {
+                Text(verbatim: "Scratchpads")
+            }
+
+            Section {
                 if settings.workspaces.configurations.isEmpty {
                     Text("No workspaces configured")
                         .foregroundColor(.secondary)
