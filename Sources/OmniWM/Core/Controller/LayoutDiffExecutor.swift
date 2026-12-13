@@ -61,7 +61,7 @@ final class LayoutDiffExecutor {
             }
             guard let axRef else {
                 controller.shellAppWindowManager.setFrame(
-                    change.frame,
+                    change.applicationFrame,
                     for: change.token,
                     components: change.components
                 )
@@ -75,7 +75,7 @@ final class LayoutDiffExecutor {
             let frameUpdate = AXFrameApplicationTarget(
                 pid: change.token.pid,
                 window: axRef,
-                frame: change.frame,
+                frame: change.applicationFrame,
                 components: change.components,
                 restoresNativeFullscreen: forceNativeFullscreenRestoreApply,
                 allowsPostConfirmationReversion: change.allowsPostConfirmationReversion,
