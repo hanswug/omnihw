@@ -155,7 +155,7 @@ final class NiriShrinkToFitTests: XCTestCase {
         XCTAssertEqual(
             column.cachedWidth,
             fixture.raw(1.0 / 3),
-            accuracy: CGFloat.rounding(operations: 4, at: fixture.span)
+            accuracy: fixture.wholePoint
         )
     }
 
@@ -176,10 +176,9 @@ final class NiriShrinkToFitTests: XCTestCase {
 
         let columns = fixture.columns
         let share = (fixture.available(3) - fixture.raw(0.5)) / 2
-        let tolerance = CGFloat.rounding(operations: 4, at: fixture.span)
         XCTAssertEqual(columns[1].cachedWidth, fixture.raw(0.5))
-        XCTAssertEqual(columns[0].cachedWidth, share, accuracy: tolerance)
-        XCTAssertEqual(columns[2].cachedWidth, share, accuracy: tolerance)
+        XCTAssertEqual(columns[0].cachedWidth, share, accuracy: fixture.wholePoint)
+        XCTAssertEqual(columns[2].cachedWidth, share, accuracy: fixture.wholePoint)
         let frames = try fixture.frames()
         let pixel = 1 / fixture.scale
         XCTAssertEqual(frames[0].minX, padding, accuracy: pixel)
@@ -375,6 +374,10 @@ private final class Fixture {
 
     var gap: CGFloat {
         controller.shownNiriGeometry(on: monitor).innerGap
+    }
+
+    var wholePoint: CGFloat {
+        1
     }
 
     var span: CGFloat {

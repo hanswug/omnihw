@@ -158,9 +158,12 @@ extension NiriLayoutEngine {
         let latest = page.count > 1 ? page.firstIndex {
             $0.column.keepsChosenPrimarySpan && $0.column.id == workspace.latestChosenColumnId
         } : nil
-        guard let targets = keepingChosenSpans(page, { $0.keepsChosenPrimarySpan }, context: context)
+        guard let fitted = keepingChosenSpans(page, { $0.keepsChosenPrimarySpan }, context: context)
             ?? shrinkToFitTargets(page, resizedIndex: latest, context: context)
         else { return }
+        let targets = Self.wholePointTargets(fitted, fillers: page.indices.filter {
+            !page[$0].column.keepsChosenPrimarySpan && $0 != latest
+        })
         for index in page.indices {
             let column = page[index].column
             switch context.orientation {
@@ -175,6 +178,20 @@ extension NiriLayoutEngine {
             }
             workspace.shrinkToFitColumnIds.insert(column.id)
         }
+    }
+
+    static func wholePointTargets(_ targets: [CGFloat], fillers: [Int]) -> [CGFloat] {
+        var whole = targets.map { $0.rounded(.down) }
+        var leftover = targets.reduce(0, +) - whole.reduce(0, +)
+        let receivers = (fillers.isEmpty ? Array(targets.indices) : fillers).reversed()
+        while leftover >= 1 {
+            for index in receivers where leftover >= 1 {
+                whole[index] += 1
+                leftover -= 1
+            }
+        }
+        if leftover > 0, let last = receivers.first { whole[last] += leftover }
+        return whole
     }
 
     private func keepingChosenSpans(

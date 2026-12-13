@@ -66,7 +66,7 @@ final class NiriPageFillTests: XCTestCase {
             let pageWidths = widths[page]
             let first = try XCTUnwrap(pageWidths.first)
             for width in pageWidths {
-                XCTAssertEqual(width, first, accuracy: fixture.pixel)
+                XCTAssertEqual(width, first, accuracy: fixture.wholePoint)
             }
         }
     }
@@ -199,7 +199,7 @@ final class NiriPageFillTests: XCTestCase {
         for page in pages {
             XCTAssertEqual(try fixture.filledSpan(of: page), try fixture.workingSpan(), accuracy: fixture.pixel)
         }
-        XCTAssertEqual(try fixture.width(ofColumn: 0), try fixture.proportionalSpan(0.3), accuracy: fixture.pixel)
+        XCTAssertEqual(try fixture.width(ofColumn: 0), try fixture.proportionalSpan(0.3), accuracy: fixture.wholePoint)
     }
 
     func testALearnedMinimumRecutsThePages() throws {
@@ -356,7 +356,7 @@ final class NiriPageFillTests: XCTestCase {
 
         XCTAssertEqual(try fixture.pages(), [0 ..< 2, 2 ..< 3])
         XCTAssertEqual(try fixture.shownColumns(), [0, 1])
-        XCTAssertEqual(try fixture.width(ofColumn: 0), try fixture.proportionalSpan(0.4), accuracy: fixture.pixel)
+        XCTAssertEqual(try fixture.width(ofColumn: 0), try fixture.proportionalSpan(0.4), accuracy: fixture.wholePoint)
         XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 2), try fixture.workingSpan(), accuracy: fixture.pixel)
     }
 
@@ -432,7 +432,7 @@ final class NiriPageFillTests: XCTestCase {
             try fixture.settle()
             let expected = try fixture.proportionalSpan(presets[(start + step) % presets.count])
             let width = try fixture.width(ofColumn: 1)
-            XCTAssertEqual(width, expected, accuracy: fixture.pixel, "step \(step)")
+            XCTAssertEqual(width, expected, accuracy: fixture.wholePoint, "step \(step)")
             XCTAssertNotEqual(width, previous, accuracy: fixture.pixel, "step \(step)")
             XCTAssertEqual(try fixture.filledSpan(of: 0 ..< 3), try fixture.workingSpan(), accuracy: fixture.pixel)
             previous = width
@@ -448,7 +448,7 @@ final class NiriPageFillTests: XCTestCase {
         let first = try fixture.width(ofColumn: 1)
         let index = try XCTUnwrap(
             presets
-                .firstIndex { abs(try! fixture.proportionalSpan($0) - first) <= fixture.pixel }
+                .firstIndex { abs(try! fixture.proportionalSpan($0) - first) <= fixture.wholePoint }
         )
 
         try fixture.addWindow(id: 960)
@@ -458,7 +458,7 @@ final class NiriPageFillTests: XCTestCase {
         try fixture.settle()
 
         let next = try fixture.proportionalSpan(presets[(index + 1) % presets.count])
-        XCTAssertEqual(try fixture.width(ofColumn: 1), next, accuracy: fixture.pixel)
+        XCTAssertEqual(try fixture.width(ofColumn: 1), next, accuracy: fixture.wholePoint)
     }
 
     private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
@@ -548,6 +548,10 @@ private final class PageFillFixture {
         self.controller = controller
         self.workspaceId = workspaceId
         self.monitor = monitor
+    }
+
+    var wholePoint: CGFloat {
+        1
     }
 
     var pixel: CGFloat {
