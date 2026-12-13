@@ -11,12 +11,9 @@ struct SpacingPaddingPresetsSection: View {
     var body: some View {
         Section {
             ForEach(Array(settings.gaps.paddingPresets.enumerated()), id: \.offset) { index, preset in
-                VStack(alignment: .leading, spacing: 6) {
-                    nameRow(index: index, preset: preset)
-                    if let target {
-                        displayRows(index: index, preset: preset, target: target)
-                            .settingsField(.workspacePaddingPresets, index: index, leaf: "displays")
-                    }
+                nameRow(index: index, preset: preset)
+                if let target {
+                    displayRows(index: index, preset: preset, target: target)
                 }
             }
             Button {
@@ -93,12 +90,14 @@ struct SpacingPaddingPresetsSection: View {
             Text(verbatim: "On for \(target.name)")
         }
         if let values {
-            HStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 16) {
                 marginField("Left", \.left, values: values, index: index, target: target)
                 marginField("Right", \.right, values: values, index: index, target: target)
                 marginField("Top", \.top, values: values, index: index, target: target)
                 marginField("Bottom", \.bottom, values: values, index: index, target: target)
+                Spacer(minLength: 0)
             }
+            .settingsField(.workspacePaddingPresets, index: index, leaf: "displays")
         }
     }
 
@@ -109,7 +108,10 @@ struct SpacingPaddingPresetsSection: View {
         index: Int,
         target: MonitorOverrideTarget
     ) -> some View {
-        LabeledContent {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
             TextField(value: Binding(
                 get: { values[keyPath: key] },
                 set: { newValue in
@@ -123,9 +125,7 @@ struct SpacingPaddingPresetsSection: View {
             .labelsHidden()
             .textFieldStyle(.roundedBorder)
             .multilineTextAlignment(.trailing)
-            .frame(width: 64)
-        } label: {
-            Text(verbatim: label)
+            .frame(width: 72)
         }
     }
 

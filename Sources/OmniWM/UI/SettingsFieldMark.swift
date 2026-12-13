@@ -67,30 +67,28 @@ private struct SettingsSourceButton: View {
 
     var body: some View {
         if let first = sites.first {
-            Group {
-                if sites.count == 1 {
-                    Button(label(first)) { open(first) }
-                } else {
-                    Menu(label(first)) {
+            Button(label(first)) { open(first) }
+                .contextMenu {
+                    if sites.count > 1 {
                         ForEach(sites) { site in Button(label(site)) { open(site) } }
                     }
                 }
-            }
-            .buttonStyle(.link)
-            .font(.caption)
-            .sheet(item: $selection) { selection in
-                VStack(alignment: .leading) {
-                    Text(verbatim: selection.file.lastPathComponent + ":" + String(selection.site.line)).font(.headline)
-                    SettingsSourceText(selection: selection)
-                    HStack {
-                        Button("Edit Settings File") { NSWorkspace.shared.open(selection.file) }
-                        Spacer()
-                        Button("Close") { self.selection = nil }.keyboardShortcut(.cancelAction)
+                .buttonStyle(.link)
+                .font(.caption)
+                .sheet(item: $selection) { selection in
+                    VStack(alignment: .leading) {
+                        Text(verbatim: selection.file.lastPathComponent + ":" + String(selection.site.line))
+                            .font(.headline)
+                        SettingsSourceText(selection: selection)
+                        HStack {
+                            Button("Edit Settings File") { NSWorkspace.shared.open(selection.file) }
+                            Spacer()
+                            Button("Close") { self.selection = nil }.keyboardShortcut(.cancelAction)
+                        }
                     }
+                    .padding()
+                    .frame(minWidth: 540, minHeight: 320)
                 }
-                .padding()
-                .frame(minWidth: 540, minHeight: 320)
-            }
         }
     }
 
