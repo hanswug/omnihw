@@ -15,6 +15,7 @@ extension HotkeyCommand {
         case .openCommandPalette: self = .openCommandPalette
         case .toggleFloatingFocus: self = .toggleFloatingFocus
         case .workspaceLayout(.toggle): self = .workspace(.toggleLayout)
+        case .workspaceLayout(.cyclePadding): self = .workspace(.cyclePadding)
         case let .fullscreen(command): self = .fullscreen(command)
         case let .presentation(command): self = .presentation(command)
         case let .inactiveDimming(command): self = .inactiveDimming(command)

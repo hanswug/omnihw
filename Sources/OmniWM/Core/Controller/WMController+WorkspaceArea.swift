@@ -26,6 +26,12 @@ extension WMController {
         return areaSource(for: workspaceId, on: monitor)
     }
 
+    func workspacesToLayOutAfterPaddingChange() -> Set<WorkspaceDescriptor.ID> {
+        let padded = Set(workspaceManager.workspaces.map(\.id).filter { self.paddingPreset(for: $0) != nil })
+        guard !padded.isEmpty else { return [] }
+        return layoutRefreshController.currentActiveWorkspaceIds().union(padded)
+    }
+
     func paddingPreset(for workspaceId: WorkspaceDescriptor.ID) -> WorkspacePaddingPreset? {
         let presets = paddingPresetsByWorkspaceName()
         guard !presets.isEmpty, let name = workspaceManager.descriptor(for: workspaceId)?.name else { return nil }

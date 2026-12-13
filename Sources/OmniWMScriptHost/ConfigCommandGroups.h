@@ -17,6 +17,7 @@ constexpr std::array commandGroups{
     CommandGroup{"cycleSize", 10, false},
     CommandGroup{"cycleWindowPrimarySpan", 25, false},
     CommandGroup{"cycleWindowSecondarySpan", 27, false},
+    CommandGroup{"cycleWorkspacePadding", 23, false},
     CommandGroup{"exitKeyboardMode", 18, false},
     CommandGroup{"expandContainerToAvailablePrimarySpan", 42, false},
     CommandGroup{"expelWindowFromColumn", 24, false},

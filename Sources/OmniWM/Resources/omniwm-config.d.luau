@@ -755,6 +755,7 @@ export type ConfigCommands = {
         & ((word2: "forward") -> ConfigAction),
     read cycleWindowSecondarySpan: ((word2: "backward") -> ConfigAction)
         & ((word2: "forward") -> ConfigAction),
+    read cycleWorkspacePadding: () -> ConfigAction,
     read exitKeyboardMode: () -> ConfigAction,
     read expandContainerToAvailablePrimarySpan: () -> ConfigAction,
     read expelWindowFromColumn: () -> ConfigAction,

@@ -54,4 +54,33 @@ final class WorkspaceLayoutFormulaCommandTests: XCTestCase {
             settings.workspaces.configurations
         )
     }
+
+    func testPaddingCommandRespectsFormulaConfirmation() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let persistence = SettingsFilePersistence(directory: root, startWatching: false)
+        let workspace = WorkspaceConfiguration(name: "1", layoutType: .niri, padding: "Wide")
+        let source = """
+        local padding = "\(try XCTUnwrap(workspace.padding))"
+        return { workspaces = { { id = "\(workspace.id)", name = "\(workspace.name)",
+            monitorAssignment = { type = "main" }, layoutType = "niri", padding = padding } } }
+        """
+        try Data(source.utf8).write(to: persistence.fileURL)
+        let settings = SettingsStore(
+            persistence: persistence, runtimeState: RuntimeStateStore(directory: root, deferSaves: false)
+        )
+        let controller = WMController(settings: settings)
+        defer { controller.layoutRefreshController.resetState() }
+        XCTAssertNil(settings.configNotice)
+        controller.layoutRefreshController.resetState()
+
+        XCTAssertEqual(
+            controller.commandHandler.setWorkspacePadding(nil, forWorkspaceNamed: workspace.name),
+            .workspaceStateConflict
+        )
+        XCTAssertEqual(settings.workspaces.configurations, [workspace])
+        XCTAssertNil(controller.layoutRefreshController.layoutState.pendingRefresh)
+        XCTAssertEqual(try String(contentsOf: persistence.fileURL, encoding: .utf8), source)
+    }
 }

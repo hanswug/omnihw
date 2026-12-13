@@ -156,6 +156,71 @@ final class WorkspacePaddingPresetTests: XCTestCase {
     }
 }
 
+@MainActor
+final class WorkspacePaddingCommandTests: XCTestCase {
+    private let geometry = AreaGeometry()
+
+    func testCyclingStepsThroughThePresetsOnTheDisplayThenBackToNone() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(roomyPadding: nil), testCase: self)
+        let gaps = fixture.controller.settings.gaps
+        let roomy = try XCTUnwrap(gaps.paddingPresets.first)
+        var second = roomy
+        second.name = "Second"
+        var elsewhere = roomy
+        elsewhere.name = "Elsewhere"
+        elsewhere.displays = elsewhere.displays.map { row in
+            var moved = row
+            moved.monitorDisplayId = geometry.displayId + 1
+            return moved
+        }
+        gaps.paddingPresets = [roomy, elsewhere, second]
+        try fixture.show("1")
+        let onDisplay = gaps.paddingPresets.filter { $0.values(for: fixture.monitor) != nil }.map(\.name)
+        let expected: [String?] = onDisplay.map(Optional.some) + [nil, onDisplay.first]
+        var seen: [String?] = []
+        for _ in expected {
+            XCTAssertEqual(fixture.controller.commandHandler.performCommand(.workspace(.cyclePadding)), .executed)
+            seen.append(fixture.padding(of: "1"))
+        }
+        XCTAssertEqual(seen, expected)
+        XCTAssertNil(fixture.padding(of: "2"))
+        XCTAssertEqual(
+            fixture.controller.area(for: try fixture.workspace("1"))?.workingFrame,
+            geometry.presetWorkingFrame
+        )
+    }
+
+    func testCyclingWithNoPresetOnTheDisplayChangesNothing() throws {
+        let fixture = try makeAreaFixture(
+            geometry,
+            options: AreaFixtureOptions(presetDisplayId: geometry.displayId + 1, roomyPadding: nil),
+            testCase: self
+        )
+        try fixture.show("1")
+        XCTAssertEqual(fixture.controller.commandHandler.performCommand(.workspace(.cyclePadding)), .noChange)
+        XCTAssertNil(fixture.padding(of: "1"))
+    }
+
+    func testAPresetChangeAlsoLaysOutTheHiddenWorkspacesThatUseIt() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("2")
+        let controller = fixture.controller
+        defer { controller.layoutRefreshController.resetState() }
+        controller.layoutRefreshController.resetState()
+        controller.updateMonitorGapSettings()
+        let state = controller.layoutRefreshController.layoutState
+        let affected = (state.pendingRefresh ?? state.activeRefresh)?.affectedWorkspaceIds
+        XCTAssertEqual(affected, [try fixture.workspace("1"), try fixture.workspace("2")])
+    }
+
+    func testTogglingTheLayoutKeepsThePadding() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("1")
+        XCTAssertEqual(fixture.controller.commandHandler.performCommand(.workspace(.toggleLayout)), .executed)
+        XCTAssertEqual(fixture.padding(of: "1"), "Roomy")
+    }
+}
+
 private struct AreaGeometry {
     let monitorFrame = CGRect(x: 0, y: 0, width: 2400, height: 1200)
     let displayId: CGDirectDisplayID = 9_321
@@ -252,6 +317,10 @@ private final class Fixture {
     init(controller: WMController, monitor: Monitor) {
         self.controller = controller
         self.monitor = monitor
+    }
+
+    func padding(of name: String) -> String? {
+        controller.settings.workspaces.configurations.first { $0.name == name }?.padding
     }
 
     func workspace(_ name: String) throws -> WorkspaceDescriptor.ID {

@@ -144,6 +144,7 @@ final class IPCCommandWireShapeTests: XCTestCase {
         #"{"name":"rescue-offscreen-windows"}"#,
         #"{"name":"toggle-workspace-layout"}"#,
         #"{"arguments":{"layout":"niri"},"name":"set-workspace-layout"}"#,
+        #"{"name":"cycle-workspace-padding"}"#,
         #"{"name":"toggle-inactive-dimming"}"#,
         #"{"arguments":{"enabled":false},"name":"set-inactive-dimming"}"#,
         #"{"arguments":{"direction":"light"},"name":"set-inactive-dimming-direction"}"#,

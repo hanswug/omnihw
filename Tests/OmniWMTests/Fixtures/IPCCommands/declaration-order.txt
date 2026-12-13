@@ -78,6 +78,7 @@ toggle-floating-focus
 rescue-offscreen-windows
 toggle-workspace-layout
 set-workspace-layout
+cycle-workspace-padding
 toggle-inactive-dimming
 set-inactive-dimming
 set-inactive-dimming-direction

@@ -86,6 +86,7 @@ hidden-bar-panel
 toggle-quake-terminal
 toggle-workspace-layout
 set-workspace-layout
+cycle-workspace-padding
 toggle-inactive-dimming
 set-inactive-dimming
 set-inactive-dimming-direction

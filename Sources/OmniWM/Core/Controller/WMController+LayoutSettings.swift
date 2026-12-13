@@ -46,7 +46,9 @@ extension WMController {
     func updateMonitorGapSettings() {
         workspaceManager.invalidateNiriCachedPrimarySpans()
         workspaceManager.invalidateAllLayouts()
-        layoutRefreshController.requestRelayout(reason: .monitorSettingsChanged)
+        layoutRefreshController.requestRelayout(
+            reason: .monitorSettingsChanged, affectedWorkspaceIds: workspacesToLayOutAfterPaddingChange()
+        )
         publishDisplayChanged()
     }
 

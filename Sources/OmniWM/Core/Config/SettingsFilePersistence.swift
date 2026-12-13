@@ -68,9 +68,9 @@ final class SettingsFilePersistence {
         writeBlockNotice != nil
     }
 
-    func permitsWorkspaceLayoutEdit(for id: UUID) -> Bool {
+    func permitsWorkspaceEdit(for id: UUID, leaf: String) -> Bool {
         guard document?.hasFormulas == true, confirmation.canPresent?() != true,
-              !fieldSources.sites(for: [.workspaces], member: .row(id.uuidString), leaves: ["layoutType"]).isEmpty
+              !fieldSources.sites(for: [.workspaces], member: .row(id.uuidString), leaves: [leaf]).isEmpty
         else { return true }
         rejectEdit(SettingsFileEdit.formulaRequiresConfirmation, restore: false)
         return false

@@ -22,6 +22,7 @@ enum WorkspaceAction: Equatable, Hashable {
     case backAndForth
     case toggleLayout
     case setLayout(LayoutType)
+    case cyclePadding
 }
 
 extension WorkspaceAction {
@@ -43,6 +44,7 @@ extension WorkspaceAction {
         case .backAndForth: "Switch to Last Active Workspace"
         case let .setLayout(layout): Self.layoutTitle(layout)
         case .toggleLayout: Self.layoutTitle(nil)
+        case .cyclePadding: "Cycle Workspace Padding"
         }
     }
 
@@ -125,6 +127,8 @@ extension WorkspaceAction {
             .workspaceLayout(.set)
         case .toggleLayout:
             .workspaceLayout(.toggle)
+        case .cyclePadding:
+            .workspaceLayout(.cyclePadding)
         }
     }
 

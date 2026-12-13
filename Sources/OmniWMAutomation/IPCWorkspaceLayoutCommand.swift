@@ -4,11 +4,13 @@
 public enum IPCWorkspaceLayoutCommandName: String, CaseIterable, Hashable, Sendable {
     case toggle = "toggle-workspace-layout"
     case set = "set-workspace-layout"
+    case cyclePadding = "cycle-workspace-padding"
 }
 
 public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
     case toggle
     case set(layout: IPCWorkspaceLayout)
+    case cyclePadding
 
     public var name: IPCWorkspaceLayoutCommandName {
         switch self {
@@ -16,6 +18,8 @@ public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
             .toggle
         case .set:
             .set
+        case .cyclePadding:
+            .cyclePadding
         }
     }
 
@@ -27,6 +31,8 @@ public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
             self = try arguments.requireNoArguments(.toggle)
         case .set:
             self = try .set(layout: arguments.layout())
+        case .cyclePadding:
+            self = try arguments.requireNoArguments(.cyclePadding)
         }
     }
 }

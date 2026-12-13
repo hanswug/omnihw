@@ -51,8 +51,19 @@ extension ActionCatalog {
                 keywords: ["layout", "niri", "dwindle"]
             ),
             IPCPresentationCommand.overview.actionSpec(),
-            IPCPresentationCommand.systemStats.actionSpec()
+            IPCPresentationCommand.systemStats.actionSpec(),
+            cycleWorkspacePaddingActionSpec
         ])
+    }
+
+    private static var cycleWorkspacePaddingActionSpec: ActionSpec {
+        action(
+            id: "cycleWorkspacePadding",
+            command: .workspace(.cyclePadding),
+            category: .layout,
+            binding: .unassigned,
+            keywords: ["padding", "preset", "margins", "area"]
+        )
     }
 
     private static var toggleInactiveDimmingActionSpec: ActionSpec {

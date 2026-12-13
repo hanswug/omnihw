@@ -261,7 +261,11 @@ final class SettingsStore {
     }
 
     func permitsWorkspaceLayoutEdit(for id: UUID) -> Bool {
-        persistence.permitsWorkspaceLayoutEdit(for: id)
+        persistence.permitsWorkspaceEdit(for: id, leaf: "layoutType")
+    }
+
+    func permitsWorkspacePaddingEdit(for id: UUID) -> Bool {
+        persistence.permitsWorkspaceEdit(for: id, leaf: "padding")
     }
 
     func recordFailedIPCStart() {
