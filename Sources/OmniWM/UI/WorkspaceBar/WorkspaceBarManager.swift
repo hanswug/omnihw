@@ -40,7 +40,6 @@ final class WorkspaceBarManager {
     var menuMonitorId: Monitor.ID?
     var renameMonitorId: Monitor.ID?
     let dragController = WorkspaceBarDragController()
-    var autoHideTargets: [WorkspaceBarAutoHideTarget] = []
     var autoHideState = WorkspaceBarAutoHideState()
     let autoHideDelays = WorkspaceBarAutoHideDelays()
     var hoverPreview: WorkspaceBarHoverPreviewController?
@@ -276,8 +275,8 @@ final class WorkspaceBarManager {
 
     func cleanup(keepingShell: Bool = false) {
         autoHideDelays.cancelAll()
-        if !autoHideTargets.isEmpty {
-            autoHideTargets = []
+        if !autoHideState.targets.isEmpty {
+            autoHideState.replaceTargets([])
             controller?.pointerEdgeBarrier.publishBarRevealTargets([])
         }
         handleAutoHideMouseMoved(at: .zero)
