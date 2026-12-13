@@ -29,17 +29,10 @@ final class MenuBarAutohideHold {
 
         static var live: System {
             System(
-                preference: {
-                    CFPreferencesCopyValue(
-                        hideKey as CFString,
-                        kCFPreferencesAnyApplication,
-                        kCFPreferencesCurrentUser,
-                        kCFPreferencesAnyHost
-                    ) as? Bool
-                },
+                preference: { MenuBarInsetSample.autohidePreference },
                 apply: { value in
                     CFPreferencesSetValue(
-                        hideKey as CFString,
+                        MenuBarInsetSample.preferenceKey as CFString,
                         value.map { $0 as CFBoolean },
                         kCFPreferencesAnyApplication,
                         kCFPreferencesCurrentUser,
@@ -60,8 +53,6 @@ final class MenuBarAutohideHold {
                 }
             )
         }
-
-        private static let hideKey = "_HIHideMenuBar"
     }
 
     private let system: System
