@@ -22,8 +22,9 @@ struct MonitorLayoutCacheEntry {
 }
 
 struct WorkspacePaddingIndex {
-    let revision: UInt64
-    let presets: [String: WorkspacePaddingPreset]
+    var revision: UInt64 = .max
+    var inUse = false
+    var presets: [String: WorkspacePaddingPreset] = [:]
 }
 
 struct FocusAreaConfiguration {

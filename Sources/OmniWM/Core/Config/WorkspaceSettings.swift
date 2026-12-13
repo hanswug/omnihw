@@ -16,8 +16,9 @@ final class WorkspaceSettings {
     var configurations = WorkspaceSettings.defaults.workspaceConfigurations {
         didSet {
             scriptFullscreenObserver?.workspaceLayoutsChanged(previous: oldValue, defaultLayout: defaultLayoutType)
-            if Self.paddingChanged(from: oldValue, to: _configurations) { onPaddingChange?() }
-            onChange?(Self.configuredNamesChanged(from: oldValue, to: _configurations))
+            let namesChanged = Self.configuredNamesChanged(from: oldValue, to: _configurations)
+            if namesChanged || Self.paddingChanged(from: oldValue, to: _configurations) { onPaddingChange?() }
+            onChange?(namesChanged)
         }
     }
 
@@ -100,7 +101,7 @@ final class WorkspaceSettings {
         let left = previous.span
         let right = current.span
         guard left.count == right.count else { return true }
-        return left.indices.contains { left[$0].padding != right[$0].padding || left[$0].name != right[$0].name }
+        return left.indices.contains { left[$0].padding != right[$0].padding }
     }
 
     nonisolated static func insert<Row>(_ row: Row, into rows: inout [Row], name: (Row) -> String) {

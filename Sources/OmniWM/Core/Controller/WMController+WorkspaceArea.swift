@@ -33,22 +33,20 @@ extension WMController {
     }
 
     func paddingPreset(for workspaceId: WorkspaceDescriptor.ID) -> WorkspacePaddingPreset? {
-        let presets = paddingPresetsByWorkspaceName()
-        guard !presets.isEmpty, let name = workspaceManager.descriptor(for: workspaceId)?.name else { return nil }
-        return presets[name]
+        let revision = settings.layoutConfigurationRevision
+        if workspacePaddingIndex.revision != revision { rebuildPaddingIndex(revision: revision) }
+        guard workspacePaddingIndex.inUse,
+              let name = workspaceManager.descriptor(for: workspaceId)?.name
+        else { return nil }
+        return workspacePaddingIndex.presets[name]
     }
 
-    private func paddingPresetsByWorkspaceName() -> [String: WorkspacePaddingPreset] {
-        let revision = settings.layoutConfigurationRevision
-        if let workspacePaddingIndex, workspacePaddingIndex.revision == revision {
-            return workspacePaddingIndex.presets
-        }
+    private func rebuildPaddingIndex(revision: UInt64) {
         let presets = Self.paddingPresetsByWorkspaceName(
             workspaces: settings.workspaces.configurationsUntracked,
             presets: settings.gaps.paddingPresetsUntracked
         )
-        workspacePaddingIndex = WorkspacePaddingIndex(revision: revision, presets: presets)
-        return presets
+        workspacePaddingIndex = WorkspacePaddingIndex(revision: revision, inUse: !presets.isEmpty, presets: presets)
     }
 
     private static func paddingPresetsByWorkspaceName(
