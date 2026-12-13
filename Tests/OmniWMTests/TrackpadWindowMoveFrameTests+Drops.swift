@@ -223,7 +223,7 @@ extension TrackpadWindowMoveFrameTests {
     func testTrackpadMoveToTheDwindleAreaEdgeMakesTheOuterTileBeforeLift() throws {
         let fixture = try makeMoveFixture(.dwindle, windows: 3)
         let moved = fixture.moved
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         XCTAssertLessThan(fixture.startFrame.midX, area.midX)
         let lastPointInside = CGPoint(x: area.maxX - 1, y: area.midY)
         XCTAssertEqual(

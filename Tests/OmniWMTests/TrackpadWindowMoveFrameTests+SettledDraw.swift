@@ -161,7 +161,7 @@ extension TrackpadWindowMoveFrameTests {
         startSettledCarry(fixture)
         let accepted = try XCTUnwrap(refresh.carriedWindowDrawStamp)
         let other = try XCTUnwrap(fixture.base.monitors.last)
-        let otherArea = fixture.controller.niriInteractionGeometry(for: other).workingFrame
+        let otherArea = fixture.controller.shownNiriGeometry(on: other).workingFrame
         let priorDraws: [LayoutRefreshController.CarriedWindowDrawStamp] = [
             .init(
                 workspaceId: fixture.base.target, worldSeq: accepted.worldSeq,

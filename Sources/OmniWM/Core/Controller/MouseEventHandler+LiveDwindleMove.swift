@@ -76,7 +76,7 @@ extension MouseEventHandler {
         let changed = controller.workspaceManager.withEngineMutationScope(in: workspaceId, source: .mouse) {
             engine.liveMoveUpdate(
                 currentLocation: location, at: controller.animationClock.now(),
-                workspaceFrame: controller.insetWorkingFrame(for: monitor)
+                workspaceFrame: controller.insetWorkingFrame(for: workspaceId, on: monitor)
             )
         }
         guard engine.interactiveMove?.token == token else {

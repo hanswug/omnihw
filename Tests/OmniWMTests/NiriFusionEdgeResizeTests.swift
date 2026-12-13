@@ -36,7 +36,7 @@ final class NiriFusionEdgeResizeTests: NiriInteractionTestCase {
         }
 
         var widest: CGFloat {
-            controller.insetWorkingFrame(for: monitor).width - 2 * controller.innerGap(for: monitor)
+            controller.shownWorkingFrame(on: monitor).width - 2 * controller.innerGap(for: monitor)
         }
 
         func node(_ token: WindowToken) throws -> NiriWindow {
@@ -52,7 +52,7 @@ final class NiriFusionEdgeResizeTests: NiriInteractionTestCase {
             return engine.calculateLayout(
                 state: manager.niriViewportState(for: workspaceId),
                 workspaceId: workspaceId,
-                monitorFrame: controller.insetWorkingFrame(for: monitor),
+                monitorFrame: controller.shownWorkingFrame(on: monitor),
                 gaps: (horizontal: gap, vertical: gap),
                 orientation: orientation
             )
@@ -71,7 +71,7 @@ final class NiriFusionEdgeResizeTests: NiriInteractionTestCase {
             return try XCTUnwrap(engine.calculateLayoutWithVisibility(
                 state: manager.niriViewportState(for: workspaceId),
                 workspaceId: workspaceId,
-                monitorFrame: controller.insetWorkingFrame(for: monitor),
+                monitorFrame: controller.shownWorkingFrame(on: monitor),
                 gaps: (horizontal: gap, vertical: gap),
                 orientation: orientation,
                 animationTime: time

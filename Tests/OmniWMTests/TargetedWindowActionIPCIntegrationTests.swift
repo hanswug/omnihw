@@ -850,7 +850,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         let focusedNode = try XCTUnwrap(fixture.engine.findNode(for: fixture.focused, in: fixture.niriWorkspaceId))
         let focusedColumn = try XCTUnwrap(fixture.engine.column(of: focusedNode))
         let focusedIndex = try XCTUnwrap(fixture.engine.columnIndex(of: focusedColumn, in: fixture.niriWorkspaceId))
-        let workingWidth = fixture.controller.niriWorkingFrame(for: fixture.monitor).width
+        let workingWidth = fixture.controller.shownNiriWorkingFrame(on: fixture.monitor).width
         let centeredOffset = -(workingWidth - focusedColumn.cachedWidth) / 2
         try select(fixture.focused, fixture)
         fixture.controller.workspaceManager.withNiriViewportState(for: fixture.niriWorkspaceId) { state in
@@ -1078,7 +1078,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         let context = NiriInteractionContext(
             workspaceId: fixture.niriWorkspaceId,
             motion: .disabled,
-            workingFrame: fixture.controller.niriWorkingFrame(for: fixture.monitor),
+            workingFrame: fixture.controller.shownNiriWorkingFrame(on: fixture.monitor),
             gaps: fixture.controller.innerGap(for: fixture.monitor),
             orientation: .horizontal
         )
@@ -1196,7 +1196,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         let context = NiriInteractionContext(
             workspaceId: fixture.niriWorkspaceId,
             motion: .disabled,
-            workingFrame: fixture.controller.niriWorkingFrame(for: fixture.monitor),
+            workingFrame: fixture.controller.shownNiriWorkingFrame(on: fixture.monitor),
             gaps: fixture.controller.innerGap(for: fixture.monitor),
             orientation: .horizontal
         )
@@ -1323,7 +1323,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         let fixture = try await makeFixture(columnCount: 7, focusedIndex: 3)
         let focusedNode = try XCTUnwrap(fixture.engine.findNode(for: fixture.focused, in: fixture.niriWorkspaceId))
         let focusedColumn = try XCTUnwrap(fixture.engine.column(of: focusedNode))
-        let workingWidth = fixture.controller.niriWorkingFrame(for: fixture.monitor).width
+        let workingWidth = fixture.controller.shownNiriWorkingFrame(on: fixture.monitor).width
         let centeredOffset = -(workingWidth - focusedColumn.cachedWidth) / 2
         fixture.controller.workspaceManager.withNiriViewportState(for: fixture.niriWorkspaceId) { state in
             state.jumpOffset(to: centeredOffset)

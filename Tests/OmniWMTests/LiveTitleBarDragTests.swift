@@ -69,7 +69,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
                 let engine = try XCTUnwrap(controller.dwindleEngine)
                 return engine.calculateLayout(
                     for: workspaceId,
-                    screen: controller.insetWorkingFrame(for: monitor),
+                    screen: controller.shownWorkingFrame(on: monitor),
                     calculationSettings: controller.dwindleLayoutHandler.calculationSettings(
                         controller.resolvedDwindleSettings(for: monitor),
                         from: engine
@@ -80,7 +80,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
             return try XCTUnwrap(controller.niriEngine).calculateLayoutWithVisibility(
                 state: manager.niriViewportState(for: workspaceId),
                 workspaceId: workspaceId,
-                monitorFrame: controller.insetWorkingFrame(for: monitor),
+                monitorFrame: controller.shownWorkingFrame(on: monitor),
                 gaps: (horizontal: gap, vertical: gap),
                 orientation: controller.settings.monitors.effectiveOrientation(for: monitor),
                 animationTime: animationTime
@@ -127,7 +127,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
             let start = try frame(token)
             reported.frame = start
             handler.nativeWindowFrameProvider = { [reported] _ in reported.frame }
-            let visible = start.intersection(controller.insetWorkingFrame(for: monitor))
+            let visible = start.intersection(controller.shownWorkingFrame(on: monitor))
             let location = CGPoint(x: visible.midX, y: start.maxY - Self.titleBarInset)
             XCTAssertFalse(handler.dispatchMouseDown(
                 at: location,
@@ -160,7 +160,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
                   let target = columns.firstIndex(where: { $0.windowNodes.contains { $0.token == token } }),
                   home != target
             else { return CGPoint(x: frame.midX, y: frame.midY) }
-            let working = controller.insetWorkingFrame(for: monitor)
+            let working = controller.shownWorkingFrame(on: monitor)
             let vertical = controller.settings.monitors.effectiveOrientation(for: monitor) == .vertical
             let start = vertical ? max(frame.minY, working.minY) : max(frame.minX, working.minX)
             let end = vertical ? min(frame.maxY, working.maxY) : min(frame.maxX, working.maxX)
@@ -841,7 +841,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         fixture.manager.animationDriver.removeMotions(for: [fixture.workspaceId])
         try await drainRefreshes(fixture)
 
-        let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         XCTAssertLessThanOrEqual(try fixture.settledFrame(target).maxX, workingFrame.maxX)
     }
 
@@ -864,7 +864,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
 
     func testHitTestGeometryMatchesTheAppLayout() throws {
         let fixture = try makeFixture(pid: 938_011, windowCount: 5)
-        let geometry = fixture.controller.niriInteractionGeometry(for: fixture.monitor)
+        let geometry = fixture.controller.shownNiriGeometry(on: fixture.monitor)
         let context = NiriInteractionContext(
             workspaceId: fixture.workspaceId,
             motion: .disabled,
@@ -921,7 +921,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         try fixture.startLiveDrag(dragged)
         let home = try fixture.settledFrame(dragged)
         let neighbour = try fixture.settledFrame(fixture.tokens[1])
-        let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         fixture.manager.withNiriViewportState(for: fixture.workspaceId) { state in
             state.jumpOffset(to: state.viewOffset + neighbour.maxX - workingFrame.minX + 10)
         }
@@ -980,7 +980,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
             accuracy: 0.5
         )
         let dropped = try fixture.settledFrame(dragged)
-        let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         XCTAssertEqual(dropped.midX, workingFrame.midX, accuracy: 2)
     }
 
@@ -1067,7 +1067,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
             let expected = edge == .trailing ? Array(indices[0] ... 5) : Array((0 ... indices[0]).reversed())
             XCTAssertEqual(indices, expected, "\(edge)")
             XCTAssertEqual(fixture.handler.liveDragSession?.edgeScroll?.hopsDone, true, "\(edge)")
-            let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+            let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitor)
             let strip = try liveStrip(fixture)
             let gap = try XCTUnwrap(edge == .trailing ? strip.last : strip.first)
             XCTAssertTrue(gap.column.isLiveDropSpace, "\(edge)")
@@ -1599,7 +1599,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
     func testAnUndoThatScrollsStartsEveryWindowWhereItIsDrawn() throws {
         let fixture = try makeFixture(pid: 938_136, windowCount: 8, animated: true)
         try stackDrop(fixture.tokens[1], onto: fixture.tokens[2], in: fixture)
-        let width = fixture.controller.insetWorkingFrame(for: fixture.monitor).width
+        let width = fixture.controller.shownWorkingFrame(on: fixture.monitor).width
         fixture.manager.withNiriViewportState(for: fixture.workspaceId) { state in
             state.jumpOffset(to: state.viewOffset + width * 1.5)
         }
@@ -1610,7 +1610,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
 
         XCTAssertTrue(fixture.manager.animationDriver.hasMotion(in: fixture.workspaceId))
         let started = try framesWhereDrawn(fixture, at: now)
-        let screen = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let screen = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         var checked = 0
         for token in fixture.tokens where token != fixture.tokens[1] {
             let before = try XCTUnwrap(drawn[token])
@@ -1633,7 +1633,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         return try XCTUnwrap(fixture.controller.niriEngine).calculateLayoutWithVisibility(
             state: probe,
             workspaceId: fixture.workspaceId,
-            monitorFrame: fixture.controller.insetWorkingFrame(for: fixture.monitor),
+            monitorFrame: fixture.controller.shownWorkingFrame(on: fixture.monitor),
             gaps: (horizontal: gap, vertical: gap),
             orientation: fixture.controller.settings.monitors.effectiveOrientation(for: fixture.monitor),
             animationTime: time
@@ -2057,7 +2057,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         let fixture = try makeFixture(pid: 938_145)
         let watch = watchOverflows(fixture)
         try stackDrop(fixture.tokens[1], onto: fixture.tokens[2], in: fixture)
-        let height = fixture.controller.insetWorkingFrame(for: fixture.monitor).height
+        let height = fixture.controller.shownWorkingFrame(on: fixture.monitor).height
 
         try appTakes(height * 0.4, more: fixture.tokens[1], in: fixture, watch, clamping: true)
         try appTakes(height * 0.4, more: fixture.tokens[2], in: fixture, watch, clamping: true)
@@ -2344,7 +2344,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
     private func startEdgeScrollWithinTheStack(in fixture: Fixture) throws -> WindowToken {
         let clock = edgeClock(fixture)
         let dragged = fixture.tokens[0]
-        let working = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let working = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         let stack = try fixture.settledFrame(dragged)
         fixture.manager.withNiriViewportState(for: fixture.workspaceId) { state in
             state.jumpOffset(to: state.viewOffset + stack.midX - working.minX)
@@ -2413,7 +2413,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
 
     private func scroll(_ fixture: Fixture, so token: WindowToken, showsAtTheLeftEdge visible: CGFloat) throws {
         let frame = try fixture.settledFrame(token)
-        let edge = fixture.controller.insetWorkingFrame(for: fixture.monitor).minX
+        let edge = fixture.controller.shownWorkingFrame(on: fixture.monitor).minX
         fixture.manager.withNiriViewportState(for: fixture.workspaceId) { state in
             state.jumpOffset(to: state.viewOffset + frame.maxX - (edge + visible))
         }
@@ -2423,7 +2423,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
 
     private func scroll(_ fixture: Fixture, so token: WindowToken, isHalfOffTheRightEdge: Void) throws {
         let frame = try fixture.settledFrame(token)
-        let edge = fixture.controller.insetWorkingFrame(for: fixture.monitor).maxX
+        let edge = fixture.controller.shownWorkingFrame(on: fixture.monitor).maxX
         fixture.manager.withNiriViewportState(for: fixture.workspaceId) { state in
             state.jumpOffset(to: state.viewOffset + frame.minX - (edge - frame.width / 2))
         }

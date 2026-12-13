@@ -427,7 +427,7 @@ extension MouseEventHandler {
     func liveColumnContext(
         for workspaceId: WorkspaceDescriptor.ID, engine: NiriLayoutEngine, monitor: Monitor, controller: WMController
     ) -> NiriInteractionContext {
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.niriInteractionGeometry(for: workspaceId, on: monitor)
         return NiriInteractionContext(
             workspaceId: workspaceId,
             motion: controller.motionPolicy.snapshot(),

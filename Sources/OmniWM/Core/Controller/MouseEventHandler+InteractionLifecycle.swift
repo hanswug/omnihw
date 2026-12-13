@@ -188,7 +188,7 @@ extension MouseEventHandler {
             engine.clearInteractiveResize()
             return
         }
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.niriInteractionGeometry(for: workspaceId, on: monitor)
         controller.workspaceManager.withNiriViewportState(for: workspaceId) { viewportState in
             engine.interactiveResizeEnd(
                 motion: controller.motionPolicy.snapshot(),

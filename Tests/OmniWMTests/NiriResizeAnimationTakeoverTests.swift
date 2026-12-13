@@ -82,7 +82,7 @@ final class NiriResizeAnimationTakeoverTests: NiriInteractionTestCase {
         engine.defaultContainerPrimarySpan = nil
         controller.niriEngine = engine
         controller.syncMonitorsToNiriEngine()
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.shownNiriGeometry(on: monitor)
         let window = controller.workspaceManager.withEngineMutationScope(in: workspaceId) {
             let first = addWindow(engine, pid: 51_061, to: workspaceId)
             _ = addWindow(engine, pid: 51_061, windowId: 2, to: workspaceId, after: first)

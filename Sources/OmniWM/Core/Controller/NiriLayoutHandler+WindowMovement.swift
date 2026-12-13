@@ -273,7 +273,7 @@ extension NiriLayoutHandler {
         engine: NiriLayoutEngine,
         controller: WMController
     ) -> NiriInteractionContext {
-        let workingFrame = controller.niriWorkingFrame(for: monitor)
+        let workingFrame = controller.niriWorkingFrame(for: workspaceId, on: monitor)
         let gaps = controller.innerGap(for: monitor)
         let orientation = resolvedOrientation(
             for: workspaceId,

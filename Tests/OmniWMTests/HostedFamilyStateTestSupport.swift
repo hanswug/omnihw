@@ -85,7 +85,7 @@ struct HostedFamilyStateFixture {
         return NiriGatherRequest(
             tokens: [main], sourceWorkspaceIds: [main: source], destinationWorkspaceId: otherMonitorDestination,
             geometry: NiriSizingGeometry(
-                workingFrame: base.controller.niriWorkingFrame(for: monitor),
+                workingFrame: base.controller.shownNiriWorkingFrame(on: monitor),
                 gaps: base.controller.innerGap(for: monitor), orientation: .horizontal
             ), nativeFocusToken: nil
         )

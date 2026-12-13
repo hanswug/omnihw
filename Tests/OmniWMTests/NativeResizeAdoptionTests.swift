@@ -58,7 +58,7 @@ final class NativeResizeAdoptionTests: NiriInteractionTestCase {
         }
 
         func frames() throws -> [WindowToken: CGRect] {
-            let workingFrame = controller.insetWorkingFrame(for: monitor)
+            let workingFrame = controller.shownWorkingFrame(on: monitor)
             switch manager.activeLayoutKind(for: workspaceId) {
             case .niri:
                 let gap = controller.innerGap(for: monitor)
@@ -451,7 +451,7 @@ final class NativeResizeAdoptionTests: NiriInteractionTestCase {
         let beforeCentred = try fixture.frames()
         try fixture.confirmLayout()
         let centredStart = try XCTUnwrap(beforeCentred[left])
-        let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         let gap = fixture.controller.innerGap(for: fixture.monitor)
         XCTAssertGreaterThanOrEqual(centredStart.minY - heightGrowth, workingFrame.minY + gap)
         XCTAssertLessThanOrEqual(centredStart.maxY + heightGrowth, workingFrame.maxY - gap)
@@ -906,7 +906,7 @@ final class NativeResizeAdoptionTests: NiriInteractionTestCase {
             let blocker = blockRefreshes(fixture)
             defer { unblockRefreshes(fixture, blocker: blocker) }
             let (resized, sibling) = try portrait ? stackedLeftAndRight(fixture) : stackedTopAndBottom(fixture)
-            let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+            let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitor)
             let resizedNode = try fixture.niriNode(resized)
             let siblingNode = try fixture.niriNode(sibling)
             if portrait {
@@ -1342,7 +1342,7 @@ final class NativeResizeAdoptionTests: NiriInteractionTestCase {
         let fixture = try makeNestedCenteredNativeResizeFixture(pid: 835_401)
         let blocker = blockRefreshes(fixture)
         defer { unblockRefreshes(fixture, blocker: blocker) }
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         let span = area.width / 2
         let initial = centeredNativeHorizontalFrames(
             fixture, rawWidths: [span, 7 * span / 64, 21 * span / 64, 9 * span / 16]
@@ -2820,7 +2820,7 @@ final class NativeResizeAdoptionTests: NiriInteractionTestCase {
                                 context: .init(
                                     workspaceId: fixture.workspaceId,
                                     motion: .disabled,
-                                    workingFrame: fixture.controller.insetWorkingFrame(for: fixture.monitor),
+                                    workingFrame: fixture.controller.shownWorkingFrame(on: fixture.monitor),
                                     gaps: fixture.controller.innerGap(for: fixture.monitor),
                                     orientation: .vertical
                                 ),
@@ -2931,7 +2931,7 @@ final class NativeResizeAdoptionTests: NiriInteractionTestCase {
                             context: .init(
                                 workspaceId: fixture.workspaceId,
                                 motion: .disabled,
-                                workingFrame: fixture.controller.insetWorkingFrame(for: fixture.monitor),
+                                workingFrame: fixture.controller.shownWorkingFrame(on: fixture.monitor),
                                 gaps: fixture.controller.innerGap(for: fixture.monitor),
                                 orientation: setup.portrait ? .vertical : .horizontal
                             ),
@@ -4750,7 +4750,7 @@ final class NativeResizeAdoptionTests: NiriInteractionTestCase {
         _ fixture: Fixture,
         rawWidths: [CGFloat]
     ) -> [WindowToken: CGRect] {
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         let gap = fixture.controller.resolvedDwindleSettings(for: fixture.monitor).innerGap
         XCTAssertEqual(rawWidths.count, fixture.tokens.count)
         XCTAssertEqual(rawWidths.reduce(0, +), area.width)
@@ -4806,7 +4806,7 @@ final class NativeResizeAdoptionTests: NiriInteractionTestCase {
         fixture.manager.withEngineMutationScope(in: fixture.workspaceId) {
             inner.kind = .split(orientation: .horizontal, ratio: 1 / 2)
         }
-        let span = controller.insetWorkingFrame(for: monitor).width / 2
+        let span = controller.shownWorkingFrame(on: monitor).width / 2
         let farMinimum = 9 * span / 16 - settings.innerGap / 2
         fixture.manager.setCachedConstraints(
             WindowSizeConstraints(minSize: CGSize(width: farMinimum, height: 1), maxSize: .zero, isFixed: false),

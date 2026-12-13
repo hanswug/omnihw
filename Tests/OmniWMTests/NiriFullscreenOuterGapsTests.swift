@@ -66,7 +66,7 @@ final class NiriFullscreenOuterGapsTests: XCTestCase {
         let fullscreen = try XCTUnwrap(frames[nodes[1].token])
         let gap = controller.innerGap(for: monitor)
 
-        XCTAssertEqual(fullscreen, controller.insetWorkingFrame(for: monitor).insetBy(dx: gap, dy: gap))
+        XCTAssertEqual(fullscreen, controller.shownWorkingFrame(on: monitor).insetBy(dx: gap, dy: gap))
         XCTAssertEqual(fullscreen.minY, tiled.minY)
         XCTAssertEqual(fullscreen.height, tiled.height)
     }

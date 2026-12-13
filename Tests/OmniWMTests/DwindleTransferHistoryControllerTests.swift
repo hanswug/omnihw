@@ -336,7 +336,7 @@ extension CrossDisplayDragTests {
         let (fixture, tokens) = try makeDwindleTransferHistoryFixture()
         let blocker = blockDwindleTransferHistoryRefreshes(fixture)
         defer { finishDwindleTransferHistoryRefreshes(fixture, blocker) }
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         let floatingFrame = CGRect(origin: area.origin, size: CGSize(width: area.width / 3, height: area.height / 3))
         XCTAssertTrue(fixture.manager.setWindowMode(.floating, for: tokens[1]))
         fixture.manager.updateFloatingGeometry(
@@ -369,7 +369,7 @@ extension CrossDisplayDragTests {
         let drop = CrossDisplayDrop(
             sourceToken: token, sourceWorkspaceId: fixture.source, workspaceId: fixture.target,
             monitor: fixture.monitors[1], placement: placement,
-            previewFrame: fixture.controller.insetWorkingFrame(for: fixture.monitors[1])
+            previewFrame: fixture.controller.shownWorkingFrame(on: fixture.monitors[1])
         )
         XCTAssertNotNil(fixture.controller.crossDisplayDropPlan(for: drop))
         fixture.controller.performCrossDisplayDrop(drop)

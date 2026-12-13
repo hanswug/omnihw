@@ -148,7 +148,7 @@ final class ConfigScriptColumnTests: XCTestCase {
         let window = try XCTUnwrap(base.node(1, in: workspace))
         let column = try XCTUnwrap(engine.column(of: window))
         let context = NiriInteractionContext(
-            workspaceId: workspace, motion: .disabled, workingFrame: base.controller.niriWorkingFrame(for: display),
+            workspaceId: workspace, motion: .disabled, workingFrame: base.controller.shownNiriWorkingFrame(on: display),
             gaps: base.controller.innerGap(for: display), orientation: .horizontal
         )
         base.manager.withEngineMutationScope(in: workspace) {

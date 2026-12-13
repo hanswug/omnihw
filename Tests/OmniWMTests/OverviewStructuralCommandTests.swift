@@ -1228,7 +1228,7 @@ final class OverviewStructuralCommandTests: XCTestCase {
                 ? controller.niriEngine?.captureWindowFrames(in: destination)
                 : controller.dwindleEngine?.calculateLayout(
                     for: destination,
-                    screen: controller.insetWorkingFrame(for: fixture.monitor)
+                    screen: controller.shownWorkingFrame(on: fixture.monitor)
                 )
             XCTAssertEqual(restFrame, frames?[target.id])
             XCTAssertEqual(view.layout.window(for: target)?.interpolatedFrame(progress: 0), restFrame)
@@ -1415,7 +1415,7 @@ final class OverviewStructuralCommandTests: XCTestCase {
                     .didMutate == true
             )
             while let task = refresh.layoutState.activeRefreshTask { await task.value }
-            let workingFrame = controller.niriWorkingFrame(for: fixture.monitor)
+            let workingFrame = controller.shownNiriWorkingFrame(on: fixture.monitor)
             let frameBeforeSelection = try XCTUnwrap(engine.captureWindowFrames(in: workspaceId)[moved.id])
             XCTAssertGreaterThan(frameBeforeSelection.maxX, workingFrame.maxX)
             overview.onPrepareActivation = controller.windowActionHandler.prepareOverviewSelection

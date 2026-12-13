@@ -51,7 +51,7 @@ final class WorkspaceBarFeatureSwitchTests: XCTestCase {
         XCTAssertFalse(controller.workspaceBarRefreshIsEnabled)
         XCTAssertFalse(controller.isWorkspaceBarVisible(on: monitor))
         XCTAssertEqual(
-            controller.insetWorkingFrame(for: monitor),
+            controller.shownWorkingFrame(on: monitor),
             CGRect(x: 5, y: 5, width: 1_430, height: 850)
         )
 

@@ -279,7 +279,7 @@ final class ConfigScriptWindowDetailsTests: XCTestCase {
         ), for: base.token(floating))
         let column = try XCTUnwrap(base.node(older, in: here).flatMap(base.engine.column(of:)))
         let display = displays[0]
-        let area = controller.niriInteractionGeometry(for: display, scale: display.backingScale).workingFrame
+        let area = controller.shownNiriGeometry(on: display, scale: display.backingScale).workingFrame
         let targetSpan = area.width / CGFloat(tiled.count)
         manager.withEngineMutationScope(in: here) { column.targetWidth = targetSpan }
         var pool = ConfigScriptSnapshotPool()

@@ -69,7 +69,7 @@ extension WorkspaceNavigationHandler {
                     controller.preferredKeyboardFocusFrame(for: entry.token).map { (token: entry.token, frame: $0) }
                 },
             direction: direction,
-            targetFrame: controller.insetWorkingFrame(for: targetMonitor)
+            targetFrame: controller.insetWorkingFrame(for: targetWorkspace.id, on: targetMonitor)
         ) : nil
 
         let outcome = moveWindow(handle: handle, toWorkspaceId: targetWorkspace.id)

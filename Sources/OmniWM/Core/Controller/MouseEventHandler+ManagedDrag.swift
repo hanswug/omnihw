@@ -145,7 +145,7 @@ extension MouseEventHandler {
             return false
         }
 
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.niriInteractionGeometry(for: resize.workspaceId, on: monitor)
         let gaps = LayoutGaps(
             horizontal: geometry.innerGap,
             vertical: geometry.innerGap

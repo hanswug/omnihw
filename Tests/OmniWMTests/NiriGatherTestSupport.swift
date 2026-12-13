@@ -183,7 +183,7 @@ struct NiriGatherFixture {
             }),
             destinationWorkspaceId: destination,
             geometry: NiriSizingGeometry(
-                workingFrame: controller.niriWorkingFrame(for: monitor),
+                workingFrame: controller.shownNiriWorkingFrame(on: monitor),
                 gaps: controller.innerGap(for: monitor),
                 orientation: .horizontal
             ),

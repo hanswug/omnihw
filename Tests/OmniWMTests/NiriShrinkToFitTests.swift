@@ -374,11 +374,11 @@ private final class Fixture {
     }
 
     var gap: CGFloat {
-        controller.niriInteractionGeometry(for: monitor).innerGap
+        controller.shownNiriGeometry(on: monitor).innerGap
     }
 
     var span: CGFloat {
-        controller.niriInteractionGeometry(for: monitor).workingFrame.width
+        controller.shownNiriGeometry(on: monitor).workingFrame.width
     }
 
     var scale: CGFloat {

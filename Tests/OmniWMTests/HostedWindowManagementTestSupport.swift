@@ -166,7 +166,7 @@ final class HostedManagementFixture {
         case .dwindle:
             let engine = try XCTUnwrap(controller.dwindleEngine)
             return engine.calculateLayout(
-                for: workspace, screen: controller.insetWorkingFrame(for: monitor),
+                for: workspace, screen: controller.shownWorkingFrame(on: monitor),
                 calculationSettings: controller.dwindleLayoutHandler.calculationSettings(
                     controller.resolvedDwindleSettings(for: monitor), from: engine
                 )

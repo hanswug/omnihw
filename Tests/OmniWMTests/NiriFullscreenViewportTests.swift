@@ -101,10 +101,10 @@ final class NiriFullscreenViewportTests: XCTestCase {
         XCTAssertNotNil(fixture.state.fullscreenViewportRestore)
 
         let controller = fixture.controller
-        let workingFrame = controller.niriWorkingFrame(for: fixture.monitor)
+        let workingFrame = controller.shownNiriWorkingFrame(on: fixture.monitor)
         controller.settings.gaps.outerGapRight += Double(controller.innerGap(for: fixture.monitor))
         controller.updateMonitorGapSettings()
-        XCTAssertNotEqual(controller.niriWorkingFrame(for: fixture.monitor), workingFrame)
+        XCTAssertNotEqual(controller.shownNiriWorkingFrame(on: fixture.monitor), workingFrame)
         _ = try fixture.reconcile()
         XCTAssertNil(fixture.state.fullscreenViewportRestore)
 

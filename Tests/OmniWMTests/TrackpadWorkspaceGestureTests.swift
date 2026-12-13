@@ -1685,7 +1685,7 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
             let driver = manager.animationDriver
             let semanticOffset = manager.niriViewportState(for: fixture.ws1).viewOffset
             if style == .momentum {
-                let geometry = fixture.controller.niriInteractionGeometry(for: fixture.monitor, scale: 2)
+                let geometry = fixture.controller.shownNiriGeometry(on: fixture.monitor, scale: 2)
                 momentumViewportScale = geometry.workingFrame.width / fixture.monitor.visibleFrame.width
             }
 

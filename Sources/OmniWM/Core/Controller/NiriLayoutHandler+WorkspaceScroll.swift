@@ -79,7 +79,11 @@ extension NiriLayoutHandler {
               monitor.orientation == controller.settings.monitors.effectiveOrientation(for: request.monitor),
               monitor.frame == request.monitor.frame
         else { throw unavailable }
-        let currentGeometry = controller.niriInteractionGeometry(for: request.monitor, scale: monitor.scale)
+        let currentGeometry = controller.niriInteractionGeometry(
+            for: workspaceId,
+            on: request.monitor,
+            scale: monitor.scale
+        )
         let context = NiriInteractionContext(
             workspaceId: workspaceId, motion: .disabled, workingFrame: currentGeometry.workingFrame,
             gaps: currentGeometry.innerGap, orientation: monitor.orientation

@@ -18,3 +18,29 @@ extension LayoutRefreshController {
         return controller.area(shownOn: monitor).snapshot(on: monitor)
     }
 }
+
+@MainActor
+extension WMController {
+    func shownWorkingFrame(on monitor: Monitor) -> CGRect {
+        area(shownOn: monitor).workingFrame
+    }
+
+    func shownNiriWorkingFrame(on monitor: Monitor) -> CGRect {
+        area(shownOn: monitor).niriWorkingFrame
+    }
+
+    func shownNiriGeometry(on monitor: Monitor) -> NiriInteractionGeometry {
+        area(shownOn: monitor).niriInteractionGeometry
+    }
+
+    func shownNiriGeometry(on monitor: Monitor, scale: CGFloat) -> NiriInteractionGeometry {
+        let source = areaSource(for: workspaceManager.activeWorkspace(on: monitor.id)?.id)
+        let frames = layoutFrames(for: monitor, scale: scale, source: source)
+        let gap = innerGap(for: monitor, scale: scale)
+        return NiriInteractionGeometry(
+            workingFrame: niriWorkingFrame(frames.workingFrame, roomGapLimits: frames.roomGapLimits, gap: gap),
+            innerGap: gap,
+            scale: scale
+        )
+    }
+}

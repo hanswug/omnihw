@@ -39,7 +39,7 @@ extension DwindleLiveTitleBarDragTests {
     func testNativeGroupedDirectionalAndWorkspaceEdgeInsertionStayStableUntilCancel() throws {
         for workspaceEdge in [false, true] {
             let fixture = try makeFixture()
-            let area = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+            let area = fixture.controller.shownWorkingFrame(on: fixture.monitor)
             let neighbor = try XCTUnwrap(fixture.expectedFrames(swapped: false)[fixture.neighbor])
             let point = workspaceEdge
                 ? CGPoint(x: area.midX, y: area.maxY - FrameTolerance.screenMatch)
@@ -86,7 +86,7 @@ extension DwindleLiveTitleBarDragTests {
         }
         fixture.completeLayout()
         fixture.focus()
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         let point = CGPoint(x: area.minX + area.width * 3 / 4, y: area.midY)
         let split = try XCTUnwrap(fixture.engine.root(for: fixture.workspaceId)?.secondChild())
         guard case let .splitBoundary(id, _) = fixture.engine.splitBoundaryMoveTarget(
@@ -196,7 +196,7 @@ extension DwindleLiveTitleBarDragTests {
         let fixture = try makeFixture()
         let start = try XCTUnwrap(fixture.expectedFrames(swapped: false)[fixture.dragged])
         let point = CGPoint(x: start.maxX, y: start.midY)
-        let delta = fixture.controller.insetWorkingFrame(for: fixture.monitor).width / 8
+        let delta = fixture.controller.shownWorkingFrame(on: fixture.monitor).width / 8
         fixture.report(start)
         fixture.handler.pressedMouseButtonsProvider = { MouseEventHandler.MouseButton.left.pressedMask }
         XCTAssertFalse(fixture.handler.dispatchMouseDown(
@@ -229,7 +229,7 @@ extension DwindleLiveTitleBarDragTests {
     }
 
     private func breadthFrames(_ fixture: Fixture, raw: [WindowToken: CGRect]) -> [WindowToken: CGRect] {
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         var frames: [WindowToken: CGRect] = [:]
         for (token, rawFrame) in raw {
             var frame = DwindleGapCalculator.applyGaps(

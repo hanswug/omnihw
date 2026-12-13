@@ -193,7 +193,7 @@ enum StructuralMutationOutcome: Equatable {
               selectedEntry.layoutReason == .standard,
               selectedEntry.hiddenState == nil || selectedEntry.hiddenState?.offscreenSide != nil
         else { return false }
-        let viewport = controller.niriWorkingFrame(for: monitor)
+        let viewport = controller.niriWorkingFrame(for: workspaceId, on: monitor)
         let visibleSelectedFrame = selectedFrame.intersection(viewport)
         let enteringViewport = selectedEntry.hiddenState != nil || visibleSelectedFrame.isEmpty
         let overlapArea = enteringViewport ? viewport : visibleSelectedFrame
@@ -312,7 +312,9 @@ struct NodeActivationOptions {
     ) -> [WindowToken: CGRect] {
         let scale = NSScreen.screens.first(where: { $0.displayId == monitor.displayId })?
             .backingScaleFactor ?? 2.0
-        let layoutFrames = controller.layoutFrames(for: monitor, scale: scale)
+        let layoutFrames = controller.layoutFrames(
+            for: monitor, scale: scale, source: controller.areaSource(for: wsId)
+        )
         let workingArea = WorkingAreaContext(
             workingFrame: workingFrame,
             singleWindowFrame: layoutFrames.workingFrame,
@@ -321,7 +323,7 @@ struct NodeActivationOptions {
                 layoutFrames.fullscreenLayoutFrame,
                 workingFrame: layoutFrames.workingFrame,
                 roomGapLimits: layoutFrames.roomGapLimits,
-                monitor: monitor,
+                area: (wsId, monitor),
                 gap: gaps
             ),
             viewFrame: monitor.frame,

@@ -220,7 +220,7 @@ final class NiriLayoutBuildMetricsRegressionTests: XCTestCase {
         let frames = fixture.engine.calculateLayout(
             state: fixture.controller.workspaceManager.niriViewportState(for: fixture.workspaceId),
             workspaceId: fixture.workspaceId,
-            monitorFrame: fixture.controller.insetWorkingFrame(for: fixture.monitor),
+            monitorFrame: fixture.controller.shownWorkingFrame(on: fixture.monitor),
             gaps: (horizontal: gap, vertical: gap),
             orientation: .horizontal
         )

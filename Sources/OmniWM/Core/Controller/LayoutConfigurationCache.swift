@@ -21,6 +21,12 @@ struct MonitorLayoutCacheEntry {
     let value: MonitorLayoutFrames
 }
 
+struct FocusAreaConfiguration {
+    let revision: UInt64
+    let runtimeGap: Double
+    let source: WorkspaceAreaSource
+}
+
 struct InnerGapCacheEntry {
     struct Key: Equatable {
         let monitor: Monitor

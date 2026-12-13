@@ -293,7 +293,7 @@ extension NiriLayoutHandler {
         guard let controller, let engine = controller.niriEngine, let workspaceId = controller.activeWorkspace()?.id,
               let monitor = controller.workspaceManager.monitor(for: workspaceId)
         else { return false }
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.niriInteractionGeometry(for: workspaceId, on: monitor)
         let context = NiriInteractionContext(
             workspaceId: workspaceId, motion: controller.motionPolicy.snapshot(),
             workingFrame: geometry.workingFrame, gaps: geometry.innerGap,

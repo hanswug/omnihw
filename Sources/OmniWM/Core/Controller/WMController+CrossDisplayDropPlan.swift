@@ -173,7 +173,7 @@ extension WMController {
                 addingConstraints: constraints[incoming.activeToken],
                 removing: partnerNode,
                 in: workspaceId,
-                geometry: niriSizingGeometry(for: monitor)
+                geometry: niriSizingGeometry(for: workspaceId, on: monitor)
             )
         case .dwindle:
             guard incoming.isGroup else { return true }
@@ -200,7 +200,7 @@ extension WMController {
                       adding: NiriWindow(token: unit.activeToken),
                       addingConstraints: constraints[unit.activeToken],
                       in: workspaceId,
-                      geometry: niriSizingGeometry(for: drop.monitor)
+                      geometry: niriSizingGeometry(for: workspaceId, on: drop.monitor)
                   )
             else {
                 return .workspace
@@ -230,9 +230,9 @@ extension WMController {
         }
     }
 
-    func niriSizingGeometry(for monitor: Monitor) -> NiriSizingGeometry {
+    func niriSizingGeometry(for workspaceId: WorkspaceDescriptor.ID, on monitor: Monitor) -> NiriSizingGeometry {
         NiriSizingGeometry(
-            workingFrame: niriWorkingFrame(for: monitor),
+            workingFrame: niriWorkingFrame(for: workspaceId, on: monitor),
             gaps: innerGap(for: monitor),
             orientation: settings.monitors.effectiveOrientation(for: monitor)
         )

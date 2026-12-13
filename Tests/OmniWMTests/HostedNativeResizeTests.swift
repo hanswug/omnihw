@@ -128,7 +128,7 @@ final class HostedNativeResizeTests: XCTestCase {
             let engine = try XCTUnwrap(fixture.controller.niriEngine)
             let token = fixture.tokens[1]
             let node = try XCTUnwrap(engine.findNode(for: token, in: fixture.workspace))
-            let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+            let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitor)
             fixture.controller.workspaceManager.withNiriViewportState(for: fixture.workspace) { _ in
                 for column in engine.columns(in: fixture.workspace) {
                     column.height = .proportion(1.0 / 3.0)
@@ -235,7 +235,7 @@ final class HostedNativeResizeTests: XCTestCase {
             _ = engine.addWindow(token: right, to: fixture.workspace, activeWindowFrame: nil)
         }
         engine.cancelAnimations(in: fixture.workspace)
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         let settings = fixture.controller.dwindleLayoutHandler.calculationSettings(
             fixture.controller.resolvedDwindleSettings(for: fixture.monitor), from: engine
         )
@@ -295,7 +295,7 @@ final class HostedNativeResizeTests: XCTestCase {
         let tokens: [WindowToken]
 
         func frames() throws -> [WindowToken: CGRect] {
-            let frame = controller.insetWorkingFrame(for: monitor)
+            let frame = controller.shownWorkingFrame(on: monitor)
             switch controller.workspaceManager.activeLayoutKind(for: workspace) {
             case .niri:
                 let gap = controller.innerGap(for: monitor)

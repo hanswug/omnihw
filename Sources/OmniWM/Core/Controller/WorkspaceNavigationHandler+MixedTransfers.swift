@@ -123,7 +123,7 @@ extension WorkspaceNavigationHandler {
             else { return false }
             let keptSizing = controller.niriLayoutHandler.keptPrimarySpanSizingState(
                 for: token, engine: niri, in: niriId,
-                geometry: controller.niriSizingGeometry(for: monitor), controller: controller
+                geometry: controller.niriSizingGeometry(for: niriId, on: monitor), controller: controller
             )
             let window = niri.addWindow(
                 token: token, to: niriId, afterSelection: state.selectedNodeId,

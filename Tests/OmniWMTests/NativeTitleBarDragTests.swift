@@ -1110,7 +1110,7 @@ final class NativeTitleBarDragTests: NiriInteractionTestCase {
         let frames = engine.calculateLayout(
             state: controller.workspaceManager.niriViewportState(for: workspaceId),
             workspaceId: workspaceId,
-            monitorFrame: controller.insetWorkingFrame(for: monitor),
+            monitorFrame: controller.shownWorkingFrame(on: monitor),
             gaps: (
                 horizontal: controller.innerGap(for: monitor),
                 vertical: controller.innerGap(for: monitor)

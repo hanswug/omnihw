@@ -332,7 +332,7 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
         let columns = engine.columns(in: fixture.workspaceId)
         XCTAssertEqual(columns.count, fixture.tokens.count)
         let monitor = try XCTUnwrap(fixture.controller.workspaceManager.monitor(for: fixture.workspaceId))
-        let geometry = fixture.controller.niriInteractionGeometry(for: monitor)
+        let geometry = fixture.controller.shownNiriGeometry(on: monitor)
         XCTAssertEqual(
             columns.map(\.settledWidth).reduce(0, +),
             geometry.workingFrame.width - CGFloat(fixture.tokens.count + 1) * geometry.innerGap,
@@ -629,7 +629,7 @@ final class NiriAutoShrinkToFitTests: XCTestCase {
         let controller = fixture.controller
         let monitor = try XCTUnwrap(controller.workspaceManager.monitor(for: fixture.workspaceId))
         let gap = controller.innerGap(for: monitor)
-        let workingWidth = controller.niriWorkingFrame(for: monitor).width - 2 * gap
+        let workingWidth = controller.shownNiriWorkingFrame(on: monitor).width - 2 * gap
         fixture.controller.workspaceManager.withNiriViewportState(for: fixture.workspaceId) { state in
             state.activeColumnIndex = index
             state.viewOffset = atLeadingEdge ? -gap : -gap - (workingWidth - column.cachedWidth)

@@ -355,7 +355,7 @@ extension WMController {
             niriLayoutHandler.resetViewportForSingleWindowFit(state: &state)
             return
         }
-        let geometry = niriSizingGeometry(for: monitor)
+        let geometry = niriSizingGeometry(for: workspaceId, on: monitor)
         engine.ensureSelectionVisible(
             node: node,
             context: NiriInteractionContext(

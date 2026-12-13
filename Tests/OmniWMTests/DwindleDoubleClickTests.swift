@@ -36,7 +36,7 @@ extension CrossDisplayDragTests {
 
         XCTAssertEqual(fixture.dwindle.fullscreenTokens(in: fixture.source), [clicked])
         XCTAssertFalse(fixture.dwindle.isWindowFullscreen(first, in: fixture.source))
-        XCTAssertEqual(fixture.frame(clicked), fixture.controller.insetWorkingFrame(for: fixture.monitors[0]))
+        XCTAssertEqual(fixture.frame(clicked), fixture.controller.shownWorkingFrame(on: fixture.monitors[0]))
         XCTAssertEqual(fixture.controller.userActionCount, userActions + 1)
         XCTAssertEqual(root.splitRatio, ratio)
         let fullscreenPoint = try dwindleTitleBar(clicked, fixture)
@@ -481,7 +481,7 @@ extension CrossDisplayDragTests {
         let neighbor = addWindow(2, to: fixture.source, fixture)
         let blocker = prepareDwindleDoubleClicks(fixture)
         defer { finishDwindleDoubleClicks(fixture, blocker: blocker) }
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         let settings = fixture.dwindle.settings
         let span = horizontal ? area.width : area.height
         let minimumRawSpan = span / 64
@@ -596,7 +596,7 @@ extension CrossDisplayDragTests {
     private func dwindleEdgeFrames(
         _ fixture: Fixture, clicked: WindowToken, neighbor: WindowToken, horizontal: Bool, cut: CGFloat
     ) -> [WindowToken: CGRect] {
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         let rectangles = [
             (clicked, CGRect(
                 x: area.minX, y: area.minY, width: horizontal ? cut : area.width,

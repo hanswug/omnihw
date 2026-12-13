@@ -44,7 +44,7 @@ extension DwindleLiveTitleBarDragTests {
         }
 
         func contentFrame(index: Int, grouped: Bool) -> CGRect {
-            let area = controller.insetWorkingFrame(for: base.monitor)
+            let area = controller.shownWorkingFrame(on: base.monitor)
             let raw = CGRect(
                 x: area.minX + CGFloat(index) * area.width / 2, y: area.minY,
                 width: area.width / 2, height: area.height

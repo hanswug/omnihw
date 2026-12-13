@@ -573,8 +573,8 @@ final class GapSettingsTests: XCTestCase {
         )
         let controller = WMController(settings: settings)
 
-        let oneX = controller.niriInteractionGeometry(for: monitor, scale: 1)
-        let twoX = controller.niriInteractionGeometry(for: monitor, scale: 2)
+        let oneX = controller.shownNiriGeometry(on: monitor, scale: 1)
+        let twoX = controller.shownNiriGeometry(on: monitor, scale: 2)
 
         XCTAssertEqual(oneX.scale, 1)
         XCTAssertEqual(oneX.innerGap, 6)
@@ -750,7 +750,7 @@ final class GapSettingsTests: XCTestCase {
         )
 
         let workingFrame = CGRect(x: 12, y: 14, width: 1416, height: 816)
-        XCTAssertEqual(controller.insetWorkingFrame(for: monitor), workingFrame)
+        XCTAssertEqual(controller.shownWorkingFrame(on: monitor), workingFrame)
         XCTAssertEqual(
             controller.fullscreenLayoutFrame(for: monitor),
             CGRect(x: 0, y: 0, width: 1440, height: 836)
@@ -758,7 +758,7 @@ final class GapSettingsTests: XCTestCase {
 
         settings.gaps.fullscreenUsesOuterGaps = true
 
-        XCTAssertEqual(controller.insetWorkingFrame(for: monitor), workingFrame)
+        XCTAssertEqual(controller.shownWorkingFrame(on: monitor), workingFrame)
         XCTAssertEqual(controller.fullscreenLayoutFrame(for: monitor), workingFrame)
 
         let snapshot = controller.layoutRefreshController.shownSnapshot(on: monitor)

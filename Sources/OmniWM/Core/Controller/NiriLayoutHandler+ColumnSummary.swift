@@ -15,7 +15,7 @@ extension NiriLayoutHandler {
             let scale = usesLiveBackingScale ? controller.backingScaleFactor(for: monitor)
                 : controller.layoutRefreshController.layoutState.backingScaleByDisplay?[monitor.displayId]
                 ?? monitor.backingScale
-            let interaction = controller.niriInteractionGeometry(for: monitor, scale: scale)
+            let interaction = controller.niriInteractionGeometry(for: workspaceId, on: monitor, scale: scale)
             return NiriSizingGeometry(
                 workingFrame: interaction.workingFrame,
                 gaps: interaction.innerGap,

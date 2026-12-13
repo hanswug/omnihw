@@ -72,7 +72,8 @@ extension MouseEventHandler {
             engine.liveMoveSetFloatingFrame(frame)
             _ = engine.liveTabMoveUpdate(
                 currentLocation: location, at: controller.animationClock.now(),
-                workspaceFrame: controller.insetWorkingFrame(for: monitor), railTarget: target
+                workspaceFrame: controller.insetWorkingFrame(for: workspaceId, on: monitor),
+                railTarget: target
             )
         }
         guard engine.liveTabMoveToken == pull.token, engine.interactiveMove?.token == pull.token else {

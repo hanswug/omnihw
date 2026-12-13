@@ -273,7 +273,7 @@ final class WindowMinimizationTests: XCTestCase {
             }
             let engine = try XCTUnwrap(controller.niriEngine)
             let monitor = try XCTUnwrap(controller.workspaceManager.monitor(for: workspaceId))
-            let geometry = controller.niriInteractionGeometry(for: monitor)
+            let geometry = controller.shownNiriGeometry(on: monitor)
             let context = NiriInteractionContext(
                 workspaceId: workspaceId,
                 motion: .disabled,
@@ -355,7 +355,7 @@ final class WindowMinimizationTests: XCTestCase {
             }
             let engine = try XCTUnwrap(controller.niriEngine)
             let monitor = try XCTUnwrap(controller.workspaceManager.monitor(for: workspaceId))
-            let geometry = controller.niriInteractionGeometry(for: monitor)
+            let geometry = controller.shownNiriGeometry(on: monitor)
             let context = NiriInteractionContext(
                 workspaceId: workspaceId,
                 motion: .disabled,
@@ -537,7 +537,7 @@ final class WindowMinimizationTests: XCTestCase {
         }
         let engine = try XCTUnwrap(controller.niriEngine)
         let monitor = try XCTUnwrap(controller.workspaceManager.monitor(for: workspaceId))
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.shownNiriGeometry(on: monitor)
         let context = NiriInteractionContext(
             workspaceId: workspaceId,
             motion: .disabled,

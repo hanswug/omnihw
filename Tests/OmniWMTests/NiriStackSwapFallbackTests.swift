@@ -20,12 +20,12 @@ final class NiriStackSwapFallbackTests: XCTestCase {
         }
 
         var stackingSpan: CGFloat {
-            let workingFrame = controller.niriWorkingFrame(for: monitor)
+            let workingFrame = controller.shownNiriWorkingFrame(on: monitor)
             return orientation == .horizontal ? workingFrame.height : workingFrame.width
         }
 
         var stripSpan: CGFloat {
-            let workingFrame = controller.niriWorkingFrame(for: monitor)
+            let workingFrame = controller.shownNiriWorkingFrame(on: monitor)
             return orientation == .horizontal ? workingFrame.width : workingFrame.height
         }
 

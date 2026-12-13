@@ -125,7 +125,7 @@ extension WMController {
         index.reset()
         guard let engine, let root = engine.root(for: workspaceId),
               let monitorId, let monitor = workspaceManager.monitor(byId: monitorId) else { return }
-        let interaction = niriInteractionGeometry(for: monitor, scale: monitor.backingScale)
+        let interaction = niriInteractionGeometry(for: workspaceId, on: monitor, scale: monitor.backingScale)
         let orientation = settings.monitors.effectiveOrientation(for: monitor)
         let geometry = NiriSizingGeometry(
             workingFrame: interaction.workingFrame, gaps: interaction.innerGap, orientation: orientation

@@ -1096,7 +1096,7 @@ final class RuntimeArchitectureTests: XCTestCase {
             line: line
         )
         let engine = try XCTUnwrap(controller.niriEngine, file: file, line: line)
-        let workingFrame = controller.insetWorkingFrame(for: workspaceMonitor)
+        let workingFrame = controller.shownWorkingFrame(on: workspaceMonitor)
         let gap = controller.innerGap(for: workspaceMonitor)
         let primarySpan = switch orientation {
         case .horizontal:
@@ -7135,7 +7135,7 @@ final class RuntimeArchitectureTests: XCTestCase {
         let plans = controller.workspaceManager.withEngineMutationScope {
             controller.niriLayoutHandler.layoutWithNiriEngine(activeWorkspaces: [rightWs])
         }
-        let targetWorkingFrame = controller.insetWorkingFrame(for: rightMonitor)
+        let targetWorkingFrame = controller.shownWorkingFrame(on: rightMonitor)
         let gap = CGFloat(controller.workspaceManager.gaps)
         let expectedTargetWidth = (targetWorkingFrame.width - gap) * 0.5 - gap
         XCTAssertFalse(plans.isEmpty)
@@ -7206,7 +7206,7 @@ final class RuntimeArchitectureTests: XCTestCase {
         let plans = controller.workspaceManager.withEngineMutationScope {
             controller.niriLayoutHandler.layoutWithNiriEngine(activeWorkspaces: [rightWs])
         }
-        let targetWorkingFrame = controller.insetWorkingFrame(for: rightMonitor)
+        let targetWorkingFrame = controller.shownWorkingFrame(on: rightMonitor)
         let gap = CGFloat(controller.workspaceManager.gaps)
         let expectedTargetWidth = (targetWorkingFrame.width - gap) * 0.5 - gap
         XCTAssertFalse(plans.isEmpty)

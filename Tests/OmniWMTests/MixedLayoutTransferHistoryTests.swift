@@ -210,7 +210,7 @@ extension CrossDisplayDragTests {
         XCTAssertEqual(fixture.niri.columns(in: fixture.source).first?.width, .proportion(laterProportion))
         XCTAssertEqual(fixture.niri.columns(in: fixture.source).last?.width, .proportion(1 / 4))
         let monitor = fixture.monitors[0]
-        let area = fixture.controller.niriWorkingFrame(for: monitor)
+        let area = fixture.controller.shownNiriWorkingFrame(on: monitor)
         let gap = fixture.controller.innerGap(for: monitor)
         let width = NiriSizeChange.setProportion(laterProportion * 100).secondaryPixels(
             currentPixels: 0, availableSpan: area.width, gaps: gap
@@ -396,7 +396,7 @@ extension CrossDisplayDragTests {
         let drop = CrossDisplayDrop(
             sourceToken: token, sourceWorkspaceId: fixture.source, workspaceId: fixture.target,
             monitor: fixture.monitors[1], placement: placement,
-            previewFrame: fixture.controller.insetWorkingFrame(for: fixture.monitors[1])
+            previewFrame: fixture.controller.shownWorkingFrame(on: fixture.monitors[1])
         )
         XCTAssertNotNil(fixture.controller.crossDisplayDropPlan(for: drop))
         fixture.controller.performCrossDisplayDrop(drop)
@@ -565,7 +565,7 @@ extension CrossDisplayDragTests {
         XCTAssertEqual(columns.map { $0.windowNodes.map(\.token) }, expectedGroups)
         XCTAssertEqual(Set(fixture.manager.entries(in: workspace).map(\.token)), Set(tokens))
         let monitor = fixture.controller.layoutRefreshController.shownSnapshot(on: fixture.monitors[index])
-        let area = fixture.controller.niriWorkingFrame(for: fixture.monitors[index])
+        let area = fixture.controller.shownNiriWorkingFrame(on: fixture.monitors[index])
         let gap = fixture.controller.innerGap(for: fixture.monitors[index], scale: monitor.scale)
         let proportion: CGFloat = 1 / 4
         let width = NiriSizeChange.setProportion(proportion * 100).secondaryPixels(

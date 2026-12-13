@@ -322,7 +322,7 @@ extension MouseEventHandler {
             return
         }
 
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.niriInteractionGeometry(for: wsId, on: monitor)
         let orientation: Monitor.Orientation = lockedContext.columnScrollAxis == .horizontal
             ? .horizontal
             : .vertical

@@ -43,7 +43,7 @@ final class DwindleLiveTitleBarDragTests: NiriInteractionTestCase {
         }
 
         func expectedFrames(swapped: Bool) -> [WindowToken: CGRect] {
-            let area = controller.insetWorkingFrame(for: monitor)
+            let area = controller.shownWorkingFrame(on: monitor)
             let split = horizontal ? area.width / 2 : area.height / 2
             var frames: [WindowToken: CGRect] = [:]
             for index in 0 ..< 2 {

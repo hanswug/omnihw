@@ -90,7 +90,7 @@ final class WorkspaceBarNativeFullscreenSettingsTests: XCTestCase {
         controller.workspaceManager.applyMonitorConfigurationChange([builtIn])
 
         commitTopology(on: controller, fullscreenDisplayUUID: nil)
-        let reservedWorkingBefore = controller.insetWorkingFrame(for: builtIn)
+        let reservedWorkingBefore = controller.shownWorkingFrame(on: builtIn)
         let reservedFullscreenBefore = controller.fullscreenLayoutFrame(for: builtIn)
         var reservedFullscreen = builtIn.visibleFrame
         reservedFullscreen.size.height -= CGFloat(settings.workspaceBar.height)
@@ -103,7 +103,7 @@ final class WorkspaceBarNativeFullscreenSettingsTests: XCTestCase {
 
         commitTopology(on: controller, fullscreenDisplayUUID: Self.builtInUUID)
         XCTAssertFalse(controller.isWorkspaceBarVisible(on: builtIn))
-        XCTAssertEqual(controller.insetWorkingFrame(for: builtIn), reservedWorkingBefore)
+        XCTAssertEqual(controller.shownWorkingFrame(on: builtIn), reservedWorkingBefore)
         XCTAssertEqual(controller.fullscreenLayoutFrame(for: builtIn), reservedFullscreenBefore)
     }
 

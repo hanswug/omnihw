@@ -242,7 +242,7 @@ final class NiriPageFillTests: XCTestCase {
         let visible = engine.columns(in: fixture.workspaceId).indices.filter { $0 != hiddenColumn }
         XCTAssertEqual(try fixture.pages(), [0 ..< visible.count])
         XCTAssertEqual(try fixture.shownColumns().filter { $0 != hiddenColumn }, visible)
-        let innerGap = fixture.controller.niriInteractionGeometry(for: fixture.monitor).innerGap
+        let innerGap = fixture.controller.shownNiriGeometry(on: fixture.monitor).innerGap
         let filled = visible.map { engine.columns(in: fixture.workspaceId)[$0].settledWidth }.reduce(0, +)
             + CGFloat(visible.count + 1) * innerGap
         XCTAssertEqual(filled, try fixture.workingSpan(), accuracy: fixture.pixel)
@@ -405,7 +405,7 @@ final class NiriPageFillTests: XCTestCase {
                 gaps: LayoutGaps(horizontal: Double(self.gap), vertical: Double(self.gap))
             ))
         }
-        let geometry = fixture.controller.niriInteractionGeometry(for: fixture.monitor)
+        let geometry = fixture.controller.shownNiriGeometry(on: fixture.monitor)
         fixture.controller.workspaceManager.withEngineMutationScope(in: fixture.workspaceId) {
             fixture.controller.workspaceManager.withNiriViewportState(for: fixture.workspaceId) { state in
                 engine.interactiveResizeEnd(
@@ -579,13 +579,13 @@ private final class PageFillFixture {
     }
 
     func proportionalSpan(_ proportion: Double) throws -> CGFloat {
-        let gap = controller.niriInteractionGeometry(for: monitor).innerGap
+        let gap = controller.shownNiriGeometry(on: monitor).innerGap
         return (try workingSpan() - gap) * CGFloat(proportion) - gap
     }
 
     func pages() throws -> [Range<Int>] {
         let engine = try XCTUnwrap(controller.niriEngine)
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.shownNiriGeometry(on: monitor)
         return engine.pageCut(
             engine.projectedColumns(in: workspaceId).filter { !$0.windows.isEmpty },
             visibleCount: engine.pageVisibleCount(in: workspaceId),
@@ -634,7 +634,7 @@ private final class PageFillFixture {
 
     func swipe(by distance: CGFloat) throws {
         let engine = try XCTUnwrap(controller.niriEngine)
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.shownNiriGeometry(on: monitor)
         let context = NiriInteractionContext(
             workspaceId: workspaceId, motion: controller.motionPolicy.snapshot(), workingFrame: geometry.workingFrame,
             gaps: geometry.innerGap, orientation: orientation
@@ -657,14 +657,14 @@ private final class PageFillFixture {
     }
 
     func workingSpan() throws -> CGFloat {
-        let frame = controller.niriInteractionGeometry(for: monitor).workingFrame
+        let frame = controller.shownNiriGeometry(on: monitor).workingFrame
         return orientation == .horizontal ? frame.width : frame.height
     }
 
     func filledSpan(of page: Range<Int>) throws -> CGFloat {
         let engine = try XCTUnwrap(controller.niriEngine)
         let columns = engine.columns(in: workspaceId)[page]
-        let innerGap = controller.niriInteractionGeometry(for: monitor).innerGap
+        let innerGap = controller.shownNiriGeometry(on: monitor).innerGap
         return columns.map { $0[keyPath: orientation.settledSpanKeyPath] }.reduce(0, +)
             + CGFloat(columns.count + 1) * innerGap
     }

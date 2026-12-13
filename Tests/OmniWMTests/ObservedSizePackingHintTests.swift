@@ -429,7 +429,7 @@ final class ObservedSizePackingHintTests: XCTestCase {
         let monitor = fixture.monitor
         let snapshot = LayoutMonitorSnapshot(
             monitorId: monitor.id, displayId: monitor.displayId, frame: monitor.frame,
-            visibleFrame: monitor.visibleFrame, workingFrame: controller.insetWorkingFrame(for: monitor),
+            visibleFrame: monitor.visibleFrame, workingFrame: controller.shownWorkingFrame(on: monitor),
             fullscreenLayoutFrame: monitor.frame, scale: 1, orientation: .horizontal
         )
         let context = NiriLayoutDiffContext(
@@ -826,7 +826,7 @@ final class ObservedSizePackingHintTests: XCTestCase {
         XCTAssertEqual(manager.monitor(for: workspaceId)?.id, secondary.id)
         XCTAssertEqual(controller.activeWorkspace()?.id, workspaceId)
         XCTAssertTrue(secondary.neighborAxes(among: [primary, secondary]).vertical)
-        XCTAssertEqual(controller.insetWorkingFrame(for: secondary).height, workingHeight)
+        XCTAssertEqual(controller.shownWorkingFrame(on: secondary).height, workingHeight)
         XCTAssertEqual(controller.innerGap(for: secondary), 3)
         let tokens = [WindowToken(pid: 709_101, windowId: 709_201), WindowToken(pid: 709_102, windowId: 709_202)]
         for token in tokens {

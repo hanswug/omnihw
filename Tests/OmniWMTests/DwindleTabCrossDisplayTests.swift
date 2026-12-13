@@ -187,7 +187,7 @@ extension CrossDisplayDragTests {
     func testDwindleRailPullEntersAnEmptyDisplayAndCancellationReturnsOnlyThatMember() throws {
         let fixture = try makeRailCrossFixture(orientation: .vertical, emptyTarget: true)
         let start = try beginRailCrossPull(fixture)
-        let point = fixture.controller.insetWorkingFrame(for: fixture.base.monitors[1]).center
+        let point = fixture.controller.shownWorkingFrame(on: fixture.base.monitors[1]).center
         moveRailCrossPull(fixture, to: point)
         fixture.assertGroups([[fixture.tokens[0]]], index: 0)
         fixture.assertGroups([[fixture.dragged]], index: 1)

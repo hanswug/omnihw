@@ -18,7 +18,7 @@ struct ScriptMonitorDetailContext {
 }
 
 struct ScriptNiriGeometry {
-    let monitor: Monitor.ID
+    let workspace: WorkspaceDescriptor.ID
     let geometry: NiriSizingGeometry
 }
 
@@ -115,7 +115,9 @@ extension WMController {
         in workspaceId: WorkspaceDescriptor.ID, on monitorId: Monitor.ID?, state: ViewportState,
         engine: NiriLayoutEngine?, scratch: inout ConfigScriptReadScratch
     ) -> Bool {
-        guard let engine, let monitorId, let geometry = scriptNiriGeometry(on: monitorId, scratch: &scratch) else {
+        guard let engine, let monitorId,
+              let geometry = scriptNiriGeometry(for: workspaceId, on: monitorId, scratch: &scratch)
+        else {
             return false
         }
         let columns = engine.projectedColumns(in: workspaceId)
@@ -135,18 +137,18 @@ extension WMController {
     }
 
     private func scriptNiriGeometry(
-        on monitorId: Monitor.ID, scratch: inout ConfigScriptReadScratch
+        for workspaceId: WorkspaceDescriptor.ID, on monitorId: Monitor.ID, scratch: inout ConfigScriptReadScratch
     ) -> NiriSizingGeometry? {
-        for index in scratch.geometries.indices where scratch.geometries[index].monitor == monitorId {
+        for index in scratch.geometries.indices where scratch.geometries[index].workspace == workspaceId {
             return scratch.geometries[index].geometry
         }
         guard let monitor = workspaceManager.monitor(byId: monitorId) else { return nil }
-        let interaction = niriInteractionGeometry(for: monitor, scale: monitor.backingScale)
+        let interaction = niriInteractionGeometry(for: workspaceId, on: monitor, scale: monitor.backingScale)
         let geometry = NiriSizingGeometry(
             workingFrame: interaction.workingFrame, gaps: interaction.innerGap,
             orientation: settings.monitors.effectiveOrientation(for: monitor)
         )
-        scratch.geometries.append(ScriptNiriGeometry(monitor: monitorId, geometry: geometry))
+        scratch.geometries.append(ScriptNiriGeometry(workspace: workspaceId, geometry: geometry))
         return geometry
     }
 

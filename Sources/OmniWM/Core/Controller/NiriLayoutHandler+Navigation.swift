@@ -19,7 +19,7 @@ extension NiriLayoutHandler {
         }
 
         guard let monitor = controller.workspaceManager.monitor(for: wsId) else { return false }
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.niriInteractionGeometry(for: wsId, on: monitor)
         let orientation = resolvedOrientation(
             for: wsId,
             monitor: monitor,

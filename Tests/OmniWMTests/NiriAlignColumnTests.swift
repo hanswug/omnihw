@@ -517,7 +517,7 @@ final class NiriAlignColumnRelayoutTests: XCTestCase {
     private func context(of fixture: NiriWorkspaceScrollFixture) -> NiriInteractionContext {
         .init(
             workspaceId: fixture.workspace, motion: .disabled,
-            workingFrame: fixture.controller.niriWorkingFrame(for: fixture.monitor),
+            workingFrame: fixture.controller.shownNiriWorkingFrame(on: fixture.monitor),
             gaps: fixture.controller.innerGap(for: fixture.monitor), orientation: fixture.monitor.autoOrientation
         )
     }

@@ -10,7 +10,7 @@ extension CrossDisplayDragTests {
         let (fixture, tokens) = try makeDwindleHistoryNativeFixture()
         let blocker = blockDwindleHistoryRefreshes(fixture)
         defer { unblockDwindleHistoryRefreshes(fixture, blocker) }
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         let original = dwindleHistoryFrames(fixture, tokens: tokens, cut: area.width / 2)
         let grown = dwindleHistoryFrames(fixture, tokens: tokens, cut: area.width / 2 + area.width / 8)
         XCTAssertEqual(fixture.dwindle.currentFrames(in: fixture.source), original)
@@ -44,7 +44,7 @@ extension CrossDisplayDragTests {
         let (fixture, tokens) = try makeDwindleHistoryNativeFixture()
         let blocker = blockDwindleHistoryRefreshes(fixture)
         defer { unblockDwindleHistoryRefreshes(fixture, blocker) }
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         let original = dwindleHistoryFrames(fixture, tokens: tokens, cut: area.width / 2)
 
         try driveDwindleHistoryNativeResize(fixture, tokens: tokens, deltas: [area.width / 16, area.width / 8, 0])
@@ -86,7 +86,7 @@ extension CrossDisplayDragTests {
             let blocker = blockDwindleHistoryRefreshes(fixture)
             defer { unblockDwindleHistoryRefreshes(fixture, blocker) }
             focusDwindleHistoryToken(tokens[0], fixture)
-            let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+            let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
             let original = dwindleHistoryFrames(fixture, tokens: tokens, cut: area.width / 2)
             let resized = command == .dwindle(.toggleSplit)
                 ? dwindleHistoryFrames(fixture, tokens: tokens, cut: area.height / 2, horizontal: false)
@@ -132,7 +132,7 @@ extension CrossDisplayDragTests {
             let blocker = blockDwindleHistoryRefreshes(fixture)
             defer { unblockDwindleHistoryRefreshes(fixture, blocker) }
             focusDwindleHistoryToken(tokens[0], fixture)
-            let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+            let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
             let minimumRaw = area.width / 64
             fixture.manager.setCachedConstraints(WindowSizeConstraints(
                 minSize: CGSize(width: minimumRaw - fixture.dwindle.settings.innerGap / 2, height: 1),
@@ -219,7 +219,7 @@ extension CrossDisplayDragTests {
         fixture.layout()
         let first = try XCTUnwrap(fixture.niri.findNode(for: tokens[0], in: fixture.source))
         let column = try XCTUnwrap(fixture.niri.findColumn(containing: first, in: fixture.source))
-        let span = fixture.controller.insetWorkingFrame(for: fixture.monitors[0]).width
+        let span = fixture.controller.shownWorkingFrame(on: fixture.monitors[0]).width
         let originalWidth = ProportionalSize.fixed(span / 2)
         fixture.manager.withEngineMutationScope(in: fixture.source) { column.width = originalWidth }
         fixture.layout()
@@ -335,7 +335,7 @@ extension CrossDisplayDragTests {
         fixture.manager.withEngineMutationScope(in: fixture.source) {
             inner.kind = .split(orientation: .horizontal, ratio: 1 / 2)
         }
-        let span = fixture.controller.insetWorkingFrame(for: fixture.monitors[0]).width / 2
+        let span = fixture.controller.shownWorkingFrame(on: fixture.monitors[0]).width / 2
         fixture.manager.setCachedConstraints(WindowSizeConstraints(
             minSize: CGSize(width: 9 * span / 16 - fixture.dwindle.settings.innerGap / 2, height: 1),
             maxSize: .zero, isFixed: false
@@ -350,7 +350,7 @@ extension CrossDisplayDragTests {
     private func dwindleHistoryGestureLayouts(
         _ kind: DwindleHistoryGesture, _ fixture: Fixture, tokens: [WindowToken]
     ) -> [[WindowToken: CGRect]] {
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         switch kind {
         case .vertical:
             return [0, area.height / 16, area.height / 8].map { delta in
@@ -389,7 +389,7 @@ extension CrossDisplayDragTests {
     private func dwindleHistoryProjectedFrames(
         _ fixture: Fixture, tokens: [WindowToken], raw: [CGRect]
     ) -> [WindowToken: CGRect] {
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         return Dictionary(uniqueKeysWithValues: zip(tokens, raw).map { token, rectangle in
             (token, DwindleGapCalculator.applyGaps(
                 nodeRect: rectangle, tilingArea: area, settings: fixture.dwindle.settings
@@ -559,7 +559,7 @@ extension CrossDisplayDragTests {
     private func driveDwindleHistoryNativeResize(
         _ fixture: Fixture, tokens: [WindowToken], deltas: [CGFloat]
     ) throws {
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         let original = dwindleHistoryFrames(fixture, tokens: tokens, cut: area.width / 2)
         let token = tokens[0]
         let start = try XCTUnwrap(original[token])
@@ -605,7 +605,7 @@ extension CrossDisplayDragTests {
     private func dwindleHistoryFrames(
         _ fixture: Fixture, tokens: [WindowToken], cut: CGFloat, horizontal: Bool = true
     ) -> [WindowToken: CGRect] {
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[0])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[0])
         let rectangles = [
             CGRect(
                 x: area.minX,

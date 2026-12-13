@@ -313,7 +313,7 @@ final class NiriKeyboardFocusTests: XCTestCase {
             let monitor = try XCTUnwrap(manager.monitor(for: fixture.workspaceId))
             let source = fixture.windows[1].token
             let target = fixture.windows[2]
-            let geometry = controller.niriInteractionGeometry(for: monitor)
+            let geometry = controller.shownNiriGeometry(on: monitor)
             let area = WorkingAreaContext(
                 workingFrame: geometry.workingFrame, viewFrame: monitor.frame, scale: geometry.scale
             )
@@ -821,7 +821,7 @@ final class NiriKeyboardFocusTests: XCTestCase {
                     context: .init(
                         workspaceId: fixture.workspaceId,
                         motion: .disabled,
-                        workingFrame: controller.insetWorkingFrame(for: monitor),
+                        workingFrame: controller.shownWorkingFrame(on: monitor),
                         gaps: fixture.gap,
                         orientation: .horizontal
                     ),
@@ -940,7 +940,7 @@ final class NiriKeyboardFocusTests: XCTestCase {
         controller.niriLayoutHandler.enableNiriLayout()
         let engine = try XCTUnwrap(controller.niriEngine)
         var windows: [NiriWindow] = []
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.shownNiriGeometry(on: monitor)
         let widths: [CGFloat] = halfWidthColumns
             ? Array(repeating: (geometry.workingFrame.width - geometry.innerGap) / 2, count: 3)
             : [834, 1_010, 938, 834]

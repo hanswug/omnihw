@@ -51,11 +51,11 @@ final class WorkspaceAreaTests: XCTestCase {
             XCTAssertEqual(area.workingFrame, display.workingFrame)
             XCTAssertEqual(area.frames.fullscreenLayoutFrame, display.fullscreenLayoutFrame)
             XCTAssertEqual(area.frames.borderSafeFillFrame, display.borderSafeFillFrame)
-            XCTAssertEqual(area.niriWorkingFrame, controller.niriWorkingFrame(for: monitor))
+            XCTAssertEqual(area.niriWorkingFrame, controller.shownNiriWorkingFrame(on: monitor))
             XCTAssertEqual(area.innerGap, controller.innerGap(for: monitor))
             XCTAssertEqual(area.monitorId, monitor.id)
         }
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.shownNiriGeometry(on: monitor)
         XCTAssertEqual(shown.niriInteractionGeometry.workingFrame, geometry.workingFrame)
         XCTAssertEqual(shown.niriInteractionGeometry.innerGap, geometry.innerGap)
         XCTAssertEqual(shown.niriInteractionGeometry.scale, geometry.scale)

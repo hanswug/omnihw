@@ -63,7 +63,7 @@ final class CrossDisplayDragTests: XCTestCase {
 
         func layout() {
             for (monitor, workspaceId) in zip(monitors, workspaces) {
-                let workingFrame = controller.insetWorkingFrame(for: monitor)
+                let workingFrame = controller.shownWorkingFrame(on: monitor)
                 switch manager.activeLayoutKind(for: workspaceId) {
                 case .niri:
                     let gap = controller.innerGap(for: monitor)
@@ -211,7 +211,7 @@ final class CrossDisplayDragTests: XCTestCase {
         }
         fixture.layout()
         let stripEnd = try XCTUnwrap(fixture.frame(second)).maxX
-        let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitors[1])
+        let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitors[1])
         let beyond = CGPoint(x: (stripEnd + workingFrame.maxX) / 2, y: workingFrame.midY)
         XCTAssertLessThan(stripEnd + 100, beyond.x)
 
@@ -273,7 +273,7 @@ final class CrossDisplayDragTests: XCTestCase {
         let first = addWindow(2, to: fixture.target, fixture)
         let second = addWindow(3, to: fixture.target, fixture)
         fixture.layout()
-        let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitors[1])
+        let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitors[1])
 
         try fixture.drop(moved, to: CGPoint(x: workingFrame.midX, y: workingFrame.maxY - 2))
         fixture.layout()
@@ -430,7 +430,7 @@ final class CrossDisplayDragTests: XCTestCase {
                 direction == .right ? [[target], [moved]] : [[moved, target]]
             )
             let node = try XCTUnwrap(fixture.niriNode(moved))
-            let workArea = fixture.controller.insetWorkingFrame(for: fixture.monitors[1])
+            let workArea = fixture.controller.shownWorkingFrame(on: fixture.monitors[1])
             XCTAssertEqual(node.constraints.minSize.width, workArea.width)
             XCTAssertEqual(node.constraints.minSize.height, 200)
             XCTAssertNil(fixture.dwindle.tile(containing: moved, in: fixture.source))
@@ -550,7 +550,7 @@ final class CrossDisplayDragTests: XCTestCase {
             group(second, into: first, in: fixture.source, fixture)
             let resident = drop == "workspace" ? nil : addWindow(4, to: fixture.target, fixture)
             fixture.layout()
-            let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitors[1])
+            let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitors[1])
             let point = switch drop {
             case "beside": try dropPoint(in: XCTUnwrap(fixture.frame(XCTUnwrap(resident))), .right)
             case "edge": CGPoint(x: workingFrame.midX, y: workingFrame.maxY - 2)
@@ -605,7 +605,7 @@ final class CrossDisplayDragTests: XCTestCase {
         let column = try XCTUnwrap(fixture.niri.columns(in: fixture.target).last)
         XCTAssertTrue(column.isTabbed)
         XCTAssertEqual(column.activeWindow?.token, second)
-        let workArea = fixture.controller.insetWorkingFrame(for: fixture.monitors[1])
+        let workArea = fixture.controller.shownWorkingFrame(on: fixture.monitors[1])
         XCTAssertEqual(try XCTUnwrap(fixture.niriNode(first)).constraints.minSize.width, workArea.width)
         XCTAssertEqual(try XCTUnwrap(fixture.niriNode(first)).constraints.minSize.height, 100)
         XCTAssertNil(fixture.dwindle.tile(containing: first, in: fixture.source))
@@ -632,7 +632,7 @@ final class CrossDisplayDragTests: XCTestCase {
         XCTAssertEqual(drop.placement, .workspace)
         XCTAssertEqual(
             drop.previewFrame,
-            fixture.controller.niriInteractionGeometry(for: fixture.monitors[1]).workingFrame
+            fixture.controller.shownNiriGeometry(on: fixture.monitors[1]).workingFrame
         )
         try fixture.drop(second, to: point)
 
@@ -815,7 +815,7 @@ final class CrossDisplayDragTests: XCTestCase {
         XCTAssertEqual(fixture.niri.states[fixture.source]?.layoutHistory.undoSnapshots.count, 1)
         XCTAssertEqual(fixture.handler.state.nativeTitleBarDrag?.phase, .awaitingCorrection)
         fixture.layout()
-        let area = fixture.controller.insetWorkingFrame(for: fixture.monitors[1])
+        let area = fixture.controller.shownWorkingFrame(on: fixture.monitors[1])
         let frame = DwindleGapCalculator.applyGaps(
             nodeRect: WindowMoveGeometry.targetFrame(in: area, direction: .right),
             tilingArea: area, settings: fixture.dwindle.settings

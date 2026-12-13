@@ -129,7 +129,7 @@ final class NiriHiddenVisibilityIntegrationTests: XCTestCase {
         controller.workspaceManager.setAppHidden(true, pid: hiddenToken.pid, source: .ax)
         var expectedState = controller.workspaceManager.niriViewportState(for: workspaceId)
         expectedState.selectedNodeId = targetNode.id
-        let workingFrame = controller.insetWorkingFrame(for: monitor)
+        let workingFrame = controller.shownWorkingFrame(on: monitor)
         let gap = controller.innerGap(for: monitor)
         let orientation = controller.settings.monitors.effectiveOrientation(for: monitor)
         controller.workspaceManager.withEngineMutationScope {

@@ -131,7 +131,7 @@ final class TrackpadWindowGestureTests: XCTestCase {
             return engine.calculateLayout(
                 state: controller.workspaceManager.niriViewportState(for: workspaceId),
                 workspaceId: workspaceId,
-                monitorFrame: controller.insetWorkingFrame(for: monitor),
+                monitorFrame: controller.shownWorkingFrame(on: monitor),
                 gaps: (horizontal: gap, vertical: gap),
                 orientation: .horizontal
             )
@@ -835,7 +835,7 @@ final class TrackpadWindowGestureTests: XCTestCase {
         let first = CGRect(x: frame.minX, y: frame.minY, width: width, height: frame.height)
         let second = first.offsetBy(dx: width, dy: 0)
         XCTAssertEqual(controller.innerGap(for: fixture.monitor), 0)
-        XCTAssertEqual(controller.insetWorkingFrame(for: fixture.monitor), frame)
+        XCTAssertEqual(controller.shownWorkingFrame(on: fixture.monitor), frame)
         XCTAssertEqual(fixture.frames(), [fixture.first.token: first, fixture.second.token: second])
         controller.settings.gestures.windowMoveSensitivity = GestureSettings.windowGestureSensitivityRange.upperBound
         var gesture = fixture.driver(at: first.center)
@@ -971,7 +971,7 @@ final class TrackpadWindowGestureTests: XCTestCase {
             }
             tokens.append(token)
         }
-        let screen = controller.insetWorkingFrame(for: monitor)
+        let screen = controller.shownWorkingFrame(on: monitor)
         _ = engine.calculateLayout(for: workspaceId, screen: screen)
         engine.cancelAnimations(in: workspaceId)
         let firstFrame = try XCTUnwrap(engine.presentedFrame(for: tokens[0], in: workspaceId, at: 0))

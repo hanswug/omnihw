@@ -40,7 +40,7 @@ final class ConfigScriptListDetailsTests: XCTestCase {
         XCTAssertTrue(manager.setScratchpadMembership(floating, to: slot))
         let tabbed = try XCTUnwrap(base.node(3, in: one).flatMap(base.engine.column(of:)))
         let display = displays[0]
-        let area = controller.niriInteractionGeometry(for: display, scale: display.backingScale).workingFrame
+        let area = controller.shownNiriGeometry(on: display, scale: display.backingScale).workingFrame
         manager.withEngineMutationScope(in: one) {
             XCTAssertTrue(base.engine.setColumnDisplay(
                 .tabbed, for: tabbed, in: one, motion: .disabled, orientation: .horizontal

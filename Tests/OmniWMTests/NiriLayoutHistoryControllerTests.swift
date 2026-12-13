@@ -43,7 +43,7 @@ final class NiriLayoutHistoryControllerTests: XCTestCase {
                 windowNode: window(0),
                 monitor: monitor,
                 orientation: .horizontal,
-                workingFrame: controller.niriWorkingFrame(for: monitor),
+                workingFrame: controller.shownNiriWorkingFrame(on: monitor),
                 gaps: controller.innerGap(for: monitor)
             ).predictedFrames(state: state, at: time)
             return frames.filter { token, _ in !window(tokens.firstIndex(of: token)!).isHiddenInTabbedMode }
@@ -284,7 +284,7 @@ final class NiriLayoutHistoryControllerTests: XCTestCase {
             windowNode: fixture.window(0),
             monitor: fixture.monitor,
             orientation: .horizontal,
-            workingFrame: fixture.controller.niriWorkingFrame(for: fixture.monitor),
+            workingFrame: fixture.controller.shownNiriWorkingFrame(on: fixture.monitor),
             gaps: fixture.controller.innerGap(for: fixture.monitor)
         )
 

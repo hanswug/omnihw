@@ -315,7 +315,7 @@ extension ShellRoomLayoutTests {
         _ monitor: Monitor,
         orientation: Monitor.Orientation
     ) throws -> CGRect {
-        let geometry = controller.niriInteractionGeometry(for: monitor, scale: monitor.backingScale)
+        let geometry = controller.shownNiriGeometry(on: monitor, scale: monitor.backingScale)
         var state = ViewportState()
         state.jumpOffset(to: -geometry.innerGap)
         let frames = engine.calculateLayout(

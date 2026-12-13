@@ -44,7 +44,7 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
         }
 
         var primarySides: ClosedRange<CGFloat> {
-            let frame = controller.insetWorkingFrame(for: monitor)
+            let frame = controller.shownWorkingFrame(on: monitor)
             let gap = controller.innerGap(for: monitor)
             return orientation == .horizontal
                 ? (frame.minX + gap) ... (frame.maxX - gap)
@@ -66,7 +66,7 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
             _ = engine.calculateLayoutWithVisibility(
                 state: controller.workspaceManager.niriViewportState(for: workspaceId),
                 workspaceId: workspaceId,
-                monitorFrame: controller.insetWorkingFrame(for: monitor),
+                monitorFrame: controller.shownWorkingFrame(on: monitor),
                 gaps: (horizontal: gap, vertical: gap),
                 orientation: orientation
             )
@@ -77,7 +77,7 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
             _ = engine.calculateLayoutWithVisibility(
                 state: controller.workspaceManager.niriViewportState(for: workspaceId),
                 workspaceId: workspaceId,
-                monitorFrame: controller.insetWorkingFrame(for: monitor),
+                monitorFrame: controller.shownWorkingFrame(on: monitor),
                 gaps: (horizontal: gap, vertical: gap),
                 orientation: orientation,
                 animationTime: time
@@ -133,7 +133,7 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
         }
 
         var screenSides: (left: CGFloat, right: CGFloat) {
-            let frame = controller.insetWorkingFrame(for: monitor)
+            let frame = controller.shownWorkingFrame(on: monitor)
             let gap = controller.innerGap(for: monitor)
             return (frame.minX + gap, frame.maxX - gap)
         }
@@ -1430,7 +1430,7 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
         let expectedSpecs = fixture.engine.presetContainerPrimarySpans.map {
             NiriSizeChange($0).primarySpanSpec(
                 currentPixels: column.settledHeight,
-                axisSpan: fixture.controller.insetWorkingFrame(for: fixture.monitor).height,
+                axisSpan: fixture.controller.shownWorkingFrame(on: fixture.monitor).height,
                 gaps: fixture.controller.innerGap(for: fixture.monitor)
             )
         }
@@ -1559,7 +1559,7 @@ final class FusionDoubleClickTests: NiriInteractionTestCase {
     private func centredRowSides(
         _ fixture: Fixture
     ) -> (left: CGFloat, right: CGFloat, leftPeek: CGFloat, rightPeek: CGFloat, peek: CGFloat) {
-        let frame = fixture.controller.niriWorkingFrame(for: fixture.monitor)
+        let frame = fixture.controller.shownNiriWorkingFrame(on: fixture.monitor)
         let display = fixture.monitor.frame
         let gap = fixture.controller.innerGap(for: fixture.monitor)
         let peek = fixture.engine.edgePeekSpans(in: fixture.workspaceId)?.trailing ?? 0

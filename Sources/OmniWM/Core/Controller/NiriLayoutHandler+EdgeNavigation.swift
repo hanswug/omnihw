@@ -27,7 +27,7 @@ extension NiriLayoutHandler {
         ) + step
         guard columns.indices.contains(targetIndex) else { return false }
 
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.niriInteractionGeometry(for: workspaceId, on: monitor)
         let context = NiriInteractionContext(
             workspaceId: workspaceId, motion: controller.motionPolicy.snapshot(),
             workingFrame: geometry.workingFrame, gaps: geometry.innerGap,

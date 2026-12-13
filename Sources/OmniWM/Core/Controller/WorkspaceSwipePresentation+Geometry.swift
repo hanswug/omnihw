@@ -156,7 +156,8 @@ extension WMController {
         let cachedFrame = Self.cachedSwipeLayoutFrame(
             &cachedMonitorLayout, monitor: monitor, scale: scale, revision: revision
         )
-        let layoutFrame = cachedFrame ?? layoutFrames(for: monitor, scale: scale).fullscreenLayoutFrame
+        let layoutFrame = cachedFrame ?? layoutFrames(for: monitor, scale: scale, source: .display)
+            .fullscreenLayoutFrame
         let visibleFrame = monitor.visibleFrame
         let slideFrame = visibleFrame.intersection(layoutFrame)
         return slideFrame.isEmpty ? visibleFrame : slideFrame
@@ -167,7 +168,8 @@ extension WMController {
     ) -> CGRect? {
         switch layout {
         case let .some(layout):
-            guard layout.key.scale == scale, layout.key.revision == revision, layout.key.monitor == monitor
+            guard layout.key.scale == scale, layout.key.revision == revision, layout.key.monitor == monitor,
+                  layout.key.source == .display
             else { return nil }
             return layout.value.fullscreenLayoutFrame
         case .none:

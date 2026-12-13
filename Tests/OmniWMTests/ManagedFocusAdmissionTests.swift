@@ -701,7 +701,7 @@ final class ManagedFocusAdmissionTests: XCTestCase {
         fixture.controller.niriLayoutHandler.enableNiriLayout()
         let engine = try XCTUnwrap(fixture.controller.niriEngine)
         let monitor = try XCTUnwrap(fixture.controller.workspaceManager.monitor(for: fixture.workspaceId))
-        let geometry = fixture.controller.niriInteractionGeometry(for: monitor)
+        let geometry = fixture.controller.shownNiriGeometry(on: monitor)
         fixture.controller.workspaceManager.withEngineMutationScope {
             let node = engine.addWindow(
                 token: fixture.parent,

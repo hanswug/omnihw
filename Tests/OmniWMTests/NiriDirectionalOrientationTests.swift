@@ -821,7 +821,7 @@ extension NiriDirectionalOrientationTests {
             onMonitor: sourceMonitor.id
         )
 
-        let workingFrame = controller.insetWorkingFrame(for: sourceMonitor)
+        let workingFrame = controller.shownWorkingFrame(on: sourceMonitor)
         let gap = controller.innerGap(for: sourceMonitor)
         _ = engine.calculateCombinedLayoutUsingPools(
             in: workspaceId,
@@ -866,7 +866,7 @@ extension NiriDirectionalOrientationTests {
             vertical: gap
         )
         let area = WorkingAreaContext(
-            workingFrame: fixture.controller.insetWorkingFrame(for: fixture.sourceMonitor),
+            workingFrame: fixture.controller.shownWorkingFrame(on: fixture.sourceMonitor),
             fullscreenLayoutFrame: fixture.controller.fullscreenLayoutFrame(for: fixture.sourceMonitor),
             viewFrame: fixture.sourceMonitor.frame,
             scale: 2
@@ -992,7 +992,7 @@ extension NiriDirectionalOrientationTests {
     }
 
     private func frames(for fixture: Fixture) -> [WindowToken: CGRect] {
-        let workingFrame = fixture.controller.insetWorkingFrame(for: fixture.monitor)
+        let workingFrame = fixture.controller.shownWorkingFrame(on: fixture.monitor)
         let gap = fixture.controller.innerGap(for: fixture.monitor)
         return fixture.engine.calculateLayout(
             state: fixture.controller.workspaceManager.niriViewportState(for: fixture.workspaceId),

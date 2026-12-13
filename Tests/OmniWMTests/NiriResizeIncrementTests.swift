@@ -256,7 +256,7 @@ final class NiriResizeIncrementTests: XCTestCase {
         )
         return Fixture(
             controller: controller, column: column, window: window,
-            secondarySpan: controller.niriWorkingFrame(for: monitor).height - controller.innerGap(for: monitor)
+            secondarySpan: controller.shownNiriWorkingFrame(on: monitor).height - controller.innerGap(for: monitor)
         )
     }
 }

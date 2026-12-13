@@ -121,7 +121,7 @@ final class NiriEdgeGapsTests: XCTestCase {
         try layout(workspaceId, controller: controller, tokens: tokens)
         let engine = try XCTUnwrap(controller.niriEngine)
         let node = try XCTUnwrap(engine.findNode(for: tokens[0], in: workspaceId))
-        let geometry = controller.niriInteractionGeometry(for: makeMonitor())
+        let geometry = controller.shownNiriGeometry(on: makeMonitor())
 
         XCTAssertTrue(engine.interactiveResizeBegin(
             windowId: node.id,
@@ -158,10 +158,10 @@ final class NiriEdgeGapsTests: XCTestCase {
         let monitor = makeMonitor()
 
         XCTAssertEqual(
-            controller.niriInteractionGeometry(for: monitor, scale: 2).workingFrame,
+            controller.shownNiriGeometry(on: monitor, scale: 2).workingFrame,
             workingFrame.insetBy(dx: -10, dy: -10)
         )
-        XCTAssertEqual(controller.insetWorkingFrame(for: monitor), workingFrame)
+        XCTAssertEqual(controller.shownWorkingFrame(on: monitor), workingFrame)
     }
 
     func testEdgeGapsDefaultsToEnabledWhenKeyIsMissingAndRoundTrips() throws {

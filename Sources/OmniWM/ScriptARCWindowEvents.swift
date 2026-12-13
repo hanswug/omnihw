@@ -401,7 +401,10 @@ extension ScriptARCFixture {
         let window = engine.findNode(for: otherWindow, in: workspace)!
         let column = engine.column(of: window)!
         let context = NiriInteractionContext(
-            workspaceId: workspace, motion: .disabled, workingFrame: controller.niriWorkingFrame(for: monitor),
+            workspaceId: workspace, motion: .disabled, workingFrame: controller.niriWorkingFrame(
+                for: workspace,
+                on: monitor
+            ),
             gaps: controller.innerGap(for: monitor), orientation: .horizontal
         )
         manager.withEngineMutationScope(in: workspace) {

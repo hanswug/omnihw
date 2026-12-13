@@ -86,7 +86,7 @@ extension MouseEventHandler {
         monitor: Monitor
     ) {
         guard let controller else { return }
-        let geometry = controller.niriInteractionGeometry(for: monitor)
+        let geometry = controller.niriInteractionGeometry(for: wsId, on: monitor)
         let step = ticks > 0 ? 1 : -1
         let motion = controller.motionPolicy.snapshot()
         let orientation = resolvedNiriOrientation(

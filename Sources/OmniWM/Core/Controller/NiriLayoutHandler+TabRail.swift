@@ -330,7 +330,7 @@ extension NiriLayoutHandler {
         controller.workspaceManager.withEngineMutationScope {
             if let monitor = controller.workspaceManager.monitor(for: workspaceId) {
                 let gap = controller.innerGap(for: monitor)
-                let workingFrame = controller.niriWorkingFrame(for: monitor)
+                let workingFrame = controller.niriWorkingFrame(for: workspaceId, on: monitor)
                 engine.ensureSelectionVisible(
                     node: target,
                     context: .init(

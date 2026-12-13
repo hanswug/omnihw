@@ -169,7 +169,7 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
     private func availableWidth(_ fixture: Fixture) -> CGFloat {
         let gap = fixture.controller.innerGap(for: fixture.leftMonitor)
         let count = CGFloat(fixture.engine.columns(in: fixture.leftWorkspaceId).count)
-        return fixture.controller.insetWorkingFrame(for: fixture.leftMonitor).width - (count + 1) * gap
+        return fixture.controller.shownWorkingFrame(on: fixture.leftMonitor).width - (count + 1) * gap
     }
 
     private func resizeFirstColumnByHand(to width: CGFloat, fixture: Fixture) {
@@ -187,7 +187,7 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
             _ = fixture.engine.calculateLayoutWithVisibility(
                 state: fixture.controller.workspaceManager.niriViewportState(for: fixture.leftWorkspaceId),
                 workspaceId: fixture.leftWorkspaceId,
-                monitorFrame: fixture.controller.insetWorkingFrame(for: fixture.leftMonitor),
+                monitorFrame: fixture.controller.shownWorkingFrame(on: fixture.leftMonitor),
                 gaps: (horizontal: gap, vertical: gap),
                 orientation: .horizontal
             )

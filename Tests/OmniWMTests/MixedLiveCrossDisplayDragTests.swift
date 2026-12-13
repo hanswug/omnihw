@@ -395,7 +395,7 @@ extension CrossDisplayDragTests {
             let fixture = try makeMixedLiveCrossDisplayFixture(
                 sourceNiri: sourceNiri, orientation: .vertical, emptyTarget: true
             )
-            let point = fixture.controller.insetWorkingFrame(for: fixture.base.monitors[1]).center
+            let point = fixture.controller.shownWorkingFrame(on: fixture.base.monitors[1]).center
             let start = try fixture.begin()
             fixture.move(to: point, from: start)
             fixture.assertGroups([[fixture.tokens[0]]], index: 0)
@@ -443,7 +443,7 @@ extension CrossDisplayDragTests {
         }
         fixture.completeLayout()
         let start = try fixture.begin()
-        let point = fixture.controller.insetWorkingFrame(for: fixture.base.monitors[1]).center
+        let point = fixture.controller.shownWorkingFrame(on: fixture.base.monitors[1]).center
         let sequence = fixture.manager.worldSeq
         fixture.common.report(start.frame.offsetBy(dx: point.x - start.press.x, dy: point.y - start.press.y))
         fixture.handler.dispatchMouseDragged(at: point)

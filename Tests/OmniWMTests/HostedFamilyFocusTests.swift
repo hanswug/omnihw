@@ -21,7 +21,7 @@ final class HostedFamilyFocusTests: XCTestCase {
                     tokens: [parent.token], sourceWorkspaceIds: [parent.token: fixture.source],
                     destinationWorkspaceId: fixture.destination,
                     geometry: NiriSizingGeometry(
-                        workingFrame: fixture.controller.niriWorkingFrame(for: monitor),
+                        workingFrame: fixture.controller.shownNiriWorkingFrame(on: monitor),
                         gaps: fixture.controller.innerGap(for: monitor), orientation: monitor.autoOrientation
                     ), nativeFocusToken: utility.token
                 )

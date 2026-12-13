@@ -77,7 +77,7 @@ extension MouseEventHandler {
         movesGroup: Bool
     ) -> (placement: CrossDisplayDrop.Placement, previewFrame: CGRect)? {
         guard let controller, let engine = controller.niriEngine else { return nil }
-        let workingFrame = controller.niriInteractionGeometry(for: monitor).workingFrame
+        let workingFrame = controller.niriInteractionGeometry(for: workspaceId, on: monitor).workingFrame
         guard workingFrame.contains(point) else { return nil }
         guard let hit = engine.hitTestMoveTarget(
                   point: point,
@@ -108,7 +108,7 @@ extension MouseEventHandler {
         monitor: Monitor
     ) -> (placement: CrossDisplayDrop.Placement, previewFrame: CGRect)? {
         guard let controller, let engine = controller.dwindleEngine else { return nil }
-        let workingFrame = controller.insetWorkingFrame(for: monitor)
+        let workingFrame = controller.insetWorkingFrame(for: workspaceId, on: monitor)
         let visible = engine.visibleTiles(in: workspaceId)
         guard workingFrame.contains(point), !visible.fullscreen else { return nil }
         if visible.any, let direction = engine.workspaceEdgeDirection(at: point, in: workingFrame, from: nil) {

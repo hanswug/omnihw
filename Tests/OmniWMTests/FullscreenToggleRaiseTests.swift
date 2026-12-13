@@ -80,7 +80,7 @@ final class FullscreenToggleRaiseTests: XCTestCase {
             let sourceNode = try XCTUnwrap(engine.findNode(for: source, in: fixture.workspaceId))
             let targetNode = try XCTUnwrap(engine.findNode(for: target, in: fixture.workspaceId))
             XCTAssertTrue(sourceNode.isFullscreen)
-            let viewport = controller.niriWorkingFrame(for: monitor)
+            let viewport = controller.shownNiriWorkingFrame(on: monitor)
             XCTAssertTrue(try XCTUnwrap(sourceNode.renderedFrame).intersects(viewport))
             let targetFrame = try XCTUnwrap(targetNode.renderedFrame)
             XCTAssertEqual(targetFrame.intersects(viewport), direction == .right)

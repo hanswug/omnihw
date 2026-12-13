@@ -65,7 +65,7 @@ private final class LayoutChangedAudit {
         controller.enableNiriLayout()
         guard let engine = controller.niriEngine else { throw ScriptARCError("Missing layout event fixture engine") }
         self.engine = engine
-        workingWidth = controller.niriInteractionGeometry(for: monitor).workingFrame.width
+        workingWidth = controller.niriInteractionGeometry(for: workspace, on: monitor).workingFrame.width
         seedColumns(tabbed: tabbed)
         controller.hasStartedServices = true
         reconciler.controller = controller

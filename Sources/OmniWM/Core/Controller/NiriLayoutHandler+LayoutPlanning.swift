@@ -100,7 +100,7 @@ extension NiriLayoutHandler {
                 refreshInput.monitor.fullscreenLayoutFrame,
                 workingFrame: refreshInput.monitor.workingFrame,
                 roomGapLimits: refreshInput.monitor.roomGapLimits,
-                monitor: monitor,
+                area: (wsId, monitor),
                 gap: gap
             ),
             displayRefreshRate: controller.layoutRefreshController.layoutState

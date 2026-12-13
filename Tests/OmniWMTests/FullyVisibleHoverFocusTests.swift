@@ -214,7 +214,7 @@ final class FullyVisibleHoverFocusTests: XCTestCase {
                             ),
                             for: fixture.monitor
                         )
-                        let workingFrame = controller.niriWorkingFrame(for: fixture.monitor)
+                        let workingFrame = controller.shownNiriWorkingFrame(on: fixture.monitor)
                         let span = orientation == .horizontal ? workingFrame.width : workingFrame.height
                         for column in engine.columns(in: fixture.workspaceId) {
                             column.width = .fixed(span * fraction)
@@ -270,7 +270,7 @@ final class FullyVisibleHoverFocusTests: XCTestCase {
                         )
                         added.append(previous)
                     }
-                    let workingFrame = controller.niriWorkingFrame(for: fixture.monitor)
+                    let workingFrame = controller.shownNiriWorkingFrame(on: fixture.monitor)
                     let gap = controller.innerGap(for: fixture.monitor)
                     let span = orientation == .horizontal ? workingFrame.width : workingFrame.height
                     let halfSpan = (span - 3 * gap) / 2

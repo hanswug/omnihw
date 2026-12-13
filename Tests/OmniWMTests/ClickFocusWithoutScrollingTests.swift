@@ -45,7 +45,7 @@ final class ClickFocusWithoutScrollingTests: XCTestCase {
                 at: index, containers: columns, gap: controller.innerGap(for: monitor), sizeKeyPath: \.cachedWidth
             )
             let origin = try viewOrigin(of: state)
-            let visibleWidth = controller.niriWorkingFrame(for: monitor).width
+            let visibleWidth = controller.shownNiriWorkingFrame(on: monitor).width
             return start >= origin && start + columns[index].cachedWidth <= origin + visibleWidth
         }
 

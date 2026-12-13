@@ -66,7 +66,7 @@ extension WorkspaceNavigationHandler {
             from: sourceFrame,
             candidates: candidates,
             direction: direction,
-            targetFrame: controller.insetWorkingFrame(for: target)
+            targetFrame: controller.insetWorkingFrame(for: targetWorkspace.id, on: target)
         ) else { return false }
         _ = controller.workspaceManager.rememberFocus(chosen, in: targetWorkspace.id)
         return switchToMonitor(target.id, fromMonitor: currentMonitorId)

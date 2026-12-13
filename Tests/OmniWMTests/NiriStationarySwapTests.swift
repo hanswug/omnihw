@@ -184,7 +184,7 @@ final class NiriStationarySwapTests: XCTestCase {
         controller.niriLayoutHandler.enableNiriLayout()
         let engine = try XCTUnwrap(controller.niriEngine)
         engine.animationClock = AnimationClock(time: CACurrentMediaTime())
-        let working = controller.niriWorkingFrame(for: monitor)
+        let working = controller.shownNiriWorkingFrame(on: monitor)
         let span = orientation == .horizontal ? working.width : working.height
         let pid: pid_t = 95_201
         let tokens = (0 ..< 4).map { WindowToken(pid: pid, windowId: Int(pid) + $0) }

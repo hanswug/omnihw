@@ -145,7 +145,7 @@ struct NiriWorkspaceScrollFixture {
     }
 
     private var viewportSpan: CGFloat {
-        controller.niriWorkingFrame(for: monitor).width
+        controller.shownNiriWorkingFrame(on: monitor).width
     }
 
     var noncenteredOffset: CGFloat {

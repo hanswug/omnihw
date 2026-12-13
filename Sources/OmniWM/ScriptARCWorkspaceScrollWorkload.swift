@@ -65,7 +65,7 @@ private struct ScriptARCScrollWorkspace {
         Self.reconcile(controller, workspace: workspace.id)
         initial = manager.niriViewportState(for: workspace.id)
 
-        let working = controller.niriInteractionGeometry(for: monitor, scale: scale)
+        let working = controller.niriInteractionGeometry(for: workspace.id, on: monitor, scale: scale)
         offset = initial.viewOffset + (kind == .clamped
             ? working.workingFrame.width * CGFloat(containers.count) : working.innerGap)
         expectedOffset = kind == .clamped

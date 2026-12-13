@@ -64,7 +64,7 @@ extension WorkspaceNavigationHandler {
         }
 
         let movedTokens = column.windowNodes.map(\.token)
-        let targetWorkingFrame = controller.niriWorkingFrame(for: targetMonitor)
+        let targetWorkingFrame = controller.niriWorkingFrame(for: targetWorkspaceId, on: targetMonitor)
         let gaps = controller.innerGap(for: targetMonitor)
         let motion = controller.motionPolicy.snapshot()
         let orientation = controller.settings.monitors.effectiveOrientation(for: targetMonitor)
