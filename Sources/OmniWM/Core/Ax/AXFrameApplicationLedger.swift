@@ -253,7 +253,8 @@ extension AXFrameApplicationLedger {
                 parentTraceRequestId: parentTraceRequestId
             ),
             cachedState: appliedFrameStates.prepareTarget(target),
-            pendingWrite: pendingFrameWrites[target.windowId]
+            pendingWrite: pendingFrameWrites[target.windowId],
+            lastWriteFailed: recentFrameWriteFailures[target.windowId] != nil
         )
         let shouldForceApply = forceApplyWindowIds.remove(target.windowId) != nil
         if !shouldForceApply, let decision = cachedEnqueueDecision(preparation) {

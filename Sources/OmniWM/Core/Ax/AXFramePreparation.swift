@@ -21,17 +21,20 @@ struct AXFramePreparation {
     let components: AXFrameComponents
     let verify: Bool
     let traceRequestId: UInt64
+    let currentFrameHint: CGRect?
 
     init(
         target: AXFrameApplicationTarget,
         options: Options,
         cachedState: AXAppliedFrameState?,
-        pendingWrite: AXPendingFrameWrite?
+        pendingWrite: AXPendingFrameWrite?,
+        lastWriteFailed: Bool
     ) {
         self.target = target
         self.options = options
         self.cachedState = cachedState
         self.pendingWrite = pendingWrite
+        currentFrameHint = pendingWrite == nil && !lastWriteFailed ? cachedState?.frame : nil
         traceRequestId = options.traceOrigin.effectId != 0 || options.parentTraceRequestId != 0
             ? FrameEffectTraceContext.makeRequestTraceId(parentTraceId: options.parentTraceRequestId)
             : 0
@@ -119,7 +122,7 @@ struct AXFramePreparation {
             windowId: target.windowId,
             expectedWindow: target.expectedWindow,
             frame: target.frame,
-            currentFrameHint: cachedState?.frame,
+            currentFrameHint: currentFrameHint,
             components: components,
             verify: verify,
             traceRequestId: traceRequestId

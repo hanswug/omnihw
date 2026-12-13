@@ -33,7 +33,7 @@ final class AXFrameObserverRegistrationTests: XCTestCase {
         }
         let replacementRequest = try XCTUnwrap(replacement.request)
         XCTAssertNotEqual(replacementRequest.requestId, firstRequest.requestId)
-        XCTAssertEqual(replacementRequest.currentFrameHint, updatedHint)
+        XCTAssertNil(replacementRequest.currentFrameHint)
         XCTAssertTrue(replacement.deliveries.isEmpty)
         XCTAssertTrue(deliveries.isEmpty)
         let cancelled = ledger.cancelFrameJob(windowId: window.windowId)
