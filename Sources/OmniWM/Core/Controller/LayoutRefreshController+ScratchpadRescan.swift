@@ -36,22 +36,7 @@ extension LayoutRefreshController {
             )
             switch observation?.evidence {
             case .visibleFrame:
-                if pendingRevealTransaction(for: entry.windowId)?.token == entry.token,
-                   let visibleFrame = observation?.visibleFrame
-                {
-                    finalizePendingRevealTransactionSuccess(
-                        forWindowId: entry.windowId,
-                        confirmedFrame: visibleFrame
-                    )
-                } else {
-                    if controller.axManager.pendingParkWindowIds.contains(entry.windowId) {
-                        seenKeys.insert(entry.token)
-                        continue
-                    }
-                    cancelPendingScratchpadReveal(for: entry.token)
-                    controller.workspaceManager.setHiddenState(nil, for: entry.token)
-                    controller.axManager.unsuppressFrameWrites([(entry.pid, entry.windowId)])
-                }
+                adoptVisibleHiddenScratchpad(entry, visibleFrame: observation?.visibleFrame)
                 seenKeys.insert(entry.token)
             case .windowServer,
                  .pinnedAX:
@@ -60,6 +45,40 @@ extension LayoutRefreshController {
                 break
             }
         }
+    }
+
+    private func adoptVisibleHiddenScratchpad(_ entry: WindowState, visibleFrame: CGRect?) {
+        guard let controller else { return }
+        if pendingRevealTransaction(for: entry.windowId)?.token == entry.token, let visibleFrame {
+            finalizePendingRevealTransactionSuccess(forWindowId: entry.windowId, confirmedFrame: visibleFrame)
+            return
+        }
+        if controller.axManager.pendingParkWindowIds.contains(entry.windowId) { return }
+        if let visibleFrame, wasRelocatedOffRemovedDisplay(entry) {
+            let monitor = controller.workspaceManager.monitor(for: entry.workspaceId)
+                ?? controller.workspaceManager.monitors.first
+            if let monitor {
+                controller.parkScratchpadWindow(
+                    entry,
+                    monitor: monitor,
+                    captureGeometry: false,
+                    admission: ScratchpadParkAdmission(observedFrame: visibleFrame)
+                )
+            }
+            return
+        }
+        cancelPendingScratchpadReveal(for: entry.token)
+        controller.workspaceManager.setHiddenState(nil, for: entry.token)
+        controller.axManager.unsuppressFrameWrites([(entry.pid, entry.windowId)])
+    }
+
+    private func wasRelocatedOffRemovedDisplay(_ entry: WindowState) -> Bool {
+        guard let controller,
+              let referenceMonitorId = controller.workspaceManager.hiddenState(for: entry.token)?.referenceMonitorId
+        else {
+            return false
+        }
+        return controller.workspaceManager.monitor(byId: referenceMonitorId) == nil
     }
 
     private func scratchpadRescanObservation(
