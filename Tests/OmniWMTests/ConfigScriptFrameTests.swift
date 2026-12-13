@@ -112,7 +112,8 @@ final class ConfigScriptFrameTests: XCTestCase {
         try await fixture.focus(1, on: "1")
         let display = displays[0]
         let working = displays.enumerated().map { index, monitor in
-            let frame = base.controller.layoutFrames(for: monitor, scale: monitor.backingScale).workingFrame
+            let frame = base.controller.layoutFrames(for: monitor, scale: monitor.backingScale, source: .display)
+                .workingFrame
             XCTAssertGreaterThan(frame.minX, monitor.visibleFrame.minX)
             XCTAssertLessThan(frame.maxY, monitor.visibleFrame.maxY)
             return rect("ctx.monitors[\(index + 1)].workingFrame", frame)
@@ -406,7 +407,8 @@ final class ConfigScriptFrameTests: XCTestCase {
         let manager = base.manager
         base.add([1, 2], to: base.workspace("2"))
         let display = displays[1]
-        let area = base.controller.layoutFrames(for: display, scale: display.backingScale).workingFrame
+        let area = base.controller.layoutFrames(for: display, scale: display.backingScale, source: .display)
+            .workingFrame
         float(1, at: CGRect(origin: area.origin, size: start.size), in: fixture)
         try await fixture.focus(1, on: "2")
         try await fixture.load([
@@ -438,14 +440,15 @@ final class ConfigScriptFrameTests: XCTestCase {
         let controller = base.controller
         let gaps = controller.settings.gaps
         gaps.outerGapLeft += gaps.size
-        let inset = controller.layoutFrames(for: display, scale: display.backingScale).workingFrame
+        let inset = controller.layoutFrames(for: display, scale: display.backingScale, source: .display).workingFrame
         XCTAssertGreaterThan(inset.minX, area.minX)
         try await fixture.press(cells[0].0)
         XCTAssertEqual(lastFrame(), CGRect(
             origin: inset.origin, size: CGSize(width: inset.width / 2, height: inset.height)
         ))
         XCTAssertTrue(controller.toggleWorkspaceBarVisibility())
-        let unreserved = controller.layoutFrames(for: display, scale: display.backingScale).workingFrame
+        let unreserved = controller.layoutFrames(for: display, scale: display.backingScale, source: .display)
+            .workingFrame
         XCTAssertGreaterThan(unreserved.maxY, inset.maxY)
         try await fixture.press(cells[0].0)
         XCTAssertEqual(lastFrame(), CGRect(

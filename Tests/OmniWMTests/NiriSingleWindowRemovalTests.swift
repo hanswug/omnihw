@@ -27,8 +27,8 @@ final class NiriSingleWindowRemovalTests: XCTestCase {
         )
 
         let monitor = try XCTUnwrap(controller.workspaceManager.monitor(for: workspaceId))
-        let fullscreenFrame = controller.fullscreenLayoutFrame(for: monitor)
-        let fillFrame = controller.borderSafeFillFrame(for: monitor)
+        let fullscreenFrame = controller.shownFrames(on: monitor).fullscreenLayoutFrame
+        let fillFrame = controller.shownFrames(on: monitor).borderSafeFillFrame
         let halfWidth = fullscreenFrame.width / 2
         let oldFirstFrame = CGRect(
             x: fullscreenFrame.minX - halfWidth,

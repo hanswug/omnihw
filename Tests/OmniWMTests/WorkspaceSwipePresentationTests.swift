@@ -81,7 +81,7 @@ final class WorkspaceSwipePresentationTests: XCTestCase {
         let (controller, swipe, monitor, _) = try fixture()
         controller.settings.gaps.outerGapLeft = Double(monitor.visibleFrame.width)
         controller.settings.gaps.fullscreenUsesOuterGaps = true
-        let crop = monitor.visibleFrame.intersection(controller.fullscreenLayoutFrame(for: monitor))
+        let crop = monitor.visibleFrame.intersection(controller.shownFrames(on: monitor).fullscreenLayoutFrame)
         XCTAssertTrue(crop.isEmpty)
 
         XCTAssertEqual(swipe.makePreparation(monitorId: monitor.id)?.frame, monitor.visibleFrame)

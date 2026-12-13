@@ -79,7 +79,7 @@ extension WMController {
         ) else {
             return offsetFrame
         }
-        let workingFrame = layoutFrames(for: monitor, scale: backingScaleFactor(for: monitor)).workingFrame
+        let workingFrame = insetWorkingFrame(for: entry.workspaceId, on: monitor)
         var placed = FloatingFrameGeometry.clamped(offsetFrame, in: workingFrame)
         placed.origin.y = min(placed.origin.y, workingFrame.maxY - placed.height)
         return placed

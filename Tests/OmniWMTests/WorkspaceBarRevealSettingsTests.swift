@@ -73,12 +73,15 @@ final class WorkspaceBarRevealSettingsTests: XCTestCase {
             XCTAssertEqual(WorkspaceBarGeometry.resolve(
                 monitor: monitor, resolved: settings.workspaceBar.resolved(for: monitor), isVisible: true
             ).reservedInsets, .zero)
-            let before = controller.layoutFrames(for: monitor, scale: 1)
+            let before = controller.layoutFrames(for: monitor, scale: 1, source: .display)
             controller.setWorkspaceBarRevealHeld(true)
             XCTAssertTrue(controller.isWorkspaceBarVisible(on: monitor))
             XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor), .zero)
-            XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 1).workingFrame, before.workingFrame)
-            XCTAssertEqual(controller.fullscreenLayoutFrame(for: monitor), monitor.visibleFrame)
+            XCTAssertEqual(
+                controller.layoutFrames(for: monitor, scale: 1, source: .display).workingFrame,
+                before.workingFrame
+            )
+            XCTAssertEqual(controller.shownFrames(on: monitor).fullscreenLayoutFrame, monitor.visibleFrame)
             controller.setWorkspaceBarRevealHeld(false)
         }
         settings.workspaceBar.update(MonitorBarSettings(monitorName: monitor.name, autoHide: false), for: monitor)
@@ -201,18 +204,18 @@ final class WorkspaceBarRevealSettingsTests: XCTestCase {
             let reservedWorking = entry.reservedFullscreen.insetBy(dx: workingInset, dy: workingInset)
             XCTAssertFalse(controller.isWorkspaceBarVisible(on: monitor))
             XCTAssertEqual(controller.shownWorkingFrame(on: monitor), overlayWorking)
-            XCTAssertEqual(controller.fullscreenLayoutFrame(for: monitor), entry.overlayFullscreen)
+            XCTAssertEqual(controller.shownFrames(on: monitor).fullscreenLayoutFrame, entry.overlayFullscreen)
             controller.setWorkspaceBarRevealHeld(true)
             XCTAssertTrue(controller.isWorkspaceBarVisible(on: monitor))
             XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor), .zero)
             XCTAssertEqual(controller.shownWorkingFrame(on: monitor), overlayWorking)
-            XCTAssertEqual(controller.fullscreenLayoutFrame(for: monitor), entry.overlayFullscreen)
+            XCTAssertEqual(controller.shownFrames(on: monitor).fullscreenLayoutFrame, entry.overlayFullscreen)
             settings.workspaceBar.autoHide = false
             controller.setWorkspaceBarRevealHeld(false)
             XCTAssertTrue(controller.isWorkspaceBarVisible(on: monitor))
             XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor), Struts(top: 24))
             XCTAssertEqual(controller.shownWorkingFrame(on: monitor), reservedWorking)
-            XCTAssertEqual(controller.fullscreenLayoutFrame(for: monitor), entry.reservedFullscreen)
+            XCTAssertEqual(controller.shownFrames(on: monitor).fullscreenLayoutFrame, entry.reservedFullscreen)
             settings.workspaceBar.revealModifier = .off
             XCTAssertTrue(controller.isWorkspaceBarVisible(on: monitor))
             XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor), Struts(top: 24))

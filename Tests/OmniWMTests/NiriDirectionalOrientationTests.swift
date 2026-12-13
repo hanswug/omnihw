@@ -833,7 +833,7 @@ extension NiriDirectionalOrientationTests {
             state: controller.workspaceManager.niriViewportState(for: workspaceId),
             workingArea: WorkingAreaContext(
                 workingFrame: workingFrame,
-                fullscreenLayoutFrame: controller.fullscreenLayoutFrame(for: sourceMonitor),
+                fullscreenLayoutFrame: controller.shownFrames(on: sourceMonitor).fullscreenLayoutFrame,
                 viewFrame: sourceMonitor.frame,
                 scale: 2
             )
@@ -867,7 +867,7 @@ extension NiriDirectionalOrientationTests {
         )
         let area = WorkingAreaContext(
             workingFrame: fixture.controller.shownWorkingFrame(on: fixture.sourceMonitor),
-            fullscreenLayoutFrame: fixture.controller.fullscreenLayoutFrame(for: fixture.sourceMonitor),
+            fullscreenLayoutFrame: fixture.controller.shownFrames(on: fixture.sourceMonitor).fullscreenLayoutFrame,
             viewFrame: fixture.sourceMonitor.frame,
             scale: 2
         )

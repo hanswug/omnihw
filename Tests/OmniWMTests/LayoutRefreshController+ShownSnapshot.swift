@@ -44,3 +44,10 @@ extension WMController {
         )
     }
 }
+
+@MainActor
+extension WMController {
+    func shownFrames(on monitor: Monitor) -> MonitorLayoutFrames {
+        area(shownOn: monitor).frames
+    }
+}

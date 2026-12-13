@@ -41,7 +41,10 @@ final class DisplayConfigurationTransientSampleTests: XCTestCase {
         let barFrame = WorkspaceBarGeometry.resolve(monitor: monitor, resolved: resolved, isVisible: true)
             .frame(fittingLength: 100, monitor: monitor, resolved: resolved)
         XCTAssertEqual(barFrame.height, withoutMenuBar.frame.height)
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 1).workingFrame.maxY, withoutMenuBar.frame.maxY)
+        XCTAssertEqual(
+            controller.layoutFrames(for: monitor, scale: 1, source: .display).workingFrame.maxY,
+            withoutMenuBar.frame.maxY
+        )
     }
 
     func testTransientUnusableResampleDoesNotTearDownPresentMonitor() throws {

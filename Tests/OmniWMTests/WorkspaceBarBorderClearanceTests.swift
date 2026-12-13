@@ -54,9 +54,13 @@ final class WorkspaceBarBorderClearanceTests: XCTestCase {
         for position in WorkspaceBarPosition.allCases {
             controller.settings.workspaceBar.position = position
             controller.settings.borders.enabled = false
-            let withoutBorders = controller.layoutFrames(for: monitor, scale: 2).workingFrame
+            let withoutBorders = controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame
             controller.settings.borders.enabled = true
-            XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame, withoutBorders, "\(position)")
+            XCTAssertEqual(
+                controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame,
+                withoutBorders,
+                "\(position)"
+            )
         }
     }
 
@@ -65,12 +69,12 @@ final class WorkspaceBarBorderClearanceTests: XCTestCase {
         for position in WorkspaceBarPosition.allCases {
             controller.settings.workspaceBar.position = position
             controller.settings.workspaceBar.enabled = false
-            let baseline = controller.layoutFrames(for: monitor, scale: 2)
+            let baseline = controller.layoutFrames(for: monitor, scale: 2, source: .display)
             controller.settings.workspaceBar.enabled = true
             for autoHide in [false, true] {
                 controller.settings.workspaceBar.autoHide = autoHide
                 controller.settings.workspaceBar.reserveLayoutSpace = autoHide
-                let overlay = controller.layoutFrames(for: monitor, scale: 2)
+                let overlay = controller.layoutFrames(for: monitor, scale: 2, source: .display)
                 XCTAssertEqual(overlay.workingFrame, baseline.workingFrame, "\(position), autoHide=\(autoHide)")
                 XCTAssertEqual(overlay.borderSafeFillFrame, baseline.borderSafeFillFrame)
                 XCTAssertEqual(overlay.fullscreenLayoutFrame, baseline.fullscreenLayoutFrame)
@@ -96,7 +100,7 @@ final class WorkspaceBarBorderClearanceTests: XCTestCase {
                 controller.settings.workspaceBar.position = position
                 for fullscreenUsesOuterGaps in [false, true] {
                     controller.settings.gaps.fullscreenUsesOuterGaps = fullscreenUsesOuterGaps
-                    let frames = controller.layoutFrames(for: monitor, scale: 2)
+                    let frames = controller.layoutFrames(for: monitor, scale: 2, source: .display)
                     XCTAssertEqual(frames.workingFrame, expected, "\(position), borders=\(bordersEnabled)")
                     XCTAssertEqual(frames.borderSafeFillFrame, expected)
                 }
@@ -126,7 +130,7 @@ final class WorkspaceBarBorderClearanceTests: XCTestCase {
         barFrame.origin.y = WorkspaceBarGeometry.constrainedOriginY(
             barFrame.minY, height: barFrame.height, screenFrame: monitor.frame
         )
-        let frames = controller.layoutFrames(for: monitor, scale: scale)
+        let frames = controller.layoutFrames(for: monitor, scale: scale, source: .display)
         let border = BorderConfig(enabled: true, width: CGFloat(controller.settings.borders.width))
         for frame in [frames.workingFrame, frames.borderSafeFillFrame] {
             let paintedFrame = border.resolvedGeometry(for: frame, scale: scale).surfaceFrame

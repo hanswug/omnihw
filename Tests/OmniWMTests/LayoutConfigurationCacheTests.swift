@@ -10,21 +10,24 @@ final class LayoutConfigurationCacheTests: XCTestCase {
     func testLayoutTracksDirectSettingsAndDisplayGeometryChanges() {
         let controller = makeController()
         let monitor = makeMonitor()
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame, monitor.visibleFrame)
+        XCTAssertEqual(
+            controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame,
+            monitor.visibleFrame
+        )
         controller.settings.gaps.outerGapLeft = 17
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 17)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 17)
         controller.settings.borders.enabled = true
         controller.settings.borders.width = 2.25
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 1).workingFrame.minY, 3)
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minY, 2.5)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 1, source: .display).workingFrame.minY, 3)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minY, 2.5)
         let changed = makeMonitor(frame: CGRect(x: 1000, y: 100, width: 800, height: 700))
-        XCTAssertEqual(controller.layoutFrames(for: changed, scale: 2).workingFrame.minX, 1017)
+        XCTAssertEqual(controller.layoutFrames(for: changed, scale: 2, source: .display).workingFrame.minX, 1017)
         let dock = makeMonitor(visibleFrame: CGRect(x: 0, y: 40, width: 1000, height: 760))
-        XCTAssertEqual(controller.layoutFrames(for: dock, scale: 2).workingFrame.minY, 42.5)
+        XCTAssertEqual(controller.layoutFrames(for: dock, scale: 2, source: .display).workingFrame.minY, 42.5)
         controller.settings.gaps.fullscreenUsesOuterGaps = true
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).fullscreenLayoutFrame.minX, 17)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).fullscreenLayoutFrame.minX, 17)
         controller.settings.gaps.fullscreenUsesOuterGaps = false
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).fullscreenLayoutFrame.minX, 0)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).fullscreenLayoutFrame.minX, 0)
     }
 
     func testLayoutTracksWorkspaceBarSettingsAndRuntimeVisibilityToggle() {
@@ -36,15 +39,15 @@ final class LayoutConfigurationCacheTests: XCTestCase {
         controller.settings.workspaceBar.position = .left
         controller.settings.workspaceBar.height = 30
         controller.settings.workspaceBar.revealModifier = .off
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 30)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 30)
         XCTAssertTrue(controller.toggleWorkspaceBarVisibility())
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 0)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 0)
         XCTAssertTrue(controller.toggleWorkspaceBarVisibility())
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 30)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 30)
         controller.settings.workspaceBar.height = 40
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 40)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 40)
         controller.settings.workspaceBar.reserveLayoutSpace = false
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 0)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 0)
     }
 
     func testMonitorOverridesRemainDistinctAndUpdateWithoutAutosave() {
@@ -54,11 +57,11 @@ final class LayoutConfigurationCacheTests: XCTestCase {
             id: .init(displayId: 95_802), displayId: 95_802,
             frame: monitor.frame, visibleFrame: monitor.visibleFrame, hasNotch: false, name: "Other"
         )
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 0)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 0)
         controller.settings.gaps.update(
             MonitorGapSettings(monitorName: monitor.name, outerGapLeft: 11), for: monitor
         )
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 11)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 11)
         controller.settings.workspaceBar.enabled = true
         controller.settings.workspaceBar.update(
             MonitorBarSettings(
@@ -66,23 +69,23 @@ final class LayoutConfigurationCacheTests: XCTestCase {
             ),
             for: monitor
         )
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 41)
-        XCTAssertEqual(controller.layoutFrames(for: other, scale: 2).workingFrame.minX, 0)
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 41)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 41)
+        XCTAssertEqual(controller.layoutFrames(for: other, scale: 2, source: .display).workingFrame.minX, 0)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 41)
     }
 
     func testSettingsImportRefreshesCachedValuesWithAutosaveDisabled() {
         let controller = makeController()
         let monitor = makeMonitor()
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 0)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 0)
         XCTAssertFalse(WorldView(controller: controller).borderConfig.enabled)
         var imported = controller.settings.toExport()
         imported.gaps.outer.left = 27
         imported.borders.enabled = true
         imported.borders.width = 6
         controller.settings.applyExport(imported)
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, 27)
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minY, 6)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, 27)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minY, 6)
         XCTAssertEqual(WorldView(controller: controller).borderConfig.width, 6)
         XCTAssertTrue(WorldView(controller: controller).borderConfig.enabled)
     }

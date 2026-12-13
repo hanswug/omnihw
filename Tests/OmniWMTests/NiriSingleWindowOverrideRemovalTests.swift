@@ -132,7 +132,7 @@ final class NiriSingleWindowOverrideCloseTests: XCTestCase {
             }
         )
         let frameChange = try XCTUnwrap(plan.diff.frameChanges.first { $0.token == survivorToken })
-        XCTAssertEqual(frameChange.frame, controller.borderSafeFillFrame(for: monitor))
+        XCTAssertEqual(frameChange.frame, controller.shownFrames(on: monitor).borderSafeFillFrame)
     }
 
     private func makeController() -> WMController {

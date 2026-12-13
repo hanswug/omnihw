@@ -373,9 +373,7 @@ final class NiriPortraitRevealIntegrationTests: XCTestCase {
             state: state,
             workingArea: WorkingAreaContext(
                 workingFrame: workingFrame,
-                fullscreenLayoutFrame: fixture.controller.fullscreenLayoutFrame(
-                    for: fixture.sourceMonitor
-                ),
+                fullscreenLayoutFrame: fixture.controller.shownFrames(on: fixture.sourceMonitor).fullscreenLayoutFrame,
                 viewFrame: fixture.sourceMonitor.frame,
                 scale: 2
             )

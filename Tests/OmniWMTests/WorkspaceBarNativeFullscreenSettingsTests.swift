@@ -91,7 +91,7 @@ final class WorkspaceBarNativeFullscreenSettingsTests: XCTestCase {
 
         commitTopology(on: controller, fullscreenDisplayUUID: nil)
         let reservedWorkingBefore = controller.shownWorkingFrame(on: builtIn)
-        let reservedFullscreenBefore = controller.fullscreenLayoutFrame(for: builtIn)
+        let reservedFullscreenBefore = controller.shownFrames(on: builtIn).fullscreenLayoutFrame
         var reservedFullscreen = builtIn.visibleFrame
         reservedFullscreen.size.height -= CGFloat(settings.workspaceBar.height)
         let clearance = BorderConfig.layoutClearance(
@@ -104,7 +104,7 @@ final class WorkspaceBarNativeFullscreenSettingsTests: XCTestCase {
         commitTopology(on: controller, fullscreenDisplayUUID: Self.builtInUUID)
         XCTAssertFalse(controller.isWorkspaceBarVisible(on: builtIn))
         XCTAssertEqual(controller.shownWorkingFrame(on: builtIn), reservedWorkingBefore)
-        XCTAssertEqual(controller.fullscreenLayoutFrame(for: builtIn), reservedFullscreenBefore)
+        XCTAssertEqual(controller.shownFrames(on: builtIn).fullscreenLayoutFrame, reservedFullscreenBefore)
     }
 
     @MainActor

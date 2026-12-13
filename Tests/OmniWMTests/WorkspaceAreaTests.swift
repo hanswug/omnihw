@@ -11,13 +11,19 @@ final class WorkspaceAreaTests: XCTestCase {
         let controller = makeController()
         let left = makeMonitor(displayId: 95_811, x: 0)
         let right = makeMonitor(displayId: 95_812, x: 1000)
-        let leftFrames = controller.layoutFrames(for: left, scale: 2)
-        let rightFrames = controller.layoutFrames(for: right, scale: 2)
+        let leftFrames = controller.layoutFrames(for: left, scale: 2, source: .display)
+        let rightFrames = controller.layoutFrames(for: right, scale: 2, source: .display)
         XCTAssertEqual(controller.cachedAreaLayouts.count, 2)
-        XCTAssertEqual(controller.layoutFrames(for: left, scale: 2).workingFrame, leftFrames.workingFrame)
+        XCTAssertEqual(
+            controller.layoutFrames(for: left, scale: 2, source: .display).workingFrame,
+            leftFrames.workingFrame
+        )
         XCTAssertEqual(controller.cachedAreaLayouts.count, 2)
         XCTAssertEqual(controller.cachedMonitorLayout?.key.monitor, left)
-        XCTAssertEqual(controller.layoutFrames(for: right, scale: 2).workingFrame, rightFrames.workingFrame)
+        XCTAssertEqual(
+            controller.layoutFrames(for: right, scale: 2, source: .display).workingFrame,
+            rightFrames.workingFrame
+        )
         XCTAssertEqual(controller.cachedMonitorLayout?.key.monitor, right)
     }
 
@@ -25,11 +31,14 @@ final class WorkspaceAreaTests: XCTestCase {
         let controller = makeController()
         let left = makeMonitor(displayId: 95_811, x: 0)
         let right = makeMonitor(displayId: 95_812, x: 1000)
-        _ = controller.layoutFrames(for: left, scale: 2)
-        _ = controller.layoutFrames(for: right, scale: 2)
+        _ = controller.layoutFrames(for: left, scale: 2, source: .display)
+        _ = controller.layoutFrames(for: right, scale: 2, source: .display)
         let gap = 13.0
         controller.settings.gaps.outerGapLeft = gap
-        XCTAssertEqual(controller.layoutFrames(for: left, scale: 2).workingFrame.minX, left.visibleFrame.minX + gap)
+        XCTAssertEqual(
+            controller.layoutFrames(for: left, scale: 2, source: .display).workingFrame.minX,
+            left.visibleFrame.minX + gap
+        )
         XCTAssertEqual(controller.cachedAreaLayouts.count, 1)
         controller.invalidateAreaCache()
         XCTAssertNil(controller.cachedMonitorLayout)
@@ -46,7 +55,7 @@ final class WorkspaceAreaTests: XCTestCase {
         let byWorkspace = try XCTUnwrap(controller.area(for: workspace))
         let shown = controller.area(shownOn: monitor)
         let scale = controller.backingScaleFactor(for: monitor)
-        let display = controller.layoutFrames(for: monitor, scale: scale)
+        let display = controller.layoutFrames(for: monitor, scale: scale, source: .display)
         for area in [byWorkspace, shown] {
             XCTAssertEqual(area.workingFrame, display.workingFrame)
             XCTAssertEqual(area.frames.fullscreenLayoutFrame, display.fullscreenLayoutFrame)

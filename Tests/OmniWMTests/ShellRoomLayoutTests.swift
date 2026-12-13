@@ -19,7 +19,11 @@ final class ShellRoomLayoutTests: XCTestCase {
                     let expected = try room.envelope(on: monitor)
                     XCTAssertEqual(try niriEnvelope(controller, monitor, orientation: orientation), expected)
                     XCTAssertEqual(
-                        try dwindleEnvelope(controller.layoutFrames(for: monitor, scale: monitor.backingScale)),
+                        try dwindleEnvelope(controller.layoutFrames(
+                            for: monitor,
+                            scale: monitor.backingScale,
+                            source: .display
+                        )),
                         expected
                     )
                 }
@@ -38,7 +42,10 @@ final class ShellRoomLayoutTests: XCTestCase {
             controller.settings.niri.edgeGaps = edgeGaps
             controller.updateMonitorGapSettings()
             XCTAssertEqual(try niriEnvelope(controller, monitor, orientation: .horizontal), expected)
-            XCTAssertEqual(try dwindleEnvelope(controller.layoutFrames(for: monitor, scale: 2)), expected)
+            XCTAssertEqual(
+                try dwindleEnvelope(controller.layoutFrames(for: monitor, scale: 2, source: .display)),
+                expected
+            )
         }
     }
 
@@ -48,7 +55,7 @@ final class ShellRoomLayoutTests: XCTestCase {
                 let controller = fixture(outer: outer)
                 let monitor = monitor(menu: menu)
                 setRoom(WorkspaceBarRoom(edges: [.top: .init(value: 62, mode: .add)], displays: .all), on: controller)
-                let frame = controller.layoutFrames(for: monitor, scale: 2).workingFrame
+                let frame = controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame
                 XCTAssertEqual(monitor.frame.maxY - frame.maxY, outer + 62)
                 XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor).top, 62 - menu)
             }
@@ -63,7 +70,8 @@ final class ShellRoomLayoutTests: XCTestCase {
             var room = totalRoom()
             room.edges[.top] = .init(value: top, mode: .total, clear: clear)
             setRoom(room, on: controller)
-            let frame = controller.layoutFrames(for: monitor, scale: monitor.backingScale).workingFrame
+            let frame = controller.layoutFrames(for: monitor, scale: monitor.backingScale, source: .display)
+                .workingFrame
             XCTAssertEqual(monitor.frame.maxY - frame.maxY, top + extra)
             XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor).top + menu, top + extra)
         }
@@ -81,7 +89,7 @@ final class ShellRoomLayoutTests: XCTestCase {
         XCTAssertEqual(reserved, Struts(left: 24, right: 24, top: 52, bottom: 24))
         XCTAssertEqual(reserved.ipcInsets.top, 52)
         XCTAssertEqual(
-            controller.layoutFrames(for: monitor, scale: 2).fullscreenLayoutFrame,
+            controller.layoutFrames(for: monitor, scale: 2, source: .display).fullscreenLayoutFrame,
             CGRect(x: 24, y: 24, width: 1680, height: 1017)
         )
         let island = ShellIslandData(
@@ -94,19 +102,19 @@ final class ShellRoomLayoutTests: XCTestCase {
     func testRoomIsGatedByIslandSelectorAndThePerMonitorBar() {
         let controller = fixture()
         let monitor = monitor()
-        let baseline = frames(controller.layoutFrames(for: monitor, scale: 2))
+        let baseline = frames(controller.layoutFrames(for: monitor, scale: 2, source: .display))
         var room = totalRoom()
         room = WorkspaceBarRoom(edges: room.edges, displays: .notch)
         setRoom(room, on: controller)
-        XCTAssertEqual(frames(controller.layoutFrames(for: monitor, scale: 2)), baseline)
+        XCTAssertEqual(frames(controller.layoutFrames(for: monitor, scale: 2, source: .display)), baseline)
         setRoom(totalRoom(), on: controller)
-        XCTAssertNotEqual(frames(controller.layoutFrames(for: monitor, scale: 2)), baseline)
+        XCTAssertNotEqual(frames(controller.layoutFrames(for: monitor, scale: 2, source: .display)), baseline)
         controller.settings.island.enabled = false
         controller.updateWorkspaceBarSettings()
-        XCTAssertEqual(frames(controller.layoutFrames(for: monitor, scale: 2)), baseline)
+        XCTAssertEqual(frames(controller.layoutFrames(for: monitor, scale: 2, source: .display)), baseline)
         controller.settings.island.enabled = true
         controller.settings.workspaceBar.enabled = false
-        XCTAssertEqual(frames(controller.layoutFrames(for: monitor, scale: 2)), baseline)
+        XCTAssertEqual(frames(controller.layoutFrames(for: monitor, scale: 2, source: .display)), baseline)
     }
 
     func testChangingTheRoomResolvesExistingNiriColumnsForTheNewSpace() throws {
@@ -140,7 +148,7 @@ final class ShellRoomLayoutTests: XCTestCase {
         let manager = controller.workspaceManager
         manager.applyMonitorConfigurationChange([monitor])
         let workspace = try XCTUnwrap(manager.activeWorkspace(on: monitor.id)?.id)
-        let working = controller.layoutFrames(for: monitor, scale: monitor.backingScale).workingFrame
+        let working = controller.layoutFrames(for: monitor, scale: monitor.backingScale, source: .display).workingFrame
         let half = CGSize(width: working.width / 2, height: working.height / 2)
         let atTheTopRight = CGRect(
             origin: CGPoint(x: working.maxX - half.width, y: working.maxY - half.height),
@@ -171,16 +179,16 @@ final class ShellRoomLayoutTests: XCTestCase {
         let controller = fixture()
         let monitor = monitor()
         setRoom(totalRoom(), on: controller)
-        let original = frames(controller.layoutFrames(for: monitor, scale: 2))
+        let original = frames(controller.layoutFrames(for: monitor, scale: 2, source: .display))
         let revision = controller.settings.layoutConfigurationRevision
         var room = totalRoom()
         let left = WorkspaceBarRoom.Reservation(value: 100, mode: .total)
         room.edges[.left] = left
         setRoom(room, on: controller)
         XCTAssertGreaterThan(controller.settings.layoutConfigurationRevision, revision)
-        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2).workingFrame.minX, left.value)
+        XCTAssertEqual(controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minX, left.value)
         setRoom(WorkspaceBarRoom(edges: room.edges, displays: .notch), on: controller)
-        XCTAssertNotEqual(frames(controller.layoutFrames(for: monitor, scale: 2)), original)
+        XCTAssertNotEqual(frames(controller.layoutFrames(for: monitor, scale: 2, source: .display)), original)
         XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor), .zero)
     }
 
@@ -194,7 +202,11 @@ final class ShellRoomLayoutTests: XCTestCase {
             setRoom(room, on: controller)
             let bottom = try XCTUnwrap(room.edges[.bottom]).value
             XCTAssertEqual(
-                controller.layoutFrames(for: monitor, scale: 2).workingFrame.minY, max(outer, bottom, dock.value)
+                controller.layoutFrames(for: monitor, scale: 2, source: .display).workingFrame.minY, max(
+                    outer,
+                    bottom,
+                    dock.value
+                )
             )
             XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor).bottom, dock.value)
         }
@@ -215,7 +227,7 @@ final class ShellRoomLayoutTests: XCTestCase {
                     setRoom(WorkspaceBarRoom(dock: dock, displays: .all), on: controller)
                     let floor = max(outer, clearance)
                     let niri = try niriEnvelope(controller, monitor, orientation: .horizontal)
-                    let layout = controller.layoutFrames(for: monitor, scale: monitor.backingScale)
+                    let layout = controller.layoutFrames(for: monitor, scale: monitor.backingScale, source: .display)
                     XCTAssertEqual(niri.minY - monitor.frame.minY, max(floor + gap, dock.value))
                     XCTAssertEqual(try dwindleEnvelope(layout).minY - monitor.frame.minY, max(floor, dock.value))
                 }
@@ -229,12 +241,12 @@ final class ShellRoomLayoutTests: XCTestCase {
         controller.settings.workspaceBar.reserveLayoutSpace = true
         controller.settings.workspaceBar.height = 40
         controller.settings.workspaceBar.fullWidth = true
-        let before = frames(controller.layoutFrames(for: monitor, scale: 2))
+        let before = frames(controller.layoutFrames(for: monitor, scale: 2, source: .display))
         let reservation = controller.workspaceBarReservedInsets(for: monitor)
         setRoom(totalRoom(), on: controller)
-        XCTAssertNotEqual(frames(controller.layoutFrames(for: monitor, scale: 2)), before)
+        XCTAssertNotEqual(frames(controller.layoutFrames(for: monitor, scale: 2, source: .display)), before)
         controller.settings.workspaceBar.profileOverride = nil
-        XCTAssertEqual(frames(controller.layoutFrames(for: monitor, scale: 2)), before)
+        XCTAssertEqual(frames(controller.layoutFrames(for: monitor, scale: 2, source: .display)), before)
         XCTAssertEqual(controller.workspaceBarReservedInsets(for: monitor), reservation)
     }
 }

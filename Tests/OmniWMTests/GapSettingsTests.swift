@@ -540,7 +540,7 @@ final class GapSettingsTests: XCTestCase {
             for: monitor
         )
         let controller = WMController(settings: settings)
-        let frames = controller.layoutFrames(for: monitor, scale: 2)
+        let frames = controller.layoutFrames(for: monitor, scale: 2, source: .display)
 
         XCTAssertEqual(settings.gaps.resolved(for: monitor).innerGap, 0)
         XCTAssertEqual(settings.dwindle.resolved(for: monitor).innerGap, 0)
@@ -604,7 +604,7 @@ final class GapSettingsTests: XCTestCase {
             for: monitor
         )
         let controller = WMController(settings: settings)
-        let frames = controller.layoutFrames(for: monitor, scale: 2)
+        let frames = controller.layoutFrames(for: monitor, scale: 2, source: .display)
 
         XCTAssertEqual(controller.innerGap(for: monitor, scale: 2), 0)
         XCTAssertEqual(frames.workingFrame, monitor.visibleFrame)
@@ -631,7 +631,7 @@ final class GapSettingsTests: XCTestCase {
             name: "Built-in"
         )
         let controller = WMController(settings: settings)
-        let frames = controller.layoutFrames(for: monitor, scale: 2)
+        let frames = controller.layoutFrames(for: monitor, scale: 2, source: .display)
 
         XCTAssertEqual(frames.workingFrame, CGRect(x: 8, y: 8, width: 1424, height: 844))
         XCTAssertEqual(frames.fullscreenLayoutFrame, monitor.visibleFrame)
@@ -689,7 +689,7 @@ final class GapSettingsTests: XCTestCase {
         ]
         for (position, working, fullscreen) in cases {
             settings.workspaceBar.position = position
-            let frames = controller.layoutFrames(for: monitor, scale: 1)
+            let frames = controller.layoutFrames(for: monitor, scale: 1, source: .display)
             XCTAssertEqual(frames.workingFrame, working)
             XCTAssertEqual(frames.fullscreenLayoutFrame, fullscreen)
             XCTAssertEqual(frames.borderSafeFillFrame, fullscreen)
@@ -721,7 +721,7 @@ final class GapSettingsTests: XCTestCase {
         for testCase in cases {
             settings.workspaceBar.height = testCase.height
             settings.workspaceBar.yOffset = testCase.yOffset
-            let frames = controller.layoutFrames(for: monitor, scale: 1)
+            let frames = controller.layoutFrames(for: monitor, scale: 1, source: .display)
             let expected = CGRect(x: 0, y: 0, width: 1440, height: 870 - testCase.reservedTop)
             XCTAssertEqual(frames.workingFrame, expected)
             XCTAssertEqual(frames.fullscreenLayoutFrame, expected)
@@ -752,14 +752,14 @@ final class GapSettingsTests: XCTestCase {
         let workingFrame = CGRect(x: 12, y: 14, width: 1416, height: 816)
         XCTAssertEqual(controller.shownWorkingFrame(on: monitor), workingFrame)
         XCTAssertEqual(
-            controller.fullscreenLayoutFrame(for: monitor),
+            controller.shownFrames(on: monitor).fullscreenLayoutFrame,
             CGRect(x: 0, y: 0, width: 1440, height: 836)
         )
 
         settings.gaps.fullscreenUsesOuterGaps = true
 
         XCTAssertEqual(controller.shownWorkingFrame(on: monitor), workingFrame)
-        XCTAssertEqual(controller.fullscreenLayoutFrame(for: monitor), workingFrame)
+        XCTAssertEqual(controller.shownFrames(on: monitor).fullscreenLayoutFrame, workingFrame)
 
         let snapshot = controller.layoutRefreshController.shownSnapshot(on: monitor)
         XCTAssertEqual(snapshot.workingFrame, workingFrame)
