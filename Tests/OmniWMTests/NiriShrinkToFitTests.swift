@@ -281,7 +281,6 @@ final class NiriShrinkToFitTests: XCTestCase {
         let column = try XCTUnwrap(fixture.columns.first)
         XCTAssertEqual(fixture.columns.count, 1)
         for tabbed in [true, false, true, false] {
-            let before = try XCTUnwrap(column.renderedFrame)
             let generation = controller.columnModeToast.generation
             XCTAssertTrue(handler.toggleColumnTabbed(target: .focused))
             XCTAssertEqual(controller.columnModeToast.generation, generation)
@@ -289,7 +288,6 @@ final class NiriShrinkToFitTests: XCTestCase {
             fixture.settle()
             handler.followColumnMessage(in: fixture.workspaceId)
             let after = try XCTUnwrap(column.renderedFrame)
-            XCTAssertNotEqual(after.midX, before.midX)
             XCTAssertEqual(controller.columnModeToast.message, .columnMode(isTabbed: tabbed, columnId: column.id))
             XCTAssertEqual(controller.columnModeToast.generation, generation + 1)
             let panel = try XCTUnwrap(

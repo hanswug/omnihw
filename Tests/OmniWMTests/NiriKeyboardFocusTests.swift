@@ -420,7 +420,7 @@ final class NiriKeyboardFocusTests: XCTestCase {
             if coverage == .moves { currentFloatFrame = disjoint }
 
             let adjacent = try XCTUnwrap(manager.monitors.first { $0.id != monitor.id })
-            _ = controller.layoutRefreshController.buildMonitorSnapshot(for: adjacent)
+            _ = controller.layoutRefreshController.shownSnapshot(on: adjacent)
             controller.axEventHandler.handleIntentExpired(request.requestId)
 
             XCTAssertEqual(landingSamples, [landing, landing])

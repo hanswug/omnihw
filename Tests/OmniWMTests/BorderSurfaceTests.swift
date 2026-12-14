@@ -851,7 +851,7 @@ final class BorderSurfaceTests: XCTestCase {
     @MainActor
     func testOnlyLatestOverlaySelectionGetsBothChecksAfterNativeFocus() async throws {
         let (controller, entry) = try reconcileFixture()
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.tabRailMode = .overlay
         let workspace = controller.workspaceManager
         let manager = controller.tabRailManager
@@ -911,7 +911,7 @@ final class BorderSurfaceTests: XCTestCase {
     @MainActor
     func testMouseUpOnAnOwnedRailStillChecksItsOrdering() throws {
         let (controller, entry) = try reconcileFixture()
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.tabRailMode = .overlay
         let manager = controller.tabRailManager
         defer {
@@ -934,7 +934,7 @@ final class BorderSurfaceTests: XCTestCase {
     @MainActor
     func testMouseUpRestoresAnOverlaidTabRailWithoutAnAboveWindowBorder() async throws {
         let (controller, entry) = try reconcileFixture()
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         let recorder = BorderOperationsRecorder()
         let manager = controller.tabRailManager
         let info = TabRailInfo(
