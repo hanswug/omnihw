@@ -278,7 +278,7 @@ extension CommandHandler {
         case .balanceSizes:
             layoutHandler(as: LayoutSizable.self)?.balanceSizes()
         case let .setVisibleContainers(count):
-            return controller.setVisibleContainerCount(count) ? .executed : .noChange
+            return setWorkspaceVisibleContainers(count)
         case .undo:
             stepLayoutHistory(undo: true, controller: controller)
         case .redo:

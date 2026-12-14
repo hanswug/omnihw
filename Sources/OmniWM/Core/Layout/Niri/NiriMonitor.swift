@@ -26,6 +26,8 @@ final class NiriMonitor {
 
     var resolvedSettings: ResolvedNiriSettings?
 
+    var workspaceVisibleContainerCounts: [WorkspaceDescriptor.ID: Int] = [:]
+
     var workspaceCount: Int {
         workspaceRoots.count
     }
@@ -75,5 +77,9 @@ extension NiriMonitor {
 
     func containsWorkspace(_ workspaceId: WorkspaceDescriptor.ID) -> Bool {
         workspaceRoots[workspaceId] != nil
+    }
+
+    func visibleContainerCount(for workspaceId: WorkspaceDescriptor.ID) -> Int? {
+        workspaceVisibleContainerCounts[workspaceId] ?? resolvedSettings?.visibleContainerCount
     }
 }

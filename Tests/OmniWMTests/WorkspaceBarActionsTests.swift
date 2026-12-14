@@ -678,7 +678,7 @@ final class WorkspaceBarActionsTests: XCTestCase {
 
         let defaultHost = try await startBars { !$0.slots(for: fixture.mainMonitor.id).isEmpty }
         XCTAssertFalse(defaultHost.demandsVisibleContainers)
-        XCTAssertTrue(controller.setVisibleContainerCount(counts.upperBound - 1))
+        XCTAssertEqual(controller.commandHandler.setWorkspaceVisibleContainers(counts.upperBound - 1), .executed)
         var data = try barData()
         XCTAssertNil(data.main.visibleContainers)
         XCTAssertNil(data.side.visibleContainers)
@@ -697,7 +697,7 @@ final class WorkspaceBarActionsTests: XCTestCase {
 
         let widget = try ShellRenderedWidget(name: "visible-containers", source: source)
         for count in counts.reversed() where count >= PagesLock.minimumVisibleContainerCount {
-            if controller.setVisibleContainerCount(count) {
+            if controller.commandHandler.setWorkspaceVisibleContainers(count) == .executed {
                 XCTAssertGreaterThanOrEqual(try XCTUnwrap(reconciler.pendingReconcileScope), .bordersAndBars)
                 reconciler.reconcileNow()
             }
@@ -709,6 +709,12 @@ final class WorkspaceBarActionsTests: XCTestCase {
             widget.render(data.main)
             XCTAssertEqual(widget.strings(), [ShellContextDataExample.visibleContainersLabel(count)])
         }
+
+        XCTAssertTrue(controller.workspaceManager.setActiveWorkspace(fixture.ws2, on: fixture.mainMonitor.id))
+        XCTAssertEqual(
+            try barData().main.visibleContainers,
+            settings.niri.visibleContainerCountUntracked(for: fixture.mainMonitor)
+        )
 
         settings.niri.update(sideOverride(fits: false), for: fixture.sideMonitor)
         controller.updateMonitorNiriSettings()

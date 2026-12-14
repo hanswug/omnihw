@@ -327,7 +327,7 @@ extension WorkspaceBarManager {
                 data.padding = controller.paddingName(for: workspaceId, on: bar.monitor)
             }
             if controller.visibleContainersDemanded {
-                data.visibleContainers = controller.settings.niri.visibleContainerCountUntracked(for: bar.monitor)
+                data.visibleContainers = controller.visibleContainerCount(shownOn: bar.monitor)
             }
             let geometry = WorkspaceBarGeometry.resolve(monitor: bar.monitor, resolved: resolved, isVisible: true)
             let islands: [WorkspaceBarIslandSlice] = WorkspaceBarInstance.splits(

@@ -101,7 +101,9 @@ final class WorkspaceSettings {
         let left = previous.span
         let right = current.span
         guard left.count == right.count else { return true }
-        return left.indices.contains { left[$0].padding != right[$0].padding }
+        return left.indices.contains {
+            left[$0].padding != right[$0].padding || left[$0].visibleContainers != right[$0].visibleContainers
+        }
     }
 
     nonisolated static func insert<Row>(_ row: Row, into rows: inout [Row], name: (Row) -> String) {

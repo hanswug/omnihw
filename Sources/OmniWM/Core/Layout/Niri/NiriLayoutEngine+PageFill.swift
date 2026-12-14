@@ -129,7 +129,7 @@ extension NiriLayoutEngine {
     func pageVisibleCount(in workspaceId: WorkspaceDescriptor.ID) -> Int {
         let monitor = states[workspaceId]?.attachedMonitorId.flatMap { monitors[$0] }
         guard monitor?.containsWorkspace(workspaceId) == true else { return visibleContainerCount }
-        return monitor?.resolvedSettings?.visibleContainerCount ?? visibleContainerCount
+        return monitor?.visibleContainerCount(for: workspaceId) ?? visibleContainerCount
     }
 
     func currentPage(

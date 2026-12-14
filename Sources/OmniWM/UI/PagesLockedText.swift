@@ -10,7 +10,7 @@ extension View {
 }
 
 enum PagesLockedText {
-    static let visibleContainers = "Each page holds up to this many whole columns and fills the display."
+    static let visibleContainers = "Each page holds up to this many whole columns and fills the display. This is the default for workspaces without their own count on a display; the Set Visible Containers hotkeys set the workspace in view, not this."
     static let scrolling = "Not used: OmniHW shows whole pages."
     static let fill = "Always on: every page fills the display."
     static let singleWindow = "Always Full Screen: a lone window is a page of its own."

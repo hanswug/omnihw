@@ -28,6 +28,7 @@ extension NiriLayoutHandler {
 
             let layoutType = controller.settings.workspaces.layoutType(for: workspace.name)
             if layoutType == .dwindle { continue }
+            syncWorkspaceVisibleContainerCount(workspace, on: monitor, engine: engine)
             let isActiveWorkspace = controller.workspaceManager.activeWorkspaceOrFirst(on: monitor.id)?.id == wsId
 
             guard let snapshot = makeWorkspaceSnapshot(

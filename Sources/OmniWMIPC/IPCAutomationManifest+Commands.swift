@@ -112,7 +112,7 @@ extension IPCAutomationManifest {
         .sizing(.setContainerPrimarySpan): "Set or adjust the focused Niri container primary span.",
         .sizing(.setWindowPrimarySpan): "Set or adjust the focused Niri window primary span.",
         .sizing(.setWindowSecondarySpan): "Set or adjust the focused Niri window secondary span.",
-        .sizing(.setVisibleContainers): "Set how many Niri columns fit on screen, or 0 for Off, as the Visible Containers setting does.",
+        .sizing(.setVisibleContainers): "Set how many Niri columns fit on screen for the workspace in view, on its display.",
         .swapWorkspaceWithMonitor: "Swap the active workspace with the active workspace on an adjacent monitor.",
         .dwindle(.balanceSizes): "Balance layout sizes in the active workspace.",
         .dwindle(.moveToRoot): "Move the selected Dwindle window to the root split.",

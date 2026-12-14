@@ -272,6 +272,10 @@ final class SettingsStore {
         persistence.permitsWorkspaceEdit(for: id, leaf: "padding")
     }
 
+    func permitsWorkspaceVisibleContainersEdit(for id: UUID) -> Bool {
+        persistence.permitsWorkspaceEdit(for: id, leaf: "visibleContainers")
+    }
+
     func recordFailedIPCStart() {
         persistence.retainFailedIPCState()
         ipcEnabled = false

@@ -56,6 +56,25 @@ extension NiriLayoutEngine {
         refreshEdgePeeksPossible()
     }
 
+    func updateWorkspaceVisibleContainerCounts(
+        _ counts: [WorkspaceDescriptor.ID: Int],
+        for monitorId: Monitor.ID
+    ) {
+        assertSanctionedMutation()
+        monitors[monitorId]?.workspaceVisibleContainerCounts = counts
+    }
+
+    func setWorkspaceVisibleContainerCount(
+        _ count: Int?,
+        for workspaceId: WorkspaceDescriptor.ID,
+        on monitorId: Monitor.ID
+    ) {
+        guard let monitor = monitors[monitorId], monitor.workspaceVisibleContainerCounts[workspaceId] != count
+        else { return }
+        assertSanctionedMutation()
+        monitor.workspaceVisibleContainerCounts[workspaceId] = count
+    }
+
     func globalResolvedSettings() -> ResolvedNiriSettings {
         ResolvedNiriSettings(
             visibleContainerCount: visibleContainerCount,
@@ -79,7 +98,11 @@ extension NiriLayoutEngine {
         guard let monitorId = monitorContaining(workspace: workspaceId) else {
             return globalResolvedSettings()
         }
-        return effectiveSettings(for: monitorId)
+        let settings = effectiveSettings(for: monitorId)
+        guard let count = monitors[monitorId]?.workspaceVisibleContainerCounts[workspaceId],
+              count != settings.visibleContainerCount
+        else { return settings }
+        return settings.with(visibleContainerCount: count)
     }
 
     func displayScale(in workspaceId: WorkspaceDescriptor.ID) -> CGFloat {

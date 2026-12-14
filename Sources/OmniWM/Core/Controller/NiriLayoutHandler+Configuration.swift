@@ -64,6 +64,7 @@ extension NiriLayoutHandler {
                     orientation: controller.settings.monitors.effectiveOrientation(for: monitor)
                 )
                 engine.updateMonitorSettings(resolved, for: monitor.id)
+                pushWorkspaceVisibleContainerCounts(to: engine, on: monitor)
             }
         }
         for monitorId in changedSpanMonitors {

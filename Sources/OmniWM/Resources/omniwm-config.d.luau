@@ -513,6 +513,13 @@ export type OmniWMSettings = {
         },
         name: string,
         padding: string?,
+        visibleContainers: { {
+            count: number,
+            id: string,
+            monitorDisplayId: number?,
+            monitorDisplayUUID: string?,
+            monitorName: string,
+        } }?,
     } }?,
 }
 

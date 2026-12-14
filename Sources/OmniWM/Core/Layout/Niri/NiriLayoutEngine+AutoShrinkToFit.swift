@@ -74,7 +74,7 @@ extension NiriLayoutEngine {
 
     private static func autoFitVisibleCount(on monitor: inout NiriMonitor, input: AutoFitInput) -> Int {
         guard monitor.containsWorkspace(input.workspaceId) else { return input.defaultVisibleCount }
-        return monitor.resolvedSettings?.visibleContainerCount ?? input.defaultVisibleCount
+        return monitor.visibleContainerCount(for: input.workspaceId) ?? input.defaultVisibleCount
     }
 }
 

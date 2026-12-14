@@ -164,6 +164,7 @@ struct WorkspacesSettingsTab: View {
                 isNew: false,
                 connectedMonitors: connectedMonitors,
                 paddingPresetNames: paddingPresetNames,
+                visibleContainerDefaults: visibleContainerDefaults,
                 onSave: { updated in
                     updateConfiguration(updated)
                     editingConfig = nil
@@ -181,6 +182,7 @@ struct WorkspacesSettingsTab: View {
                 isNew: true,
                 connectedMonitors: connectedMonitors,
                 paddingPresetNames: paddingPresetNames,
+                visibleContainerDefaults: visibleContainerDefaults,
                 onSave: { newConfig in
                     addConfiguration(newConfig)
                     isAddingNew = false
@@ -206,6 +208,12 @@ struct WorkspacesSettingsTab: View {
 
     private var paddingPresetNames: [String] {
         settings.gaps.paddingPresets.map(\.name)
+    }
+
+    private var visibleContainerDefaults: [Monitor.ID: Int] {
+        Dictionary(uniqueKeysWithValues: connectedMonitors.map { monitor in
+            (monitor.id, PagesLock.visibleContainerCount(settings.niri.resolved(for: monitor).visibleContainerCount))
+        })
     }
 
     private var sortedConfigurations: [WorkspaceConfiguration] {
@@ -367,6 +375,7 @@ struct WorkspaceEditSheet: View {
     let isNew: Bool
     let connectedMonitors: [Monitor]
     let paddingPresetNames: [String]
+    let visibleContainerDefaults: [Monitor.ID: Int]
     let onSave: (WorkspaceConfiguration) -> Void
     let onCancel: () -> Void
 
@@ -375,6 +384,7 @@ struct WorkspaceEditSheet: View {
         isNew: Bool,
         connectedMonitors: [Monitor],
         paddingPresetNames: [String],
+        visibleContainerDefaults: [Monitor.ID: Int],
         onSave: @escaping (WorkspaceConfiguration) -> Void,
         onCancel: @escaping () -> Void
     ) {
@@ -382,6 +392,7 @@ struct WorkspaceEditSheet: View {
         self.isNew = isNew
         self.connectedMonitors = connectedMonitors
         self.paddingPresetNames = paddingPresetNames
+        self.visibleContainerDefaults = visibleContainerDefaults
         self.onSave = onSave
         self.onCancel = onCancel
     }
@@ -431,6 +442,13 @@ struct WorkspaceEditSheet: View {
                 .id("Layout")
 
                 WorkspacePaddingPicker(selection: $configuration.padding, presetNames: paddingPresetNames, row: row)
+
+                WorkspaceVisibleContainersEditor(
+                    entries: $configuration.visibleContainers,
+                    connectedMonitors: connectedMonitors,
+                    displayDefaults: visibleContainerDefaults,
+                    row: row
+                )
             }
 
             HStack {
@@ -448,42 +466,6 @@ struct WorkspaceEditSheet: View {
             }
         }
         .padding()
-        .frame(minWidth: 420)
-    }
-}
-
-struct WorkspaceHomeMonitorPicker: View {
-    @Binding var selection: MonitorAssignment
-    let connectedMonitors: [Monitor]
-
-    var body: some View {
-        Picker("Home Monitor", selection: $selection) {
-            Text("Main").tag(MonitorAssignment.main)
-            Text("Secondary").tag(MonitorAssignment.secondary)
-            Text("Tertiary").tag(MonitorAssignment.tertiary)
-            Divider()
-            if case let .specificDisplay(output) = selection,
-               output.resolveMonitor(in: connectedMonitors) == nil
-            {
-                Text("Unavailable: \(output.name)")
-                    .tag(selection)
-                Divider()
-            }
-            ForEach(connectedMonitors, id: \.id) { monitor in
-                HStack {
-                    Text(monitor.name)
-                    if monitor.isMain {
-                        Text("(Main)")
-                            .foregroundStyle(.secondary)
-                    }
-                    if monitor.displayUUID == nil {
-                        Text("(Session only)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .tag(MonitorAssignment.specificDisplay(OutputId(from: monitor)))
-            }
-        }
-        .id("Home Monitor")
+        .frame(minWidth: 520)
     }
 }
