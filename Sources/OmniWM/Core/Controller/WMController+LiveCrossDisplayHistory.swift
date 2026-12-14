@@ -96,6 +96,7 @@ extension WMController {
             }
             let entry = NiriLayoutSnapshot(
                 columns: snapshot.columns, focused: snapshot.focused,
+                latestChosenColumnId: snapshot.latestChosenColumnId,
                 away: niriAway, foreignTransfer: NiriForeignTransfer(departed: departed, away: dwindleAway)
             )
             niriEngine?.recordForeignLayoutHistory(entry: consume entry, in: workspaceId)

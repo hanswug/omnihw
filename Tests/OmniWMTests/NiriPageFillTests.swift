@@ -541,11 +541,11 @@ final class NiriPageFillTests: XCTestCase {
         (working - CGFloat(visibleCount + 1) * gap) / CGFloat(visibleCount) / 4
     }
 
-    private func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
+    func evenPages(columnCount: Int, visibleCount: Int) -> [Range<Int>] {
         stride(from: 0, to: columnCount, by: visibleCount).map { $0 ..< min($0 + visibleCount, columnCount) }
     }
 
-    private func makeFixture(
+    func makeFixture(
         visibleCount: Int,
         windowCount: Int,
         minimumFraction: CGFloat? = nil,
@@ -616,7 +616,7 @@ final class NiriPageFillTests: XCTestCase {
 }
 
 @MainActor
-private final class PageFillFixture {
+final class PageFillFixture {
     let controller: WMController
     let workspaceId: WorkspaceDescriptor.ID
     let monitor: Monitor

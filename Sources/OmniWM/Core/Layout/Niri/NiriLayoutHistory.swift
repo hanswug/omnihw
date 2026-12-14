@@ -29,12 +29,14 @@ struct NiriColumnSizing: Equatable {
     let sizing: NiriContainerSizingState
     let fittedWidth: CGFloat?
     let fittedHeight: CGFloat?
+    let keepsChosenPrimarySpan: Bool
     let windows: [WindowToken: NiriWindowSpans]
 
     init(_ column: NiriContainer, engine: NiriLayoutEngine) {
         sizing = engine.containerSizingState(for: column)
         fittedWidth = column.fittedWidth
         fittedHeight = column.fittedHeight
+        keepsChosenPrimarySpan = column.keepsChosenPrimarySpan
         let nodes = column.windowNodes
         windows = nodes.reduce(into: [WindowToken: NiriWindowSpans](minimumCapacity: nodes.count)) { spans, node in
             let replaced = spans.updateValue(NiriWindowSpans(node, in: column), forKey: node.token)
@@ -46,6 +48,7 @@ struct NiriColumnSizing: Equatable {
         engine.applyContainerSizingState(sizing, to: column)
         column.fittedWidth = fittedWidth
         column.fittedHeight = fittedHeight
+        column.keepsChosenPrimarySpan = keepsChosenPrimarySpan
         for window in column.windowNodes {
             windows[window.token]?.restore(window, engine: engine)
         }
@@ -74,6 +77,7 @@ struct NiriLayoutSnapshot {
 
     let columns: [Column]
     let focused: WindowToken?
+    var latestChosenColumnId: NodeId?
     var away: [NiriLayoutAway] = []
     var foreignTransfer: NiriForeignTransfer?
 
@@ -243,7 +247,8 @@ extension NiriLayoutEngine {
         else { return nil }
         return NiriLayoutSnapshot(
             columns: root.columns.map(layoutSnapshotColumn),
-            focused: focused
+            focused: focused,
+            latestChosenColumnId: states[workspaceId]?.latestChosenColumnId
         )
     }
 
@@ -385,6 +390,8 @@ extension NiriLayoutEngine {
             container.setActiveTileIdx(column.activeTile)
             updateTabbedColumnVisibility(column: container)
         }
+        ensureState(for: workspaceId).latestChosenColumnId = snapshot.latestChosenColumnId
+        requestAutoFit(in: workspaceId)
         return true
     }
 }
@@ -414,7 +421,7 @@ extension NiriLayoutEngine {
     ) {
         guard context.orientation == .horizontal else { return }
         for column in columns(in: context.workspaceId) where column.cachedWidth > 0 {
-            let target = column.cachedWidth
+            let target = column.settledWidth
             let start = drawn.columnWidths.first { $0.column === column }?.width
                 ?? column.windowNodes.lazy.compactMap { window -> CGFloat? in
                     guard !drawn.hidden.contains(window.token),
@@ -423,7 +430,12 @@ extension NiriLayoutEngine {
                     else { return nil }
                     return previous.width + target - landing.width
                 }.first
-            guard let start, abs(start - target) > 0.5 else { continue }
+            guard let start, abs(start - target) > 0.5 else {
+                column.animateWidthTo(
+                    newWidth: target, clock: animationClock, config: windowMovementAnimationConfig, animated: false
+                )
+                continue
+            }
             column.cachedWidth = start
             column.animateWidthTo(
                 newWidth: target,

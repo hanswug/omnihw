@@ -36,6 +36,11 @@ extension NiriLayoutEngine {
         alignViewport(toFirstOf: Array(columns[current]), context: context, state: &state)
     }
 
+    func refillPageAfterRestore(context: NiriInteractionContext, state: inout ViewportState) {
+        guard shrinkToFit else { return }
+        pageFillIfRequested(context: context, projection: projectedColumns(in: context.workspaceId), state: &state)
+    }
+
     func pageCut(
         _ columns: [NiriProjectedColumn],
         visibleCount: Int,

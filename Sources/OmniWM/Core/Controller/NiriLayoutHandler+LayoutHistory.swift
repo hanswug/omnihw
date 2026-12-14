@@ -258,6 +258,7 @@ extension NiriLayoutHandler {
                 if token != focused { fronted = window }
                 selectRestoredWindow(window, engine: engine, context: context, state: &state)
             }
+            engine.refillPageAfterRestore(context: context, state: &state)
             let anchor = state.selectedNodeId.flatMap { engine.findNode(by: $0, in: wsId) as? NiriWindow }
                 ?? engine.root(for: wsId)?.allWindows.first
             if let anchor {
