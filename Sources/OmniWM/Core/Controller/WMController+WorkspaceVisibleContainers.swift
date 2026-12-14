@@ -23,6 +23,11 @@ extension WMController {
         return ownVisibleContainerCount(forWorkspaceNamed: name, on: monitor) ?? displayDefault
     }
 
+    func visibleContainerCount(forWorkspaceNamed name: String, on monitor: Monitor) -> Int {
+        ownVisibleContainerCount(forWorkspaceNamed: name, on: monitor)
+            ?? settings.niri.visibleContainerCountUntracked(for: monitor)
+    }
+
     var hasWorkspaceVisibleContainers: Bool {
         refreshVisibleContainersIndex()
         return !workspaceVisibleContainersIndex.entries.isEmpty

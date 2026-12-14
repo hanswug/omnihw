@@ -148,7 +148,7 @@ extension AXEventHandler {
         else {
             return nil
         }
-        if controller.initialPlacementPolicies.canUseFocusedTab {
+        if controller.initialPlacementPolicies.canUseFocusedTab || controller.settings.niri.tabWhenVCFullUntracked {
             initialPlacementAnchor = focusedToken
         }
         return workspaceId

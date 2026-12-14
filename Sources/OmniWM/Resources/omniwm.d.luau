@@ -269,6 +269,7 @@ export type Bar = {
     badges: "off" | "dot" | "text",
     layout: ("niri" | "dwindle")?,
     padding: string?,
+    tabWhenVCFull: boolean?,
     workspacesRoom: number?,
     style: BarStyle?,
     workspaces: { BarWorkspace },

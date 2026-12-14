@@ -279,6 +279,8 @@ extension CommandHandler {
             layoutHandler(as: LayoutSizable.self)?.balanceSizes()
         case let .setVisibleContainers(count):
             return setWorkspaceVisibleContainers(count)
+        case .toggleTabWhenVCFull:
+            return controller.toggleTabWhenVCFull()
         case .undo:
             stepLayoutHistory(undo: true, controller: controller)
         case .redo:

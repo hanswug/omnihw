@@ -162,6 +162,15 @@ extension ActionCatalog {
                 )
             )
         }
+        specs.append(
+            action(
+                id: "toggleTabWhenVCFull",
+                command: .sizing(.toggleTabWhenVCFull),
+                category: .layout,
+                binding: KeyBinding(keyCode: UInt32(kVK_ANSI_V), modifiers: UInt32(controlKey | optionKey)),
+                keywords: ["tab", "tabs", "visible containers", "full", "new windows", "placement"]
+            )
+        )
     }
 
     static func appendLayoutHistoryBindings(_ specs: inout [ActionSpec]) {

@@ -77,6 +77,7 @@ constexpr std::array commandGroups{
     CommandGroup{"toggleShortcutPause", 21, false},
     CommandGroup{"toggleSplit", 12, false},
     CommandGroup{"toggleSystemStats", 19, false},
+    CommandGroup{"toggleTabWhenVcFull", 23, false},
     CommandGroup{"toggleWindowMode", 18, false},
     CommandGroup{"toggleWorkspaceBar", 20, false},
     CommandGroup{"toggleWorkspaceLayout", 23, false},

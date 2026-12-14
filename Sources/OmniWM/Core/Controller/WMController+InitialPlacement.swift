@@ -25,20 +25,17 @@ extension WMController {
         context: borrowing InitialPlacementContext,
         resolvedMonitorId: inout Monitor.ID?
     ) -> InitialWindowPlacement? {
-        guard !initialPlacementPolicies.isEmpty, metadata.mode == .tiling,
+        guard metadata.mode == .tiling,
               context.rung != .existingEntry, context.rung != .structuralReplacement, context.rung != .trackedParent
         else { return nil }
-        guard let index = matchingInitialPlacement(for: metadata, resolvedMonitorId: &resolvedMonitorId) else {
-            return nil
-        }
+        guard !initialPlacementPolicies.isEmpty,
+              let index = matchingInitialPlacement(for: metadata, resolvedMonitorId: &resolvedMonitorId)
+        else { return tabWhenVCFullPlacement(for: token, metadata: metadata, context: context) }
         let policy = initialPlacementPolicies.decision(at: index)
         let manager = workspaceManager
         let originalWorkspace = metadata.workspaceId
         let topology = manager.spaceTopology
-        guard !topology.isWindowOnFullscreenSpace(token.windowId),
-              !topology.isWindowOnKnownInactiveSpace(token.windowId),
-              !manager.isAppHidden(pid: token.pid)
-        else { return nil }
+        guard allowsInitialPlacement(for: token) else { return nil }
 
         let workspaceId: WorkspaceDescriptor.ID
         let redirectedMonitorId: Monitor.ID?
@@ -62,12 +59,19 @@ extension WMController {
             let anchor = context.focusedWorkspaceId == workspaceId ? context.focusedToken : nil
             niri = NiriInitialPlacement(workspaceId: workspaceId, action: action, anchor: anchor)
         } else {
-            niri = nil
+            niri = tabWhenVCFullNiriPlacement(in: workspaceId, context: context)
         }
         guard workspaceId != originalWorkspace || niri != nil else { return nil }
         guard !manager.hasPreparedAdmissionRestore(for: token, metadata: metadata) else { return nil }
         if let redirectedMonitorId { resolvedMonitorId = redirectedMonitorId }
         return InitialWindowPlacement(workspaceId: workspaceId, niri: niri)
+    }
+
+    func allowsInitialPlacement(for token: WindowToken) -> Bool {
+        let topology = workspaceManager.spaceTopology
+        return !topology.isWindowOnFullscreenSpace(token.windowId)
+            && !topology.isWindowOnKnownInactiveSpace(token.windowId)
+            && !workspaceManager.isAppHidden(pid: token.pid)
     }
 
     private func matchingInitialPlacement(

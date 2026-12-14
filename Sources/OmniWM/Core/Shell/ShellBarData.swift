@@ -146,6 +146,7 @@ struct ShellBarData: Equatable, Sendable {
     var badges = "off"
     var layout: ActiveLayoutKind?
     var padding: String?
+    var tabWhenVCFull = false
     var style = ShellBarStyle()
     var barEnabled = true
     var workspaces: [ShellBarWorkspace] = []
@@ -167,7 +168,7 @@ struct ShellBarData: Equatable, Sendable {
     }
 
     func write(to writer: inout ShellValueWriter) {
-        writer.map(8 + (layout == nil ? 0 : 1) + (padding == nil ? 0 : 1) + (workspacesRoom == nil ? 0 : 1))
+        writer.map(8 + optionalKeyCount)
         writer.key("drag")
         if let drag {
             drag.write(to: &writer)
@@ -182,18 +183,7 @@ struct ShellBarData: Equatable, Sendable {
         writer.string(island.rawValue)
         writer.key("badges")
         writer.string(badges)
-        if let layout {
-            writer.key("layout")
-            writer.string(layout.rawValue)
-        }
-        if let padding {
-            writer.key("padding")
-            writer.string(padding)
-        }
-        if let workspacesRoom {
-            writer.key("workspacesRoom")
-            writer.number(workspacesRoom)
-        }
+        writeOptionalKeys(to: &writer)
         writer.key("style")
         (barEnabled ? style : nil).map { $0.write(to: &writer) } ?? writer.null()
         writer.key("workspaces")
@@ -216,6 +206,29 @@ struct ShellBarData: Equatable, Sendable {
             writer.bool(scratchpad.visible)
             writer.key("windows")
             Self.write(scratchpad.windows, to: &writer)
+        }
+    }
+
+    private var optionalKeyCount: Int {
+        (layout == nil ? 0 : 1) + (padding == nil ? 0 : 1) + (tabWhenVCFull ? 1 : 0) + (workspacesRoom == nil ? 0 : 1)
+    }
+
+    private func writeOptionalKeys(to writer: inout ShellValueWriter) {
+        if let layout {
+            writer.key("layout")
+            writer.string(layout.rawValue)
+        }
+        if let padding {
+            writer.key("padding")
+            writer.string(padding)
+        }
+        if tabWhenVCFull {
+            writer.key("tabWhenVCFull")
+            writer.bool(true)
+        }
+        if let workspacesRoom {
+            writer.key("workspacesRoom")
+            writer.number(workspacesRoom)
         }
     }
 

@@ -113,6 +113,7 @@ extension IPCAutomationManifest {
         .sizing(.setWindowPrimarySpan): "Set or adjust the focused Niri window primary span.",
         .sizing(.setWindowSecondarySpan): "Set or adjust the focused Niri window secondary span.",
         .sizing(.setVisibleContainers): "Set how many Niri columns fit on screen for the workspace in view, on its display.",
+        .sizing(.toggleTabWhenVCFull): "Toggle Tab When VC Full: once a workspace has as many columns as its Visible Containers, new windows open as tabs in the focused column.",
         .swapWorkspaceWithMonitor: "Swap the active workspace with the active workspace on an adjacent monitor.",
         .dwindle(.balanceSizes): "Balance layout sizes in the active workspace.",
         .dwindle(.moveToRoot): "Move the selected Dwindle window to the root split.",

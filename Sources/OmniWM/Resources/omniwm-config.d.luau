@@ -322,6 +322,7 @@ export type OmniWMSettings = {
         showSharedEdgePreviews: boolean?,
         shrinkToFit: boolean?,
         singleWindowFit: string?,
+        tabWhenVCFull: boolean?,
         visibleContainerCount: number?,
     }?,
     overview: {
@@ -847,6 +848,7 @@ export type ConfigCommands = {
     read toggleShortcutPause: () -> ConfigAction,
     read toggleSplit: () -> ConfigAction,
     read toggleSystemStats: () -> ConfigAction,
+    read toggleTabWhenVcFull: () -> ConfigAction,
     read toggleWindowMode: () -> ConfigAction,
     read toggleWorkspaceBar: () -> ConfigAction,
     read toggleWorkspaceLayout: () -> ConfigAction,

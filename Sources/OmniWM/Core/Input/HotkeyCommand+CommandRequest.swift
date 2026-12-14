@@ -189,6 +189,8 @@ extension HotkeyCommand {
             self = .sizing(.setWindowSecondarySpan(NiriSizeChange(ipc: change)))
         case let .setVisibleContainers(count):
             self = .sizing(.setVisibleContainers(count))
+        case .toggleTabWhenVCFull:
+            self = .sizing(.toggleTabWhenVCFull)
         }
     }
 

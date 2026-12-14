@@ -16,11 +16,13 @@ final class ColumnModeToastController {
         case columnMode(isTabbed: Bool)
         case overflowUndone(columnId: NodeId, window: WindowToken?)
         case focusFeedback(IPCFocusFeedbackMode)
+        case tabWhenVCFull(Bool)
 
         var displayDuration: Duration {
             switch self {
             case .columnMode,
-                 .focusFeedback: .milliseconds(1500)
+                 .focusFeedback,
+                 .tabWhenVCFull: .milliseconds(1500)
             case .overflowUndone: .milliseconds(4000)
             }
         }
@@ -28,7 +30,8 @@ final class ColumnModeToastController {
         var followed: (columnId: NodeId, window: WindowToken?)? {
             switch self {
             case .columnMode,
-                 .focusFeedback: nil
+                 .focusFeedback,
+                 .tabWhenVCFull: nil
             case let .overflowUndone(columnId, window): (columnId, window)
             }
         }
@@ -196,6 +199,7 @@ struct ColumnModeToastView: View {
         case let .columnMode(isTabbed): isTabbed ? "Tabbed mode on" : "Tabbed mode off"
         case .overflowUndone: "Not enough room for these windows, so the change was undone."
         case let .focusFeedback(mode): "Focus feedback: \(mode.displayName)"
+        case let .tabWhenVCFull(isOn): isOn ? "Tab When VC Full: on" : "Tab When VC Full: off"
         }
     }
 

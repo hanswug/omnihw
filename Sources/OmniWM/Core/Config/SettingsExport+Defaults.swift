@@ -119,7 +119,8 @@ extension SettingsExport.Niri {
             keepSizesOnDisplayMove: false,
             keepSizesOnSettingsChange: false,
             keepStripEndsOnScreen: false,
-            showSharedEdgePreviews: false
+            showSharedEdgePreviews: false,
+            tabWhenVCFull: false
         )
     }
 }
