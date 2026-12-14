@@ -139,11 +139,13 @@ extension DwindleLayoutHandler {
             workArea: frames.workingFrame.size,
             cappedAxes: monitor.neighborAxes(among: controller.workspaceManager.monitors)
         )
+        let ruleLimit = refresh.ruleMinimumLimit(for: frames, on: monitor)
         let probe = DwindleLayoutEngine()
         probe.tabRailWidth = engine.tabRailWidth
         for member in candidate.members {
             probe.updateWindowConstraints(
-                for: member.token, constraints: refresh.cachedLayoutConstraints(for: member.token, bounds: bounds)
+                for: member.token,
+                constraints: refresh.cachedLayoutConstraints(for: member.token, bounds: bounds, ruleLimit: ruleLimit)
             )
         }
         let settings = controller.resolvedDwindleSettings(for: monitor)

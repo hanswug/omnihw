@@ -31,6 +31,11 @@ struct NiriPageCut: Equatable {
         self.pages = pages
     }
 
+    static func widthFloor(workingSpan: CGFloat, visibleCount: Int, gap: CGFloat) -> CGFloat {
+        let count = max(visibleCount, 1)
+        return max(0, (workingSpan - CGFloat(count + 1) * gap) / CGFloat(count) / 4)
+    }
+
     func page(containing column: Int) -> Int? {
         pages.firstIndex { $0.contains(column) }
     }

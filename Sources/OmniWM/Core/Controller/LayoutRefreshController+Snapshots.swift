@@ -25,7 +25,7 @@ extension LayoutRefreshController {
         for entry: borrowing WindowState,
         isExcluded: Bool,
         resolveConstraints: Bool,
-        bounds: (workArea: CGSize, cappedAxes: MonitorNeighborAxes),
+        bounds: WindowSnapshotBounds,
         controller: WMController
     ) -> LayoutWindowSnapshot {
         let layoutReason = entry.layoutReason
@@ -49,7 +49,9 @@ extension LayoutRefreshController {
         var mergedConstraints = constraints
         var packingHints = ObservedPackingHints.none
         if resolveConstraints {
-            packingHints = mergeObservedAndRuleConstraints(&mergedConstraints, entry: entry, controller: controller)
+            packingHints = mergeObservedAndRuleConstraints(
+                &mergedConstraints, entry: entry, controller: controller, ruleLimit: bounds.ruleLimit
+            )
         }
 
         let hiddenState = entry.hiddenState
@@ -133,6 +135,7 @@ extension LayoutRefreshController {
         let monitorSnapshot = geometry
             ?? buildMonitorSnapshot(for: workspaceId, on: monitor, orientation: orientation)
         let neighborAxes = monitor.neighborAxes(among: controller.workspaceManager.monitors)
+        let ruleLimit = ruleMinimumLimit(for: monitorSnapshot, on: monitor)
         var excludedTokens: Set<WindowToken> = []
         var windows: [LayoutWindowSnapshot] = []
         windows.reserveCapacity(controller.workspaceManager.windowCount(in: workspaceId))
@@ -144,7 +147,9 @@ extension LayoutRefreshController {
                     for: entry,
                     isExcluded: isExcluded,
                     resolveConstraints: resolveConstraints,
-                    bounds: (monitorSnapshot.workingFrame.size, neighborAxes),
+                    bounds: WindowSnapshotBounds(
+                        workArea: monitorSnapshot.workingFrame.size, cappedAxes: neighborAxes, ruleLimit: ruleLimit
+                    ),
                     controller: controller
                 ))
             }
@@ -174,11 +179,15 @@ extension LayoutRefreshController {
             for: token,
             maxAge: .greatestFiniteMagnitude
         ) ?? .unconstrained
-        _ = mergeObservedAndRuleConstraints(&constraints, entry: entry, controller: controller)
+        let snapshot = buildMonitorSnapshot(for: workspaceId, on: monitor)
+        _ = mergeObservedAndRuleConstraints(
+            &constraints, entry: entry, controller: controller,
+            ruleLimit: ruleMinimumLimit(for: snapshot, on: monitor)
+        )
         return Self.overflowCappedConstraints(
             constraints,
             layoutReason: entry.layoutReason,
-            workArea: buildMonitorSnapshot(for: workspaceId, on: monitor).workingFrame.size,
+            workArea: snapshot.workingFrame.size,
             cappedAxes: monitor.neighborAxes(among: controller.workspaceManager.monitors)
         )
     }
@@ -186,6 +195,7 @@ extension LayoutRefreshController {
     func cachedLayoutConstraints(
         for token: WindowToken,
         bounds: (workArea: CGSize, cappedAxes: MonitorNeighborAxes),
+        ruleLimit: CGSize? = nil,
         includesObservedMinimumWidth: Bool = true
     ) -> WindowSizeConstraints {
         guard let controller, let entry = controller.workspaceManager.entry(for: token) else { return .unconstrained }
@@ -197,7 +207,7 @@ extension LayoutRefreshController {
         }
         _ = mergeObservedAndRuleConstraints(
             &constraints, entry: entry, controller: controller,
-            includesObservedMinimumWidth: includesObservedMinimumWidth
+            ruleLimit: ruleLimit, includesObservedMinimumWidth: includesObservedMinimumWidth
         )
         return Self.overflowCappedConstraints(
             constraints,
@@ -211,13 +221,16 @@ extension LayoutRefreshController {
         _ mergedConstraints: inout WindowSizeConstraints,
         entry: borrowing WindowState,
         controller: WMController,
+        ruleLimit: CGSize? = nil,
         includesObservedMinimumWidth: Bool = true
     ) -> ObservedPackingHints {
         if let minW = entry.ruleEffects.minWidth {
-            mergedConstraints.minSize.width = max(mergedConstraints.minSize.width, minW)
+            let rule = ruleLimit.map { min(minW, $0.width) } ?? minW
+            mergedConstraints.minSize.width = max(mergedConstraints.minSize.width, rule)
         }
         if let minH = entry.ruleEffects.minHeight {
-            mergedConstraints.minSize.height = max(mergedConstraints.minSize.height, minH)
+            let rule = ruleLimit.map { min(minH, $0.height) } ?? minH
+            mergedConstraints.minSize.height = max(mergedConstraints.minSize.height, rule)
         }
         let evidence = controller.workspaceManager.observedSizeEvidence(for: entry.token)
         if let observedMin = evidence?.minSize {

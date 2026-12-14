@@ -43,21 +43,25 @@ extension NiriLayoutEngine {
         in workspaceId: WorkspaceDescriptor.ID
     ) -> NiriPageCut {
         let latest = states[workspaceId]?.latestChosenColumnId
+        let frame = geometry.workingFrame
+        let workingSpan = geometry.orientation == .horizontal ? frame.width : frame.height
+        let floor = NiriPageCut.widthFloor(workingSpan: workingSpan, visibleCount: visibleCount, gap: geometry.gaps)
         let needed = columns.map { column in
-            constrainedProjectedPrimarySpan(
-                column.column.keepsChosenPrimarySpan && column.column.id == latest
+            let chosen = column.column.keepsChosenPrimarySpan && column.column.id == latest
+            let span = constrainedProjectedPrimarySpan(
+                chosen
                     ? rawProjectedPrimarySpan(
                         for: column, workingFrame: geometry.workingFrame, gap: geometry.gaps,
                         orientation: geometry.orientation
                     ) : 0,
                 for: column, workingFrame: geometry.workingFrame, gap: geometry.gaps, orientation: geometry.orientation
             )
+            return chosen ? span : max(span, floor)
         }
-        let frame = geometry.workingFrame
         return NiriPageCut(
             minimumSpans: needed,
             visibleCount: visibleCount,
-            workingSpan: geometry.orientation == .horizontal ? frame.width : frame.height,
+            workingSpan: workingSpan,
             gap: geometry.gaps,
             tolerance: 1 / displayScale(in: workspaceId)
         )
