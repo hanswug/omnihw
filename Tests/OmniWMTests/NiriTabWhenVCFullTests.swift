@@ -108,6 +108,20 @@ final class NiriTabWhenVCFullTests: XCTestCase {
         XCTAssertTrue(fixture.controller.settings.niri.tabWhenVCFull)
     }
 
+    func testAConfigFromBeforeTheToggleGetsItsKey() throws {
+        let id = "toggleTabWhenVCFull"
+        let defaults = HotkeyBindingRegistry.defaults()
+        let expected = try XCTUnwrap(defaults.first { $0.id == id }?.binding)
+        XCTAssertNotEqual(expected, .unassigned)
+        let older = defaults
+            .filter { $0.id != id && !HotkeyBindingRegistry.idsGivenTheirDefaultWhenMissing.contains($0.id) }
+            .map { PersistedHotkeyBinding(id: $0.id, trigger: $0.binding) }
+
+        let resolved = try HotkeyBindingRegistry.resolve(older)
+
+        XCTAssertEqual(resolved.first { $0.id == id }?.binding, expected)
+    }
+
     private func makeFixture() throws -> Fixture {
         let fixture = try Fixture()
         fixture.controller.settings.niri.visibleContainerCount = visibleCount
