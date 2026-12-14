@@ -166,6 +166,22 @@ final class NiriPageFillTests: XCTestCase {
         )
     }
 
+    func testMovingAColumnAcrossAPageEdgeRefillsBothPages() throws {
+        let visibleCount = 3
+        let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5, minimumFraction: 0.25)
+        try fixture.focusColumn(visibleCount - 1)
+
+        XCTAssertEqual(fixture.controller.commandHandler.performCommand(.moveColumn(.right)), .executed)
+        try fixture.settle()
+
+        let pages = try fixture.pages()
+        XCTAssertEqual(pages, evenPages(columnCount: fixture.tokens.count, visibleCount: visibleCount))
+        for page in pages {
+            XCTAssertEqual(try fixture.filledSpan(of: page), try fixture.workingSpan(), accuracy: fixture.pixel)
+        }
+        XCTAssertEqual(try fixture.shownColumns(), Array(visibleCount ..< fixture.tokens.count))
+    }
+
     func testBalanceForgetsAChosenWidth() throws {
         let visibleCount = 3
         let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 2 * visibleCount, minimumFraction: 0.25)

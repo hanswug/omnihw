@@ -186,6 +186,7 @@ extension NiriLayoutHandler {
                 state: &state,
                 preservingViewport: preservingViewport
             ) else { return nil }
+            ctx.engine.requestAutoFit(in: ctx.wsId)
             ctx.prepareCapturedAnimation(oldFrames: oldFrames)
             return NiriStructuralMutation(operation: .columnMoved)
         }
