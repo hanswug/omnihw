@@ -363,6 +363,7 @@ extension HotkeyCenter {
         case .keyDown:
             let decision = hyperTrigger.handleKeyDown(keyCode, timestamp: timestamp)
             recordHyperDecision("keyDown", decision)
+            let extraFlags: UInt64
             switch decision {
             case .suppress:
                 return nil
@@ -370,16 +371,17 @@ extension HotkeyCenter {
                 capsLockToggler.toggle()
                 return nil
             case .inject:
-                injectHyperFlags(into: event)
+                extraFlags = Self.hyperFlagMask
             case .passThrough:
-                break
+                extraFlags = 0
             }
             if dispatchCommandKeyDown(
-                keyCode: keyCode, rawFlags: event.flags.rawValue,
+                keyCode: keyCode, rawFlags: event.flags.rawValue | extraFlags,
                 isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0
             ) {
                 return nil
             }
+            if extraFlags != 0 { event.flags = hyperTrigger.addingModifiers(extraFlags, to: event.flags) }
             return Unmanaged.passUnretained(event)
         case .keyUp:
             if releaseSuppressedKey(keyCode) {
@@ -422,20 +424,19 @@ extension HotkeyCenter {
         recordHyperDecision("apply", decision)
         switch decision {
         case .suppress:
-            return nil
+            guard let keyCode = hyperTrigger.takeReleasedModifier(keeping: event.flags) else { return nil }
+            event.type = .flagsChanged
+            event.setIntegerValueField(.keyboardEventKeycode, value: Int64(keyCode))
+            return Unmanaged.passUnretained(event)
         case .passThrough:
             return Unmanaged.passUnretained(event)
         case .inject:
-            injectHyperFlags(into: event)
+            event.flags = hyperTrigger.addingModifiers(Self.hyperFlagMask, to: event.flags)
             return Unmanaged.passUnretained(event)
         case .toggleCapsLock:
             capsLockToggler.toggle()
             return nil
         }
-    }
-
-    private func injectHyperFlags(into event: CGEvent) {
-        event.flags = CGEventFlags(rawValue: event.flags.rawValue | Self.hyperFlagMask)
     }
 
     private func recordHyperDecision(_ phase: String, _ decision: HyperTriggerStateMachine.Decision) {
