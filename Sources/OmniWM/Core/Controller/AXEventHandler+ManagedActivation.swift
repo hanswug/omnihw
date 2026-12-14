@@ -276,7 +276,7 @@ extension AXEventHandler {
         let preserveViewport = animationDriver.hasUserMotion(in: wsId)
             || preservesEchoViewport
             || preservesAppTerminationRecoveryViewport(for: entry.token)
-        let clickFocusWithoutScrolling = controller.settings.focus.clickFocusWithoutScrolling
+        let clickFocusWithoutScrolling = PagesLock.clickFocusWithoutScrolling
             && hasRecentMouseFocusIntent(for: entry.token)
             && engine.effectiveSettings(in: wsId).centerFocusedColumn != .always
         let preserveReplacementViewport = isProtectedManagedReplacementFocus(

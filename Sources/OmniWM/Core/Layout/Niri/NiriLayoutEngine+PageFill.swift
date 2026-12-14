@@ -135,6 +135,10 @@ extension NiriLayoutEngine {
         )
     }
 
+    func usesAutomaticContainerSpan(_ settings: ResolvedNiriSettings) -> Bool {
+        shrinkToFit || settings.defaultContainerPrimarySpan == nil
+    }
+
     func pageVisibleCount(in workspaceId: WorkspaceDescriptor.ID) -> Int {
         let monitor = states[workspaceId]?.attachedMonitorId.flatMap { monitors[$0] }
         guard monitor?.containsWorkspace(workspaceId) == true else { return visibleContainerCount }

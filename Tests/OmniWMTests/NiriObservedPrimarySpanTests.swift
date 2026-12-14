@@ -12,6 +12,11 @@ final class NiriObservedPrimarySpanTests: XCTestCase {
     private let windowId = 78_312
     private let gap: CGFloat = 12
     private let defaultSpan: CGFloat = 0.5
+    private let pagesVisibleCount = 3
+
+    private var pagesAutoSpan: CGFloat {
+        1 / CGFloat(pagesVisibleCount)
+    }
 
     func testKeptSizeUsesThePrimaryAxisAndCapsItToThatAxis() throws {
         let engine = NiriLayoutEngine()
@@ -54,6 +59,13 @@ final class NiriObservedPrimarySpanTests: XCTestCase {
         }
     }
 
+    func testWithPagesANewWindowOpensAtTheAutoSpanEvenInAppSizeModeOnBothAxes() throws {
+        for orientation: Monitor.Orientation in [.horizontal, .vertical] {
+            let result = try admittedSizing(orientation: orientation, opening: true, enabled: true, pages: true)
+            XCTAssertEqual(orientation == .horizontal ? result.width : result.height, .proportion(pagesAutoSpan))
+        }
+    }
+
     func testKeepExistingSizeControlsExistingWindowAdmissionOnBothAxes() throws {
         for orientation: Monitor.Orientation in [.horizontal, .vertical] {
             for enabled in [false, true] {
@@ -80,7 +92,8 @@ final class NiriObservedPrimarySpanTests: XCTestCase {
         orientation: Monitor.Orientation,
         opening: Bool,
         enabled: Bool,
-        rule: CGFloat? = nil
+        rule: CGFloat? = nil,
+        pages: Bool = false
     ) throws -> NiriContainerSizingState {
         let controller = WindowAdmissionTestSupport.controller(prefix: "NiriObservedPrimarySpanTests")
         let observed = observed
@@ -101,6 +114,11 @@ final class NiriObservedPrimarySpanTests: XCTestCase {
             for: monitor
         )
         controller.enableNiriLayout()
+        if pages {
+            controller.settings.niri.visibleContainerCount = pagesVisibleCount
+            controller.applyNiriVisibleContainerSettings()
+            controller.niriLayoutHandler.updateNiriConfig(shrinkToFit: true)
+        }
         let engine = try XCTUnwrap(controller.niriEngine)
         let token = controller.workspaceManager.addWindow(
             AXWindowRef(element: AXUIElementCreateApplication(getpid()), windowId: windowId),

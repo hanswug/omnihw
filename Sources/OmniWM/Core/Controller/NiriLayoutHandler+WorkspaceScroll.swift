@@ -107,7 +107,7 @@ extension NiriLayoutHandler {
         let reconcile = NiriScrollReconcile(
             keepsClickedSelectionOffscreen: request.state.clickFocusedNodeId != nil
                 && request.state.clickFocusedNodeId == request.state.selectedNodeId
-                && controller.settings.focus.clickFocusWithoutScrolling,
+                && PagesLock.clickFocusWithoutScrolling,
             settlesUnprojectedStrip: exclusions.isEmpty
         )
         guard let target = strip.scrollTarget(

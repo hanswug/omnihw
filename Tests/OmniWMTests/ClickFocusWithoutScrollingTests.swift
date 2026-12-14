@@ -71,21 +71,6 @@ final class ClickFocusWithoutScrollingTests: XCTestCase {
             _ = controller.workspaceManager.applySessionPatch(plan.sessionPatch)
             return state
         }
-
-        func scrollToStart() {
-            controller.workspaceManager.withNiriViewportState(for: workspaceId) { state in
-                state.activeColumnIndex = 0
-                state.jumpOffset(to: 0)
-            }
-        }
-
-        func scrollWheelOneColumnBack() {
-            controller.mouseEventHandler.handleScrollWheelFromTap(MouseScrollIntake(
-                location: monitor.frame.center, deltaX: -niriWheelScrollTickAmount, deltaY: 0, momentumPhase: 0,
-                phase: 0,
-                modifiersRawValue: controller.settings.gestures.scrollModifierKey.cgEventFlag.rawValue
-            ))
-        }
     }
 
     func testClickScrollsWindowIntoViewByDefault() throws {
@@ -96,24 +81,12 @@ final class ClickFocusWithoutScrollingTests: XCTestCase {
         }
     }
 
-    func testClickKeepsViewportAndMovesAnchorToClickedColumn() throws {
+    func testAClickRevealsTheClickedWindowEvenWithTheStoredSettingOn() throws {
         try withFixture(clickFocusWithoutScrolling: true) { fixture in
-            let before = try fixture.viewOrigin(of: fixture.state)
             try fixture.activateTarget(afterClick: true)
             XCTAssertEqual(fixture.state.selectedNodeId, fixture.target.id)
-            XCTAssertEqual(try fixture.viewOrigin(of: fixture.state), before)
-            let relaidOut = try fixture.relayout()
-            XCTAssertEqual(try fixture.viewOrigin(of: relaidOut), before)
-            XCTAssertEqual(relaidOut.activeColumnIndex, try fixture.columnIndex(of: fixture.target))
-            XCTAssertFalse(try fixture.isFullyVisible(fixture.target, in: relaidOut))
-        }
-    }
-
-    func testClickKeepsViewportWhenCenteringOnOverflow() throws {
-        try withFixture(clickFocusWithoutScrolling: true, centerFocusedColumn: .onOverflow) { fixture in
-            let before = try fixture.viewOrigin(of: fixture.state)
-            try fixture.activateTarget(afterClick: true)
-            XCTAssertEqual(try fixture.viewOrigin(of: fixture.relayout()), before)
+            XCTAssertTrue(try fixture.isFullyVisible(fixture.target, in: fixture.relayout()))
+            XCTAssertTrue(fixture.controller.settings.focus.clickFocusWithoutScrolling)
         }
     }
 
@@ -124,47 +97,13 @@ final class ClickFocusWithoutScrollingTests: XCTestCase {
         }
     }
 
-    func testWheelStepsFromClickedColumn() throws {
-        try withFixture(clickFocusWithoutScrolling: true) { fixture in
-            fixture.controller.settings.gestures.scrollEnabled = true
-            try fixture.activateTarget(afterClick: true)
-            _ = try fixture.relayout()
-            fixture.scrollWheelOneColumnBack()
-            XCTAssertEqual(fixture.state.selectedNodeId, fixture.nodes[fixture.targetIndex - 1].id)
-        }
-    }
-
-    func testKeyboardFocusAfterClickRevealsAgainOnRelayout() throws {
-        try withFixture(clickFocusWithoutScrolling: true) { fixture in
-            try fixture.activateTarget(afterClick: true)
-            _ = try fixture.relayout()
-            XCTAssertTrue(fixture.controller.niriLayoutHandler.focusNeighbor(direction: .left))
-            XCTAssertTrue(fixture.controller.niriLayoutHandler.focusNeighbor(direction: .right))
-            XCTAssertEqual(fixture.state.selectedNodeId, fixture.target.id)
-            fixture.scrollToStart()
-            XCTAssertFalse(try fixture.isFullyVisible(fixture.target, in: fixture.state))
-            XCTAssertTrue(try fixture.isFullyVisible(fixture.target, in: fixture.relayout()))
-        }
-    }
-
-    func testTurningSettingOffRevealsOnNextRelayout() throws {
-        try withFixture(clickFocusWithoutScrolling: true) { fixture in
-            try fixture.activateTarget(afterClick: true)
-            _ = try fixture.relayout()
-            fixture.controller.settings.focus.clickFocusWithoutScrolling = false
-            XCTAssertTrue(try fixture.isFullyVisible(fixture.target, in: fixture.relayout()))
-        }
-    }
-
     private func withFixture(
         clickFocusWithoutScrolling: Bool,
-        centerFocusedColumn: CenterFocusedColumn = .never,
         _ body: (Fixture) throws -> Void
     ) throws {
         let controller = WindowAdmissionTestSupport.controller(prefix: "ClickFocusWithoutScrollingTests")
         defer { controller.layoutRefreshController.resetState() }
         controller.settings.focus.clickFocusWithoutScrolling = clickFocusWithoutScrolling
-        controller.settings.niri.centerFocusedColumn = centerFocusedColumn
         controller.motionPolicy.animationsEnabled = false
         let frame = CGRect(x: 0, y: 0, width: 1_000, height: 800)
         let monitor = Monitor(

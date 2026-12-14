@@ -20,7 +20,7 @@ extension NiriLayoutEngine {
         in workspaceId: WorkspaceDescriptor.ID
     ) -> Bool {
         guard opening else { return keepsExistingWidth }
-        return effectiveSettings(in: workspaceId).opensNewWindowsAtAppWidth && !hasRuleWidth()
+        return !shrinkToFit && effectiveSettings(in: workspaceId).opensNewWindowsAtAppWidth && !hasRuleWidth()
     }
 
     func keptContainerSizingState(

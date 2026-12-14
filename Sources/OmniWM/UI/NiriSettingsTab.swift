@@ -59,26 +59,6 @@ private struct GlobalNiriSettingsSection: View {
     @State private var windowTilingSettingsProbe = WindowTilingSettingsProbe()
 
     var body: some View {
-        let spanMode = Binding<NiriDefaultSpanSettingsSection.Mode>(
-            get: {
-                if settings.niri.defaultContainerPrimarySpan != nil { return .custom }
-                return settings.niri.opensNewWindowsAtAppWidth ? .app : .auto
-            },
-            set: { mode in
-                settings.niri.opensNewWindowsAtAppWidth = mode == .app
-                settings.niri.defaultContainerPrimarySpan = mode == .custom
-                    ? (settings.niri.defaultContainerPrimarySpan ?? 0.5)
-                    : nil
-                controller.applyNiriDefaultSpanSettings()
-            }
-        )
-        let defaultContainerPrimarySpanPercent = Binding(
-            get: { Int(((settings.niri.defaultContainerPrimarySpan ?? 0.5) * 100).rounded()) },
-            set: { newPercent in
-                settings.niri.defaultContainerPrimarySpan = Double(min(100, max(5, newPercent))) / 100.0
-                controller.updateNiriConfig(defaultContainerPrimarySpan: settings.niri.defaultContainerPrimarySpan)
-            }
-        )
         let presets = settings.niri.containerPrimarySpanPresets
 
         Section("Niri Layout") {
@@ -163,13 +143,14 @@ private struct GlobalNiriSettingsSection: View {
                     controller.layoutRefreshController.requestRelayout(reason: .layoutConfigChanged)
                 }
 
-            Toggle("Focus Clicked Windows Without Scrolling", isOn: Bindable(settings.focus).clickFocusWithoutScrolling)
-                .id("Focus Clicked Windows Without Scrolling")
-                .settingsField(.focusClickFocusWithoutScrolling)
-
-            SettingsCaption(
-                "A left click on a partially visible window focuses it without moving the viewport. Keyboard navigation, gestures, Cmd-Tab, and the Dock still scroll windows into view. Has no effect when Center Focused Column is Always."
+            Toggle(
+                "Focus Clicked Windows Without Scrolling",
+                isOn: .constant(PagesLock.clickFocusWithoutScrolling)
             )
+            .id("Focus Clicked Windows Without Scrolling")
+            .settingsField(.focusClickFocusWithoutScrolling)
+            .lockedByPages()
+            SettingsCaption(PagesLockedText.clickFocus)
 
             Toggle("Allow Overscroll", isOn: .constant(false))
                 .id("Allow Overscroll")
@@ -256,11 +237,7 @@ private struct GlobalNiriSettingsSection: View {
             )
         }
 
-        NiriDefaultSpanSettingsSection(
-            allowsGlobal: false,
-            mode: spanMode,
-            percent: defaultContainerPrimarySpanPercent
-        )
+        NiriDefaultSpanSettingsSection(allowsGlobal: false)
 
         NiriKeptSizesSettingsSection(settings: settings, controller: controller)
 
@@ -347,73 +324,26 @@ extension GlobalNiriSettingsSection {
 }
 
 struct NiriDefaultSpanSettingsSection: View {
-    enum Mode {
-        case useGlobal
-        case auto
-        case app
-        case custom
-    }
-
     let allowsGlobal: Bool
     var row: String?
-    @Binding var mode: Mode
-    @Binding var percent: Int
 
     var body: some View {
         Section("Default New Container Primary Span") {
-            Picker("Span Mode", selection: $mode) {
-                if allowsGlobal {
-                    Text("Use Global").tag(Mode.useGlobal)
-                }
-                Text("Auto").tag(Mode.auto)
-                Text("App’s Own Size").tag(Mode.app)
-                Text("Custom").tag(Mode.custom)
+            Picker("Span Mode", selection: .constant(0)) {
+                Text("Auto").tag(0)
+                Text("App’s Own Size").tag(1)
+                Text("Custom").tag(2)
             }
             .id("Span Mode")
             .pickerStyle(.segmented)
-            .frame(maxWidth: allowsGlobal ? 460 : 360)
+            .frame(maxWidth: 360)
             .settingsField(
                 allowsGlobal ? .monitorNiriOverrides : .niriDefaultContainerPrimarySpan,
                 row: row,
                 leaf: "defaultContainerPrimarySpan"
             )
-
-            if mode == .custom {
-                LabeledContent("Custom Span") {
-                    HStack {
-                        TextField("Custom Span", value: $percent, format: .number)
-                            .id("Custom Span")
-                            .labelsHidden()
-                            .textFieldStyle(.roundedBorder)
-                            .frame(width: 48)
-                            .multilineTextAlignment(.trailing)
-                        Text("%")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .settingsField(
-                    allowsGlobal ? .monitorNiriOverrides : .niriDefaultContainerPrimarySpan,
-                    row: row,
-                    leaf: "defaultContainerPrimarySpan"
-                )
-            }
-
-            switch mode {
-            case .useGlobal:
-                SettingsCaption("Follows the span setting for All Displays.")
-            case .auto:
-                SettingsCaption(
-                    "Auto divides the primary axis by the Visible Containers setting, or uses Preset 1 when that is Off."
-                )
-            case .app:
-                SettingsCaption(
-                    "A new window keeps its app’s width in a horizontal strip or height in a vertical strip. A window with an opening-size rule keeps its rule."
-                )
-            case .custom:
-                SettingsCaption(
-                    "New or claimed containers start at this primary span until you resize them."
-                )
-            }
+            .lockedByPages()
+            SettingsCaption(PagesLockedText.newColumnWidth)
         }
         .id("Default New Container Primary Span")
     }

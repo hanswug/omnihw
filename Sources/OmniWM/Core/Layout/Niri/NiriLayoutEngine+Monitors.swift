@@ -210,7 +210,7 @@ extension NiriLayoutEngine {
 
     private func rederiveAutomaticContainerSpans(in root: NiriRoot, for monitor: NiriMonitor) {
         guard !policies.keepsSizesOnDisplayMove,
-              effectiveSettings(for: monitor.id).defaultContainerPrimarySpan == nil
+              usesAutomaticContainerSpan(effectiveSettings(for: monitor.id))
         else { return }
         let reset = resolvedContainerResetPrimarySpan(for: monitor.id)
         switch monitor.orientation {

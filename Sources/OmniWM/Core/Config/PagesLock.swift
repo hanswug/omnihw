@@ -10,6 +10,7 @@ enum PagesLock {
     static let edgeOverscroll = NiriEdgeOverscroll.disabled
     static let shrinkToFit = true
     static let keepsSizesOnSettingsChange = false
+    static let clickFocusWithoutScrolling = false
     static let minimumVisibleContainerCount = 1
 
     static func visibleContainerCount(_ count: Int) -> Int {

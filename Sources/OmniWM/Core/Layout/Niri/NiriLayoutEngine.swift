@@ -390,11 +390,11 @@ extension NiriLayoutEngine {
     private func configuredContainerResetPrimarySpan(
         _ settings: ResolvedNiriSettings
     ) -> (proportion: CGFloat, presetWidthIdx: Int?) {
-        if let defaultSpan = settings.defaultContainerPrimarySpan {
-            let span = CGFloat(defaultSpan)
-            return (span, matchingPresetIndex(for: span))
+        guard !usesAutomaticContainerSpan(settings), let defaultSpan = settings.defaultContainerPrimarySpan else {
+            return (1.0 / CGFloat(settings.visibleContainerCount), nil)
         }
-        return (1.0 / CGFloat(settings.visibleContainerCount), nil)
+        let span = CGFloat(defaultSpan)
+        return (span, matchingPresetIndex(for: span))
     }
 
     func initialContainerSizingState(for proportion: CGFloat) -> NiriContainerSizingState {

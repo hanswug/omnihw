@@ -46,6 +46,31 @@ final class PagesLockTests: XCTestCase {
         XCTAssertTrue(settings.niri.keepSizesOnSettingsChange)
     }
 
+    func testNewColumnsAreAlwaysAutoWhateverTheSettingsSay() throws {
+        let (controller, settings, monitor) = try makeController()
+        let engine = try XCTUnwrap(controller.niriEngine)
+        settings.niri.defaultContainerPrimarySpan = changedSpan
+        controller.updateNiriConfig(defaultContainerPrimarySpan: changedSpan)
+        let workspaceId = try XCTUnwrap(controller.workspaceManager.workspaceId(named: "1"))
+        let globalCount = PagesLock.visibleContainerCount(settings.niri.visibleContainerCount)
+
+        XCTAssertEqual(engine.resolvedContainerResetPrimarySpan(for: monitor.id).proportion, 1 / CGFloat(overrideCount))
+        XCTAssertEqual(engine.resolvedContainerResetPrimarySpan(for: nil).proportion, 1 / CGFloat(globalCount))
+        XCTAssertNil(engine.resolvedContainerResetPrimarySpan(for: nil).presetWidthIdx)
+        XCTAssertFalse(engine.keepsEnteringWindowWidth(
+            opening: true, hasRuleWidth: false, keepsExistingWidth: false, in: workspaceId
+        ))
+        XCTAssertEqual(settings.niri.defaultContainerPrimarySpan, changedSpan)
+        XCTAssertTrue(settings.niri.opensNewWindowsAtAppWidth)
+        XCTAssertEqual(settings.niri.settings(for: monitor)?.defaultContainerPrimarySpan, .app)
+    }
+
+    func testClickFocusWithoutScrollingIsOffWhateverTheSettingsSay() throws {
+        let (_, settings, _) = try makeController()
+        XCTAssertFalse(PagesLock.clickFocusWithoutScrolling)
+        XCTAssertTrue(settings.focus.clickFocusWithoutScrolling)
+    }
+
     func testDwindleKeepsSingleWindowFitAtFillGloballyAndPerDisplay() throws {
         let (controller, settings, monitor) = try makeController()
         var override = settings.dwindle.settings(for: monitor) ?? MonitorDwindleSettings(monitorName: monitor.name)
@@ -71,6 +96,8 @@ final class PagesLockTests: XCTestCase {
     }
 
     private let overrideCount = 3
+    private let storedSpan = 0.7
+    private let changedSpan = 0.6
 
     private func makeController() throws -> (WMController, SettingsStore, Monitor) {
         let root = FileManager.default.temporaryDirectory
@@ -99,6 +126,9 @@ final class PagesLockTests: XCTestCase {
         settings.niri.keepSizeOnUnstack = true
         settings.niri.keepSizesOnDisplayMove = true
         settings.niri.keepSizesOnSettingsChange = true
+        settings.niri.defaultContainerPrimarySpan = storedSpan
+        settings.niri.opensNewWindowsAtAppWidth = true
+        settings.focus.clickFocusWithoutScrolling = true
         settings.quakeTerminal.enabled = false
         let frame = CGRect(x: 0, y: 0, width: 1600, height: 900)
         let monitor = Monitor(
@@ -112,6 +142,7 @@ final class PagesLockTests: XCTestCase {
         override.allowOverscroll = true
         override.edgePeekPercent = scrollingPeekPercent
         override.singleWindowFit = scrollingFit
+        override.defaultContainerPrimarySpan = .app
         settings.niri.update(override, for: monitor)
         settings.workspaces.configurations = [
             WorkspaceConfiguration(

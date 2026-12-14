@@ -182,11 +182,6 @@ extension WMController {
         niriLayoutHandler.updateNiriStripPolicies(niriStripPolicies)
     }
 
-    func applyNiriDefaultSpanSettings() {
-        updateNiriConfig(defaultContainerPrimarySpan: settings.niri.defaultContainerPrimarySpan)
-        applyNiriStripPolicies()
-    }
-
     func applyNiriVisibleContainerSettings() {
         updateNiriConfig(visibleContainerCount: settings.niri.visibleContainerCount)
         applyNiriStripPolicies()

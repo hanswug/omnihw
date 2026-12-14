@@ -140,7 +140,7 @@ final class NiriShrinkToFitTests: XCTestCase {
     func testPresetCyclingPastANeighbourCapParksItAndTheWrapBringsItBack() throws {
         let fixture = try makeFixture(shrinkToFit: true)
         let column = fixture.columns[0]
-        XCTAssertEqual(column.presetWidthIdx, 1)
+        XCTAssertEqual(column.cachedWidth, fixture.raw(0.5), accuracy: fixture.wholePoint)
         let neighbourMinimum = fixture.available(2) - fixture.raw(0.6)
         fixture.constrain(1, minimum: neighbourMinimum, maximum: 0)
 

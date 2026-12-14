@@ -19,34 +19,6 @@ struct MonitorNiriSettingsSection: View {
         let ms = monitor.settings(in: settings.niri.monitorOverrides)
         let row = ms?.id.uuidString
         let resolved = settings.niri.resolved(override: ms)
-        let effectiveSpan = resolved.defaultContainerPrimarySpan ?? 1.0 / Double(resolved.visibleContainerCount)
-        let spanMode = Binding<NiriDefaultSpanSettingsSection.Mode>(
-            get: {
-                switch monitor.settings(in: settings.niri.monitorOverrides)?.defaultContainerPrimarySpan {
-                case nil: .useGlobal
-                case .auto: .auto
-                case .app: .app
-                case .custom: .custom
-                }
-            },
-            set: { mode in
-                let span: NiriContainerPrimarySpanOverride? = switch mode {
-                case .useGlobal: nil
-                case .auto: .auto
-                case .app: .app
-                case .custom: .custom(effectiveSpan)
-                }
-                updateSetting { $0.defaultContainerPrimarySpan = span }
-            }
-        )
-        let spanPercent = Binding(
-            get: { Int((effectiveSpan * 100).rounded()) },
-            set: { percent in
-                updateSetting {
-                    $0.defaultContainerPrimarySpan = .custom(Double(min(100, max(5, percent))) / 100.0)
-                }
-            }
-        )
 
         Section("Niri Layout") {
             OverridableSlider(
@@ -165,6 +137,6 @@ struct MonitorNiriSettingsSection: View {
         }
         .id("Niri Layout")
 
-        NiriDefaultSpanSettingsSection(allowsGlobal: true, row: row, mode: spanMode, percent: spanPercent)
+        NiriDefaultSpanSettingsSection(allowsGlobal: true, row: row)
     }
 }
