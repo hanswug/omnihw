@@ -4584,7 +4584,8 @@ final class RuntimeArchitectureTests: XCTestCase {
         let newTabColumn = try XCTUnwrap(engine.column(of: newTabNode))
 
         XCTAssertFalse(newTabNode.hasMoveAnimationsRunning)
-        XCTAssertTrue(engine.hasAnyColumnAnimationsRunning(in: workspaceId))
+        XCTAssertTrue(engine.columns(in: workspaceId).last === engine.column(of: newColumnNode))
+        XCTAssertFalse(engine.hasAnyColumnAnimationsRunning(in: workspaceId))
         XCTAssertTrue(plan.animationDirectives.containsStartNiriScroll(for: workspaceId))
         XCTAssertTrue(plan.animationDirectives.containsActivateWindow(newColumnToken))
         XCTAssertEqual(newTabColumn.activeWindow?.token, newTabToken)
@@ -4651,8 +4652,9 @@ final class RuntimeArchitectureTests: XCTestCase {
         XCTAssertEqual(finalColumns[0].windowNodes.map(\.token), [existingTokens[0]])
         XCTAssertEqual(newColumn.displayMode, .normal)
         XCTAssertEqual(newColumn.windowNodes.map(\.token), [newToken])
+        XCTAssertTrue(finalColumns.last === newColumn)
         XCTAssertTrue(plan.animationDirectives.containsStartNiriScroll(for: workspaceId))
-        XCTAssertTrue(engine.hasAnyColumnAnimationsRunning(in: workspaceId))
+        XCTAssertFalse(engine.hasAnyColumnAnimationsRunning(in: workspaceId))
         XCTAssertEqual(patchedState.selectedNodeId, newNode.id)
         XCTAssertTrue(plan.animationDirectives.containsActivateWindow(newToken))
     }

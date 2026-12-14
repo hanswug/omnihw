@@ -239,7 +239,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         }
     }
 
-    func testBarUnfloatOfABackgroundWindowTilesItAfterFocusWithoutTakingFocus() async throws {
+    func testBarUnfloatOfABackgroundWindowTilesItAtTheEndWithoutTakingFocus() async throws {
         let fixture = try await makeFlushLeftFixture()
         let manager = fixture.controller.workspaceManager
         let before = try XCTUnwrap(fixture.frame(of: fixture.focused))
@@ -257,13 +257,13 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         await WindowAdmissionTestSupport.drainLayoutRefreshes(fixture.controller)
 
         XCTAssertEqual(manager.entry(for: token)?.mode, .tiling)
-        try assertOwnColumnRightAfterFocus(token, fixture)
+        try assertOwnColumnAtTheEnd(token, fixture)
         assertFocusUnchanged(fixture)
         XCTAssertEqual(fixture.viewport.viewOffset, viewOffset)
         XCTAssertEqual(fixture.frame(of: fixture.focused), before)
     }
 
-    func testBarUnassignOfABackgroundScratchpadWindowTilesItAfterFocusWithoutTakingFocus() async throws {
+    func testBarUnassignOfABackgroundScratchpadWindowTilesItAtTheEndWithoutTakingFocus() async throws {
         let fixture = try await makeFlushLeftFixture()
         let manager = fixture.controller.workspaceManager
         let before = try XCTUnwrap(fixture.frame(of: fixture.focused))
@@ -292,7 +292,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
 
         XCTAssertNil(manager.scratchpadIndex(for: member.id))
         XCTAssertEqual(manager.entry(for: member.id)?.mode, .tiling)
-        try assertOwnColumnRightAfterFocus(member.id, fixture)
+        try assertOwnColumnAtTheEnd(member.id, fixture)
         assertFocusUnchanged(fixture)
         XCTAssertEqual(fixture.viewport.viewOffset, viewOffset)
         XCTAssertEqual(fixture.frame(of: fixture.focused), before)
@@ -331,13 +331,13 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         XCTAssertNil(manager.scratchpadIndex(for: fixture.focused.id))
         XCTAssertNil(manager.scratchpadIndex(for: hidden.id))
         XCTAssertEqual(manager.entry(for: hidden.id)?.mode, .tiling)
-        try assertOwnColumnRightAfterFocus(hidden.id, fixture)
+        try assertOwnColumnAtTheEnd(hidden.id, fixture)
         assertFocusUnchanged(fixture)
         XCTAssertEqual(fixture.viewport.viewOffset, viewOffset)
         XCTAssertEqual(fixture.frame(of: fixture.focused), before)
     }
 
-    func testBarAssignOfAVisibleBackgroundMemberToItsOwnSlotTilesItAfterFocusWithoutTakingFocus() async throws {
+    func testBarAssignOfAVisibleBackgroundMemberToItsOwnSlotTilesItAtTheEndWithoutTakingFocus() async throws {
         let fixture = try await makeFlushLeftFixture()
         let manager = fixture.controller.workspaceManager
         let before = try XCTUnwrap(fixture.frame(of: fixture.focused))
@@ -362,7 +362,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
 
         XCTAssertNil(manager.scratchpadIndex(for: member))
         XCTAssertEqual(manager.entry(for: member)?.mode, .tiling)
-        try assertOwnColumnRightAfterFocus(member, fixture)
+        try assertOwnColumnAtTheEnd(member, fixture)
         assertFocusUnchanged(fixture)
         XCTAssertEqual(fixture.viewport.viewOffset, viewOffset)
         XCTAssertEqual(fixture.frame(of: fixture.focused), before)
@@ -442,7 +442,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         XCTAssertEqual(fixture.frame(of: fixture.focused), before)
     }
 
-    func testReleasingAScratchpadWindowHiddenFromAnotherWorkspaceAddsItsOwnColumnAfterFocus() async throws {
+    func testReleasingAScratchpadWindowHiddenFromAnotherWorkspaceAddsItsOwnColumnAtTheEnd() async throws {
         let fixture = try await makeFlushLeftFixture()
         let manager = fixture.controller.workspaceManager
         let before = try XCTUnwrap(fixture.frame(of: fixture.focused))
@@ -480,7 +480,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         retile(released.id, quietly: true, fixture)
         await WindowAdmissionTestSupport.drainLayoutRefreshes(fixture.controller)
 
-        try assertOwnColumnRightAfterFocus(released.id, fixture)
+        try assertOwnColumnAtTheEnd(released.id, fixture)
         assertFocusUnchanged(fixture)
         XCTAssertEqual(fixture.frame(of: fixture.focused), before)
     }
@@ -617,10 +617,13 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         retile(retiled.id, quietly: true, fixture)
         await WindowAdmissionTestSupport.drainLayoutRefreshes(fixture.controller)
 
-        try assertOwnColumnRightAfterFocus(retiled.id, fixture)
+        try assertOwnColumnAtTheEnd(retiled.id, fixture)
         assertFocusUnchanged(fixture)
         XCTAssertEqual(fixture.frame(of: fixture.focused), before)
-        XCTAssertEqual(manager.restoreIntent(for: retiled.id)?.niriPlacement?.columnIndex, 3)
+        XCTAssertEqual(
+            manager.restoreIntent(for: retiled.id)?.niriPlacement?.columnIndex,
+            fixture.engine.columns(in: fixture.niriWorkspaceId).count - 1
+        )
     }
 
     func testQuietRetileKeepsItsTokenWhenItsPlanIsRejectedBeforeAPersistedArrival() async throws {
@@ -644,8 +647,6 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
             affectedWorkspaceIds: [fixture.niriWorkspaceId]
         )
         await WindowAdmissionTestSupport.drainLayoutRefreshes(fixture.controller)
-        let before = try XCTUnwrap(fixture.frame(of: fixture.focused))
-
         manager.quietArrivalTokens.insert(retiled.id)
         XCTAssertTrue(fixture.controller.transitionWindowMode(for: retiled.id, to: .tiling, applyFloatingFrame: false))
         let plans = manager.withBatchedLayoutBuild {
@@ -679,9 +680,8 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
 
         let columns = fixture.engine.columns(in: fixture.niriWorkspaceId).map { $0.windowNodes.map(\.token) }
         XCTAssertTrue(columns.contains([fixture.focused.id]), "\(columns)")
-        XCTAssertTrue(columns.contains([retiled.id]), "\(columns)")
+        XCTAssertEqual(Array(columns.suffix(2)), [[retiled.id], [arrivalToken]], "\(columns)")
         XCTAssertNotEqual(manager.selectedManagedToken, retiled.id)
-        XCTAssertEqual(fixture.frame(of: fixture.focused), before)
         XCTAssertFalse(manager.quietArrivalTokens.contains(retiled.id))
     }
 
@@ -1214,7 +1214,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
         XCTAssertEqual(anchorColumn.windowNodes.map(\.token), [anchor.id, handle.id])
     }
 
-    private func assertOwnColumnRightAfterFocus(
+    private func assertOwnColumnAtTheEnd(
         _ token: WindowToken,
         _ fixture: Fixture,
         file: StaticString = #filePath,
@@ -1227,7 +1227,7 @@ final class TargetedWindowActionIPCIntegrationTests: XCTestCase {
             line: line
         )
         XCTAssertEqual(columns[focusedIndex].windowNodes.map(\.token), [fixture.focused.id], file: file, line: line)
-        XCTAssertEqual(columns[focusedIndex + 1].windowNodes.map(\.token), [token], file: file, line: line)
+        XCTAssertEqual(columns.last?.windowNodes.map(\.token), [token], file: file, line: line)
     }
 
     private func completeReveal(_ token: WindowToken, _ fixture: Fixture) throws {

@@ -270,7 +270,8 @@ extension NiriLayoutEngine {
             to: target.workspaceId,
             afterSelection: target.selectedNodeId,
             focusedToken: target.focusedToken,
-            containerSizingState: sizing
+            containerSizingState: sizing,
+            placement: .append
         )
         if let restore {
             applyPersistedWindowState(restore.window, to: window)
