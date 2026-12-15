@@ -8,21 +8,21 @@ struct WorkspaceHomeMonitorPicker: View {
     let connectedMonitors: [Monitor]
 
     var body: some View {
+        let home = WorkspaceHomeSelection(selection, monitors: connectedMonitors)
+        let labels = MonitorSettingsTabModel.displayLabels(for: connectedMonitors)
         Picker("Home Monitor", selection: $selection) {
             Text("Main").tag(MonitorAssignment.main)
             Text("Secondary").tag(MonitorAssignment.secondary)
             Text("Tertiary").tag(MonitorAssignment.tertiary)
             Divider()
-            if case let .specificDisplay(output) = selection,
-               output.resolveMonitor(in: connectedMonitors) == nil
-            {
-                Text("Unavailable: \(output.name)")
+            if case .specificDisplay = selection, home.monitor == nil {
+                Text(home.displayName(labels: labels))
                     .tag(selection)
                 Divider()
             }
             ForEach(connectedMonitors, id: \.id) { monitor in
                 HStack {
-                    Text(monitor.name)
+                    Text(labels[monitor.id]?.numberedName ?? monitor.name)
                     if monitor.isMain {
                         Text("(Main)")
                             .foregroundStyle(.secondary)
@@ -32,7 +32,7 @@ struct WorkspaceHomeMonitorPicker: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .tag(MonitorAssignment.specificDisplay(OutputId(from: monitor)))
+                .tag(home.tag(for: monitor))
             }
         }
         .id("Home Monitor")
