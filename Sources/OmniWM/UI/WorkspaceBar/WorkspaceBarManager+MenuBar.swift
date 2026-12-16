@@ -4,14 +4,12 @@
 import AppKit
 
 extension WorkspaceBarManager {
-    func barAppearance(for resolved: ResolvedBarSettings, on monitor: Monitor) -> NSAppearance? {
-        usesDarkPalette(resolved, on: monitor) ? NSAppearance(named: .darkAqua) : NSApplication.shared.appearance
+    func barAppearance(for _: ResolvedBarSettings, on _: Monitor) -> NSAppearance? {
+        NSAppearance(named: .darkAqua)
     }
 
-    func usesDarkPalette(_ resolved: ResolvedBarSettings, on monitor: Monitor) -> Bool {
-        !resolved.fullWidth
-            && WorkspaceBarGeometry.effectivePosition(for: monitor, resolved: resolved) == .overlappingMenuBar
-            && menuBarIsDark
+    func usesDarkPalette(_: ResolvedBarSettings, on _: Monitor) -> Bool {
+        true
     }
 
     func refreshMenuBarAppearance() {

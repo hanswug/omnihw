@@ -1167,9 +1167,9 @@ final class ShellWidgetBarLifecycleTests: XCTestCase {
 
         manager.menuBarIsDark = false
         manager.refreshMenuBarAppearance()
-        XCTAssertEqual(instance.primary.panel.appearance?.name, .aqua)
-        XCTAssertEqual(secondary.panel.appearance?.name, .aqua)
-        XCTAssertTrue(islands.allSatisfy { palette($0) === host.resources.palette })
+        XCTAssertEqual(instance.primary.panel.appearance?.name, .darkAqua)
+        XCTAssertEqual(secondary.panel.appearance?.name, .darkAqua)
+        XCTAssertTrue(islands.allSatisfy { palette($0) === host.resources.darkPalette })
     }
 
     private func waitForShellWidgets(_ manager: WorkspaceBarManager) async {
