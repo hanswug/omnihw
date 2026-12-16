@@ -5,12 +5,12 @@ import OmniWMAutomation
 
 public struct IPCInactiveDimmingQueryResult: Codable, Equatable, Sendable {
     public let enabled: Bool
-    public let direction: IPCInactiveDimmingDirection
-    public let strength: Double
+    public let darkModeStrength: Double
+    public let lightModeStrength: Double
 
-    public init(enabled: Bool, direction: IPCInactiveDimmingDirection, strength: Double) {
+    public init(enabled: Bool, darkModeStrength: Double, lightModeStrength: Double) {
         self.enabled = enabled
-        self.direction = direction
-        self.strength = strength
+        self.darkModeStrength = darkModeStrength
+        self.lightModeStrength = lightModeStrength
     }
 }

@@ -36,11 +36,11 @@ enum CLIStateRenderer {
         format: CLIOutputFormat
     ) -> String {
         CLITableRenderer.formatRows(
-            headers: ["ENABLED", "DIRECTION", "STRENGTH"],
+            headers: ["ENABLED", "DARK MODE STRENGTH", "LIGHT MODE STRENGTH"],
             rows: [[
                 String(payload.enabled),
-                payload.direction.rawValue,
-                String(payload.strength)
+                String(payload.darkModeStrength),
+                String(payload.lightModeStrength)
             ]],
             format: format
         )

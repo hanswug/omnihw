@@ -167,19 +167,15 @@ extension IPCJSONWriter {
         end(125)
     }
 
-    mutating func value(_ value: borrowing IPCInactiveDimmingDirection) throws {
-        try self.value(value.rawValue)
-    }
-
     mutating func value(_ value: borrowing IPCInactiveDimmingQueryResult) throws {
         begin(123)
         var first = true
-        self.key("direction", &first)
-        try self.value(value.direction)
+        self.key("darkModeStrength", &first)
+        try self.value(value.darkModeStrength)
         self.key("enabled", &first)
         try self.value(value.enabled)
-        self.key("strength", &first)
-        try self.value(value.strength)
+        self.key("lightModeStrength", &first)
+        try self.value(value.lightModeStrength)
         end(125)
     }
 

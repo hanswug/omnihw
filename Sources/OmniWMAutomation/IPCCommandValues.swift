@@ -70,7 +70,6 @@ public enum IPCCommandArgumentValue: Equatable, Sendable {
     case resizeAxis(IPCResizeAxis)
     case resizeOperation(IPCResizeOperation)
     case sizeChange(IPCSizeChange)
-    case dimmingDirection(IPCInactiveDimmingDirection)
     case dimmingStrength(Double)
     case focusFeedbackMode(IPCFocusFeedbackMode)
 }
@@ -93,7 +92,6 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
     case resizeAxis = "resize-axis"
     case resizeOperation = "resize-operation"
     case sizeChange = "size-change"
-    case dimmingDirection = "dimming-direction"
     case dimmingStrength = "dimming-strength"
     case focusFeedbackMode = "focus-feedback-mode"
 
@@ -106,7 +104,6 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
         case .resizeOperation: IPCResizeOperation.allCases.map(\.rawValue)
         case .scratchpadIndex: IPCScratchpadSlots.range.map(String.init)
         case .visibleContainerCount: IPCVisibleContainerCounts.range.map(String.init)
-        case .dimmingDirection: IPCInactiveDimmingDirection.allCases.map(\.rawValue)
         case .focusFeedbackMode: IPCFocusFeedbackMode.allCases.map(\.rawValue)
         case .appID,
              .workspaceNumber,

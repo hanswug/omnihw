@@ -253,17 +253,6 @@ final class IPCRuleValidatorTests: XCTestCase {
         }
     }
 
-    func testOnlyAnActiveDimmingExemptionGivesTheRuleAnEffect() {
-        XCTAssertNil(IPCRuleValidator.effectError(for: IPCRuleDefinition(
-            bundleId: "com.example.App",
-            exemptFromInactiveDimming: true
-        )))
-        XCTAssertNotNil(IPCRuleValidator.effectError(for: IPCRuleDefinition(
-            bundleId: "com.example.App",
-            exemptFromInactiveDimming: false
-        )))
-    }
-
     func testMessagesAggregateAllErrors() {
         let report = IPCRuleValidator.validate(IPCRuleDefinition(bundleId: ""))
         XCTAssertEqual(report.messages, [

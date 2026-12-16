@@ -63,8 +63,6 @@ extension IPCCommandArgumentKind {
             "<grow|shrink>"
         case .sizeChange:
             "<size-change>"
-        case .dimmingDirection:
-            "<dark|light>"
         case .dimmingStrength:
             "<0-1>"
         case .focusFeedbackMode:
@@ -155,13 +153,9 @@ public struct IPCCommandArgumentDescriptor: Codable, Equatable, Sendable {
         kind: .sizeChange,
         summary: "Size change such as 100, 50%, +10, or -10%."
     )
-    static let dimmingDirection = Self(
-        kind: .dimmingDirection,
-        summary: "Dim inactive windows toward dark or light."
-    )
     static let dimmingStrength = Self(
         kind: .dimmingStrength,
-        summary: "How far inactive windows move, from 0 to 1, such as 0.05 for 5%."
+        summary: "How much inactive windows darken, from 0 to 1, such as 0.6 for 60%."
     )
 
     static let focusFeedbackMode = Self(

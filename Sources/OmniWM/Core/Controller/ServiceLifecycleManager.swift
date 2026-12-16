@@ -164,7 +164,6 @@ final class ServiceLifecycleManager {
         startLockScreenObserver()
         controller.shellAppWindowManager.reconcileManagementResume()
         controller.shellAppWindowManager.admitPendingSettingsWindow()
-        controller.surfaceReconciler.retryInactiveDimmingRestores()
         performStartupRefresh()
         startSecureInputMonitor()
     }

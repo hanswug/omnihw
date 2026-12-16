@@ -8,9 +8,11 @@ extension WMController {
         guard reads.contains(.inactiveDimming) else { return }
         output.start(tag: UInt8(OMNI_CONFIG_SECTION_INACTIVE_DIMMING))
         let dimming = settings.borders.inactiveWindowDimming
-        var flags = settings.borders.focusFeedback == .dim ? UInt8(OMNI_CONFIG_DIMMING_ENABLED) : 0
-        if dimming.direction == .light { flags |= UInt8(OMNI_CONFIG_DIMMING_LIGHT) }
-        _ = output.row { $0.flag(flags) && $0.detailValue(dimming.strength.bitPattern) }
+        let flags = settings.borders.focusFeedback == .dim ? UInt8(OMNI_CONFIG_DIMMING_ENABLED) : 0
+        _ = output.row {
+            $0.flag(flags) && $0.detailValue(dimming.darkModeStrength.bitPattern)
+                && $0.detailValue(dimming.lightModeStrength.bitPattern)
+        }
         finishScriptList(&output)
     }
 }

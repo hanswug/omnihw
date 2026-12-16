@@ -7,22 +7,25 @@ import OmniWMAutomation
 
 struct InactiveWindowDimming: Codable, Equatable, Sendable {
     static let strengthRange = IPCInactiveDimmingStrength.range
-    static let `default` = InactiveWindowDimming(direction: .dark, strength: 0.05)
+    static let `default` = InactiveWindowDimming(darkModeStrength: 0.6, lightModeStrength: 0.4)
 
-    var direction: IPCInactiveDimmingDirection
-    var strength: Double
+    var darkModeStrength: Double
+    var lightModeStrength: Double
 
-    var brightnessLevel: Float {
-        let offset = Float(strength)
-        return direction == .dark ? -offset : offset
+    func strength(darkAppearance: Bool) -> Double {
+        darkAppearance ? darkModeStrength : lightModeStrength
     }
 
-    func validated(keepingStrength previous: Double) -> InactiveWindowDimming {
-        var value = self
-        value.strength = strength.isFinite
-            ? min(Self.strengthRange.upperBound, max(Self.strengthRange.lowerBound, strength))
-            : previous
-        return value
+    func validated(keeping previous: InactiveWindowDimming) -> InactiveWindowDimming {
+        InactiveWindowDimming(
+            darkModeStrength: Self.clamped(darkModeStrength, previous: previous.darkModeStrength),
+            lightModeStrength: Self.clamped(lightModeStrength, previous: previous.lightModeStrength)
+        )
+    }
+
+    private static func clamped(_ strength: Double, previous: Double) -> Double {
+        guard strength.isFinite else { return previous }
+        return min(strengthRange.upperBound, max(strengthRange.lowerBound, strength))
     }
 }
 
@@ -85,41 +88,13 @@ extension BorderSettings {
         display.settings(in: monitorOverrides)?.inactiveWindowDimming != false
     }
 
+    func dimsInactiveWindows(on monitor: Monitor) -> Bool {
+        MonitorSettingsStore.get(for: monitor, in: monitorOverrides)?.inactiveWindowDimming != false
+    }
+
     func setDimsInactiveWindows(_ dims: Bool, on display: MonitorOverrideTarget) {
         var row = display.settings(in: monitorOverrides) ?? MonitorBorderSettings(monitorName: display.name)
         row.inactiveWindowDimming = dims ? nil : false
         display.store(row.hasOverrides ? row : nil, in: &monitorOverrides)
-    }
-}
-
-struct InactiveDimmingConfiguration: Equatable {
-    var enabled = false
-    var level: Float = 0
-    var monitorOverrides: [MonitorBorderSettings] = []
-
-    init(
-        enabled: Bool = false,
-        dimming: InactiveWindowDimming = .default,
-        monitorOverrides: [MonitorBorderSettings] = []
-    ) {
-        self.enabled = enabled
-        level = dimming.brightnessLevel
-        self.monitorOverrides = monitorOverrides
-    }
-
-    @MainActor init(_ borders: BorderSettings) {
-        self.init(
-            enabled: borders.focusFeedback == .dim,
-            dimming: borders.inactiveWindowDimming,
-            monitorOverrides: borders.monitorOverrides
-        )
-    }
-
-    var dimsAnyDisplay: Bool {
-        enabled && level != 0
-    }
-
-    func dims(on monitor: Monitor) -> Bool {
-        enabled && MonitorSettingsStore.get(for: monitor, in: monitorOverrides)?.inactiveWindowDimming != false
     }
 }

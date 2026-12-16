@@ -31,7 +31,6 @@ final class SurfaceReconciler {
     let overlaysBelow: @MainActor (CGWindowID, CGWindowID?, CGWindowID?) -> (ring: Bool, rail: Bool)?
     let nativeFullscreenState = NativeFullscreenSurfaceState()
     private(set) var appliedScene = DesiredSurfaceScene.empty
-    var inactiveDimmer: InactiveWindowDimmer
 
     func nativeFullscreenDiagnosticsSnapshot() -> FullscreenSurfaceDiagnosticsSnapshot {
         nativeFullscreenState.diagnostics(applied: appliedScene.placeholders, controller: controller)
@@ -55,15 +54,13 @@ final class SurfaceReconciler {
             )
         },
         overlaysBelow: @escaping @MainActor (CGWindowID, CGWindowID?, CGWindowID?) -> (ring: Bool, rail: Bool)? =
-            SurfaceReconciler.liveOverlaysBelow,
-        inactiveDimmingSystem: InactiveDimmingSystem = .live
+            SurfaceReconciler.liveOverlaysBelow
     ) {
         self.controller = controller
         self.borderApplier = borderApplier
         self.applyTabRails = applyTabRails
         self.applyNativeFullscreenPlaceholders = applyNativeFullscreenPlaceholders
         self.overlaysBelow = overlaysBelow
-        inactiveDimmer = InactiveWindowDimmer(system: inactiveDimmingSystem)
         borderApplier.onWindowLevelResolved = { [weak self] in
             self?.noteBorderChanged()
         }
@@ -123,7 +120,6 @@ final class SurfaceReconciler {
         case .fullScene:
             runFullReconcile(forceOrdering: forceOrdering)
         }
-        if inactiveDimmer.isDirty { reconcileInactiveDimming() }
         updateDimSheets()
     }
 
@@ -440,7 +436,7 @@ extension SurfaceReconciler {
         reconcileScheduled = false
         forceOrderingOnNextReconcile = false
         pendingReconcileScope = nil
-        restoreInactiveDimming()
+        DimSheets.shared.hide()
         cleanupBorder()
         parkingEdgeMaskManager.removeAll()
         nativeFullscreenState.cleanup()

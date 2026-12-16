@@ -432,7 +432,6 @@ typedef void (*omni_settings_table)(void *context, const uint8_t *json, size_t l
 #define OMNI_CONFIG_SHELL_STATE_FALLBACK 3u
 #define OMNI_CONFIG_SECTION_INACTIVE_DIMMING 70u
 #define OMNI_CONFIG_DIMMING_ENABLED 1u
-#define OMNI_CONFIG_DIMMING_LIGHT 2u
 #define OMNI_CONFIG_RULE_ASSIGN_ALL_PRESENT 1u
 #define OMNI_CONFIG_RULE_ASSIGN_ALL 2u
 #define OMNI_CONFIG_RULE_INITIAL_SPAN 4u
@@ -441,8 +440,6 @@ typedef void (*omni_settings_table)(void *context, const uint8_t *json, size_t l
 #define OMNI_CONFIG_RULE_SCRATCHPAD 32u
 #define OMNI_CONFIG_RULE_VALID 64u
 #define OMNI_CONFIG_RULE_PASS_THROUGH 128u
-#define OMNI_CONFIG_RULE_EXEMPT_PRESENT 1u
-#define OMNI_CONFIG_RULE_EXEMPT 2u
 #define OMNI_CONFIG_DWINDLE_SPLIT 0u
 #define OMNI_CONFIG_DWINDLE_LEAF 1u
 #define OMNI_CONFIG_DWINDLE_HORIZONTAL 0u

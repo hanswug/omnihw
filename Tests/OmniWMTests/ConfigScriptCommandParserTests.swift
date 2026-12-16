@@ -48,21 +48,22 @@ final class ConfigScriptCommandParserTests: XCTestCase {
     func testDimmingStrengthTakesOnlyFiniteNumbersFromScripts() throws {
         let group = try XCTUnwrap(Self.groupsByWord["set-inactive-dimming"])
         let range = IPCInactiveDimmingStrength.range
-        for number in [range.lowerBound, InactiveWindowDimming.default.strength, range.upperBound] {
-            withWords([Array("strength".utf8), []], numbers: [nil, number]) { words in
+        for number in [range.lowerBound, InactiveWindowDimming.default.darkModeStrength, range.upperBound] {
+            withWords([Array("dark-mode-strength".utf8), []], numbers: [nil, number]) { words in
                 XCTAssertEqual(
                     ConfigScriptCommandParser.request(group: group, words),
-                    .inactiveDimming(.setStrength(number))
+                    .inactiveDimming(.setDarkModeStrength(number))
                 )
                 XCTAssertEqual(
-                    ConfigScriptCommandParser.text(group: group, words), "set-inactive-dimming strength \(number)"
+                    ConfigScriptCommandParser.text(group: group, words),
+                    "set-inactive-dimming dark-mode-strength \(number)"
                 )
             }
         }
-        withWords([Array("strength".utf8), Array(String(range.upperBound).utf8)]) { words in
+        withWords([Array("dark-mode-strength".utf8), Array(String(range.upperBound).utf8)]) { words in
             XCTAssertNil(ConfigScriptCommandParser.request(group: group, words))
         }
-        withWords([Array("strength".utf8), []], numbers: [nil, range.upperBound.nextUp]) { words in
+        withWords([Array("light-mode-strength".utf8), []], numbers: [nil, range.upperBound.nextUp]) { words in
             XCTAssertNil(ConfigScriptCommandParser.request(group: group, words))
         }
         let other = try XCTUnwrap(Self.groupsByWord["switch-workspace"])

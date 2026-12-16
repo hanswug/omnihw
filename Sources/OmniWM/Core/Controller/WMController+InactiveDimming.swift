@@ -13,7 +13,7 @@ extension IPCFocusFeedbackMode {
 
 extension WMController {
     var dimsInactiveWindows: Bool {
-        surfaceReconciler.inactiveDimmer.wantsDimming
+        settings.borders.focusFeedback == .dim
     }
 
     func applySurfaceBorderSettings(bordersEnabled: Bool) {
@@ -29,8 +29,8 @@ extension WMController {
         switch command {
         case .cycleFocusFeedback: mode = mode.next
         case let .setFocusFeedback(next): mode = next
-        case let .setDirection(direction): dimming.direction = direction
-        case let .setStrength(strength): dimming.strength = strength
+        case let .setDarkModeStrength(strength): dimming.darkModeStrength = strength
+        case let .setLightModeStrength(strength): dimming.lightModeStrength = strength
         }
         let modeChanged = mode != borders.focusFeedback
         guard modeChanged || dimming != borders.inactiveWindowDimming else { return .noChange }

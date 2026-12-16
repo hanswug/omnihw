@@ -44,9 +44,13 @@ final class InactiveDimmingAutomationTests: XCTestCase {
         let steps: [(IPCInactiveDimmingCommand, ExternalCommandResult, (inout SettingsExport.Borders) -> Void)] = [
             (.cycleFocusFeedback, .executed, cycle),
             (.setFocusFeedback(initialMode.next), .noChange, { _ in }),
-            (.setDirection(.light), .executed, { $0.inactiveWindowDimming?.direction = .light }),
-            (.setDirection(.light), .noChange, { _ in }),
-            (.setStrength(range.upperBound), .executed, { $0.inactiveWindowDimming?.strength = range.upperBound }),
+            (.setDarkModeStrength(range.upperBound), .executed, {
+                $0.inactiveWindowDimming?.darkModeStrength = range.upperBound
+            }),
+            (.setDarkModeStrength(range.upperBound), .noChange, { _ in }),
+            (.setLightModeStrength(range.lowerBound), .executed, {
+                $0.inactiveWindowDimming?.lightModeStrength = range.lowerBound
+            }),
             (.cycleFocusFeedback, .executed, cycle),
             (.cycleFocusFeedback, .executed, cycle),
             (.setFocusFeedback(initialMode), .noChange, { _ in }),
@@ -82,9 +86,18 @@ final class InactiveDimmingAutomationTests: XCTestCase {
         let range = IPCInactiveDimmingStrength.range
         let accepted: [([String], IPCInactiveDimmingCommand)] = [
             (["cycle-focus-feedback"], .cycleFocusFeedback),
-            (["set-inactive-dimming", "direction", IPCInactiveDimmingDirection.light.rawValue], .setDirection(.light)),
-            (["set-inactive-dimming", "strength", String(range.lowerBound)], .setStrength(range.lowerBound)),
-            (["set-inactive-dimming", "strength", String(range.upperBound)], .setStrength(range.upperBound))
+            (
+                ["set-inactive-dimming", "dark-mode-strength", String(range.lowerBound)],
+                .setDarkModeStrength(range.lowerBound)
+            ),
+            (
+                ["set-inactive-dimming", "dark-mode-strength", String(range.upperBound)],
+                .setDarkModeStrength(range.upperBound)
+            ),
+            (
+                ["set-inactive-dimming", "light-mode-strength", String(range.upperBound)],
+                .setLightModeStrength(range.upperBound)
+            )
         ] + IPCFocusFeedbackMode.allCases.map { (["set-focus-feedback", $0.rawValue], .setFocusFeedback($0)) }
         for (words, command) in accepted {
             XCTAssertEqual(IPCCommandRequest(commandWords: words)?.command, .inactiveDimming(command), "\(words)")
@@ -92,12 +105,12 @@ final class InactiveDimmingAutomationTests: XCTestCase {
             XCTAssertEqual(parsed.request.payload, .command(IPCCommandRequest(.inactiveDimming(command))))
         }
         let rejected = [
-            ["set-inactive-dimming", "strength", String(range.upperBound.nextUp)],
-            ["set-inactive-dimming", "strength", String(range.lowerBound.nextDown)],
-            ["set-inactive-dimming", "strength", "nan"],
-            ["set-inactive-dimming", "direction", IPCFocusFeedbackMode.dim.rawValue],
-            ["set-inactive-dimming", IPCInactiveDimmingDirection.dark.rawValue],
-            ["set-focus-feedback", IPCInactiveDimmingDirection.dark.rawValue],
+            ["set-inactive-dimming", "dark-mode-strength", String(range.upperBound.nextUp)],
+            ["set-inactive-dimming", "light-mode-strength", String(range.lowerBound.nextDown)],
+            ["set-inactive-dimming", "dark-mode-strength", "nan"],
+            ["set-inactive-dimming", "strength", String(range.upperBound)],
+            ["set-inactive-dimming", "direction", "dark"],
+            ["set-focus-feedback", "dark"],
             ["set-focus-feedback"],
             ["cycle-focus-feedback", IPCFocusFeedbackMode.dim.rawValue],
             ["toggle-inactive-dimming"]
@@ -106,7 +119,7 @@ final class InactiveDimmingAutomationTests: XCTestCase {
             XCTAssertNil(IPCCommandRequest(commandWords: words), "\(words)")
         }
         XCTAssertThrowsError(
-            try IPCCommandRequest(name: .inactiveDimming(.setStrength), argumentValues: [
+            try IPCCommandRequest(name: .inactiveDimming(.setDarkModeStrength), argumentValues: [
                 .dimmingStrength(range.upperBound.nextUp)
             ])
         )
@@ -114,21 +127,21 @@ final class InactiveDimmingAutomationTests: XCTestCase {
 
     func testLuauTakesTheStrengthAsAFiniteNumberOnly() async throws {
         let range = IPCInactiveDimmingStrength.range
-        let strengths = [range.lowerBound, InactiveWindowDimming.default.strength, range.upperBound]
+        let strengths = [range.lowerBound, InactiveWindowDimming.default.darkModeStrength, range.upperBound]
         let source = strengths.enumerated().map { index, strength in
-            "omniwm.keymap.set('Hyper+\(index + 1)', omniwm.cmd.setInactiveDimming('strength', \(strength)))"
+            "omniwm.keymap.set('Hyper+\(index + 1)', omniwm.cmd.setInactiveDimming('dark-mode-strength', \(strength)))"
         }.joined(separator: "\n")
         let evaluation = try await ConfigScriptLoader().evaluate(
             Data(source.utf8), hyperMask: HyperKeyModifiers.default.carbonMask
         )
-        XCTAssertEqual(evaluation.bindings.map(\.command), strengths.map { .inactiveDimming(.setStrength($0)) })
+        XCTAssertEqual(evaluation.bindings.map(\.command), strengths.map { .inactiveDimming(.setDarkModeStrength($0)) })
 
         for (argument, message) in [
             ("'\(range.upperBound)'", "Invalid arguments for 'set-inactive-dimming'."),
             ("\(range.upperBound.nextUp)", "Invalid arguments for 'set-inactive-dimming'."),
             ("0 / 0", "expected a finite number")
         ] {
-            let source = "omniwm.cmd.setInactiveDimming('strength', \(argument))"
+            let source = "omniwm.cmd.setInactiveDimming('dark-mode-strength', \(argument))"
             do {
                 _ = try await ConfigScriptLoader().evaluate(
                     Data(source.utf8), hyperMask: HyperKeyModifiers.default.carbonMask
@@ -179,13 +192,14 @@ final class InactiveDimmingAutomationTests: XCTestCase {
     func testTheQueryReadsTheSettingAndRoundTripsOnTheWireAndInTheCLI() throws {
         let controller = makeController()
         controller.settings.borders.focusFeedback = .dim
+        let range = IPCInactiveDimmingStrength.range
         controller.settings.borders.inactiveWindowDimming = InactiveWindowDimming(
-            direction: .light, strength: IPCInactiveDimmingStrength.range.upperBound
+            darkModeStrength: range.upperBound, lightModeStrength: range.lowerBound
         )
         let router = IPCQueryRouter(controller: controller, appVersion: nil, sessionToken: sessionToken)
         let result = IPCResult(query: IPCQueryRequest(name: .inactiveDimming), queryRouter: router)
         let expected = IPCInactiveDimmingQueryResult(
-            enabled: true, direction: .light, strength: IPCInactiveDimmingStrength.range.upperBound
+            enabled: true, darkModeStrength: range.upperBound, lightModeStrength: range.lowerBound
         )
         XCTAssertEqual(result, IPCResult(inactiveDimming: expected))
 
@@ -206,13 +220,16 @@ final class InactiveDimmingAutomationTests: XCTestCase {
         XCTAssertEqual(
             try XCTUnwrap(String(data: output.data, encoding: .utf8)).trimmingCharacters(in: .newlines)
                 .components(separatedBy: "\n"),
-            ["ENABLED\tDIRECTION\tSTRENGTH", "true\tlight\t\(expected.strength)"]
+            [
+                "ENABLED\tDARK MODE STRENGTH\tLIGHT MODE STRENGTH",
+                "true\t\(expected.darkModeStrength)\t\(expected.lightModeStrength)"
+            ]
         )
     }
 
     func testScriptsReadTheSettingOnlyWhenTheyDeclareTheRead() async throws {
         let controller = makeController()
-        let dimming = InactiveWindowDimming(direction: .light, strength: InactiveWindowDimming.default.strength)
+        let dimming = InactiveWindowDimming(darkModeStrength: 0.7, lightModeStrength: 0.3)
         controller.settings.borders.focusFeedback = .dim
         controller.settings.borders.inactiveWindowDimming = dimming
         var pool = ConfigScriptSnapshotPool()
@@ -223,8 +240,8 @@ final class InactiveDimmingAutomationTests: XCTestCase {
         omniwm.on('workspace.active', function(ctx)
             local read = assert(ctx.inactiveDimming)
             assert(table.isfrozen(read) and ctx.truncated.inactiveDimming == false)
-            assert(read.enabled == true and read.direction == '\(dimming.direction.rawValue)')
-            assert(read.strength == \(dimming.strength))
+            assert(read.enabled == true and read.darkModeStrength == \(dimming.darkModeStrength))
+            assert(read.lightModeStrength == \(dimming.lightModeStrength))
         end, { reads = { 'inactiveDimming' } })
         """.utf8), hyperMask: 0)
         let generation = try XCTUnwrap(result.generation)

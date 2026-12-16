@@ -51,7 +51,6 @@ struct AppRule: Codable, Identifiable, Equatable, Sendable {
         case minWidth
         case minHeight
         case borderPlacement
-        case exemptFromInactiveDimming
         case scratchpad
         case passThrough
     }
@@ -70,7 +69,6 @@ struct AppRule: Codable, Identifiable, Equatable, Sendable {
     var minWidth: Double?
     var minHeight: Double?
     var borderPlacement: BorderPlacement?
-    var exemptFromInactiveDimming: Bool?
     var scratchpad: Int?
     var passThrough: AppRuleShortcutPassThrough
 
@@ -89,7 +87,6 @@ struct AppRule: Codable, Identifiable, Equatable, Sendable {
         minWidth: Double? = nil,
         minHeight: Double? = nil,
         borderPlacement: BorderPlacement? = nil,
-        exemptFromInactiveDimming: Bool? = nil,
         scratchpad: Int? = nil,
         passThrough: AppRuleShortcutPassThrough = .unspecified
     ) {
@@ -107,7 +104,6 @@ struct AppRule: Codable, Identifiable, Equatable, Sendable {
         self.minWidth = minWidth
         self.minHeight = minHeight
         self.borderPlacement = borderPlacement
-        self.exemptFromInactiveDimming = exemptFromInactiveDimming
         self.scratchpad = scratchpad
         self.passThrough = passThrough
         normalizeSingleTitle()
@@ -158,8 +154,7 @@ struct AppRule: Codable, Identifiable, Equatable, Sendable {
             validInitialContainerPrimarySpan != nil ||
             validScratchpad != nil ||
             minWidth != nil || minHeight != nil ||
-            borderPlacement != nil ||
-            exemptFromInactiveDimming == true
+            borderPlacement != nil
     }
 
     var hasAdvancedMatchers: Bool {
@@ -206,7 +201,6 @@ struct AppRule: Codable, Identifiable, Equatable, Sendable {
             initialContainerPrimarySpan != nil ||
             minWidth != nil || minHeight != nil ||
             borderPlacement != nil ||
-            exemptFromInactiveDimming != nil ||
             scratchpad != nil ||
             !passThrough.isEmpty ||
             hasAdvancedMatchers
@@ -231,7 +225,6 @@ struct AppRule: Codable, Identifiable, Equatable, Sendable {
         minWidth = try container.decodeIfPresent(Double.self, forKey: .minWidth)
         minHeight = try container.decodeIfPresent(Double.self, forKey: .minHeight)
         borderPlacement = try container.decodeIfPresent(BorderPlacement.self, forKey: .borderPlacement)
-        exemptFromInactiveDimming = try container.decodeIfPresent(Bool.self, forKey: .exemptFromInactiveDimming)
         scratchpad = try container.decodeIfPresent(Int.self, forKey: .scratchpad)
         passThrough = try container
             .decodeIfPresent(AppRuleShortcutPassThrough.self, forKey: .passThrough) ?? .unspecified
@@ -254,7 +247,6 @@ struct AppRule: Codable, Identifiable, Equatable, Sendable {
         try container.encodeIfPresent(minWidth, forKey: .minWidth)
         try container.encodeIfPresent(minHeight, forKey: .minHeight)
         try container.encodeIfPresent(borderPlacement, forKey: .borderPlacement)
-        try container.encodeIfPresent(exemptFromInactiveDimming, forKey: .exemptFromInactiveDimming)
         try container.encodeIfPresent(scratchpad, forKey: .scratchpad)
         if passThrough.isSpecified { try container.encode(passThrough, forKey: .passThrough) }
     }

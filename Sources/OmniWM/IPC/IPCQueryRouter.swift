@@ -273,8 +273,8 @@ extension IPCQueryRouter {
         let dimming = controller.settings.borders.inactiveWindowDimming
         return IPCInactiveDimmingQueryResult(
             enabled: controller.settings.borders.focusFeedback == .dim,
-            direction: dimming.direction,
-            strength: dimming.strength
+            darkModeStrength: dimming.darkModeStrength,
+            lightModeStrength: dimming.lightModeStrength
         )
     }
 

@@ -37,7 +37,6 @@ extension IPCAutomationManifest {
         case .resizeAxis: .resizeAxis
         case .resizeOperation: .resizeOperation
         case .sizeChange: .sizeChange
-        case .dimmingDirection: .dimmingDirection
         case .dimmingStrength: .dimmingStrength
         case .focusFeedbackMode: .focusFeedbackMode
         case .workspaceNumber:
@@ -145,8 +144,8 @@ extension IPCAutomationManifest {
         .workspaceLayout(.cyclePadding): "Cycle the current workspace through the padding presets on its display.",
         .inactiveDimming(.cycleFocusFeedback): "Cycle focus feedback through border, dim and off, and save it.",
         .inactiveDimming(.setFocusFeedback): "Set focus feedback to border, dim or off, and save it.",
-        .inactiveDimming(.setDirection): "Set whether Dim Inactive Windows darkens or lightens inactive windows, and save it.",
-        .inactiveDimming(.setStrength): "Set the Dim Inactive Windows strength from 0 to 1, and save it.",
+        .inactiveDimming(.setDarkModeStrength): "Set the Dim Inactive Windows strength used in Dark mode, from 0 to 1, and save it.",
+        .inactiveDimming(.setLightModeStrength): "Set the Dim Inactive Windows strength used in Light mode, from 0 to 1, and save it.",
         .fullscreen(.managed): "Toggle OmniWM-managed fullscreen.",
         .fullscreen(.native): "Toggle native macOS fullscreen.",
         .presentation(.overview): "Toggle the overview surface.",

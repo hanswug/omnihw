@@ -93,8 +93,8 @@ set-workspace-layout
 cycle-workspace-padding
 cycle-focus-feedback
 set-focus-feedback
-set-inactive-dimming-direction
-set-inactive-dimming-strength
+set-inactive-dimming-dark-mode-strength
+set-inactive-dimming-light-mode-strength
 toggle-fullscreen
 toggle-native-fullscreen
 toggle-overview

@@ -97,7 +97,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let runtimeState = RuntimeStateStore(directory: OmniWMStoragePaths.live.stateDirectory)
         runtimeStateStore = runtimeState
-        InactiveWindowDimmer.recover(runtimeState)
+        LegacyDimmingRestore.run(runtimeState)
         let windowController = LaunchPermissionsWindowController(runtimeState: runtimeState)
         guard windowController.needsPrompt else {
             finishBootstrap(runtimeState: runtimeState)
@@ -146,7 +146,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         controller.workspaceBarManager.menuBarHold = menuBarHold
         controller.workspaceBarManager.installNativeObservers()
         controller.applyPersistedSettings(settings)
-        controller.surfaceReconciler.replayInactiveDimmingRecords()
         controller.shellAppCatalog.startObserving()
         startSystemPreferenceObservation(controller)
         let cliManager = AppCLIManager()

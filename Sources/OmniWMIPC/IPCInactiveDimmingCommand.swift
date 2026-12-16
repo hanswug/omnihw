@@ -8,9 +8,8 @@ extension IPCInactiveDimmingCommand {
         switch self {
         case let .setFocusFeedback(mode):
             try writer.encode(focusFeedbackMode: mode)
-        case let .setDirection(direction):
-            try writer.encode(dimmingDirection: direction)
-        case let .setStrength(strength):
+        case let .setDarkModeStrength(strength),
+             let .setLightModeStrength(strength):
             try writer.encode(strength: strength)
         case .cycleFocusFeedback:
             break

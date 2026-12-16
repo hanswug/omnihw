@@ -142,13 +142,13 @@ package struct IPCCommandForm: Sendable {
         .init(.inactiveDimming(.cycleFocusFeedback)),
         .init(.inactiveDimming(.setFocusFeedback), arguments: [.focusFeedbackMode]),
         .init(
-            .inactiveDimming(.setDirection),
-            words: ["set-inactive-dimming", "direction"],
-            arguments: [.dimmingDirection]
+            .inactiveDimming(.setDarkModeStrength),
+            words: ["set-inactive-dimming", "dark-mode-strength"],
+            arguments: [.dimmingStrength]
         ),
         .init(
-            .inactiveDimming(.setStrength),
-            words: ["set-inactive-dimming", "strength"],
+            .inactiveDimming(.setLightModeStrength),
+            words: ["set-inactive-dimming", "light-mode-strength"],
             arguments: [.dimmingStrength]
         ),
         .init(.fullscreen(.managed)),

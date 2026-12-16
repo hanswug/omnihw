@@ -88,7 +88,6 @@ public enum IPCRuleValidator {
             || rule.minWidth != nil
             || rule.minHeight != nil
             || rule.borderPlacement != nil
-            || rule.exemptFromInactiveDimming == true
             || (rule.scratchpad != nil && scratchpadError(for: rule) == nil)
         return hasEffect
             ? nil

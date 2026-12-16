@@ -52,8 +52,7 @@ extension IPCCommandArgumentValue {
         case .sizeChange:
             guard let change = IPCSizeChange(token: token) else { return nil }
             self = .sizeChange(change)
-        case .dimmingDirection,
-             .dimmingStrength,
+        case .dimmingStrength,
              .focusFeedbackMode:
             self.init(inactiveDimmingToken: token, kind: kind)
         }
@@ -61,9 +60,6 @@ extension IPCCommandArgumentValue {
 
     private init?(inactiveDimmingToken token: String, kind: IPCCommandArgumentKind) {
         switch kind {
-        case .dimmingDirection:
-            guard let direction = IPCInactiveDimmingDirection(rawValue: token) else { return nil }
-            self = .dimmingDirection(direction)
         case .dimmingStrength:
             guard let strength = Double(token) else { return nil }
             self = .dimmingStrength(strength)

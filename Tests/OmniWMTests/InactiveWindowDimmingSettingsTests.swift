@@ -45,11 +45,12 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
         }
     }
 
-    func testDimmingDefaultsTowardDarkAndRoundTripsThroughLuau() throws {
+    func testDimmingDefaultsAndBothStrengthsRoundTripThroughLuau() throws {
         let defaults = try XCTUnwrap(SettingsExport.defaults().borders.inactiveWindowDimming)
-        XCTAssertEqual(defaults.direction, .dark)
+        XCTAssertEqual(defaults, InactiveWindowDimming.default)
         var export = SettingsExport.defaults()
-        let custom = InactiveWindowDimming(direction: .light, strength: InactiveWindowDimming.strengthRange.upperBound)
+        let range = InactiveWindowDimming.strengthRange
+        let custom = InactiveWindowDimming(darkModeStrength: range.upperBound, lightModeStrength: range.lowerBound)
         export.borders.inactiveWindowDimming = custom
 
         let data = try SettingsLuauDocument.initialSource(export)
@@ -58,10 +59,11 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
         XCTAssertEqual(try SettingsLuauFixture.decode(data).borders.inactiveWindowDimming, custom)
     }
 
-    func testPartialDimmingTableTakesTheOtherValuesFromDefaults() throws {
+    func testPartialDimmingTableTakesTheOtherStrengthFromDefaults() throws {
+        let range = InactiveWindowDimming.strengthRange
         var root = try SettingsLuauValue.record(SettingsLuauFixture.fields())
         root.set(
-            .record(["direction": .string(IPCInactiveDimmingDirection.light.rawValue)]),
+            .record(["darkModeStrength": .number(range.upperBound)]),
             at: ["borders", "inactiveWindowDimming"][...]
         )
         guard case let .record(fields) = root else { return XCTFail("Expected a settings record") }
@@ -71,27 +73,35 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
         )
 
         var expected = InactiveWindowDimming.default
-        expected.direction = .light
+        expected.darkModeStrength = range.upperBound
         XCTAssertEqual(decoded, expected)
     }
 
-    func testStrengthIsClampedAndNonFiniteValuesKeepThePreviousStrength() {
+    func testTheStrengthFollowsTheAppearance() {
+        let dimming = InactiveWindowDimming(darkModeStrength: 0.8, lightModeStrength: 0.5)
+        XCTAssertEqual(dimming.strength(darkAppearance: true), dimming.darkModeStrength)
+        XCTAssertEqual(dimming.strength(darkAppearance: false), dimming.lightModeStrength)
+    }
+
+    func testStrengthsAreClampedAndNonFiniteValuesKeepThePreviousStrength() {
         let settings = BorderSettings()
         let range = InactiveWindowDimming.strengthRange
         var values = SettingsExport.Borders.defaults()
         let kept = (range.lowerBound + range.upperBound) / 2
 
-        values.inactiveWindowDimming?.strength = range.upperBound.nextUp
+        values.inactiveWindowDimming?.darkModeStrength = range.upperBound.nextUp
+        values.inactiveWindowDimming?.lightModeStrength = range.lowerBound.nextDown
         settings.apply(values)
-        XCTAssertEqual(settings.inactiveWindowDimming.strength, range.upperBound)
-        values.inactiveWindowDimming?.strength = range.lowerBound.nextDown
+        XCTAssertEqual(settings.inactiveWindowDimming.darkModeStrength, range.upperBound)
+        XCTAssertEqual(settings.inactiveWindowDimming.lightModeStrength, range.lowerBound)
+        values.inactiveWindowDimming?.darkModeStrength = kept
+        values.inactiveWindowDimming?.lightModeStrength = kept
         settings.apply(values)
-        XCTAssertEqual(settings.inactiveWindowDimming.strength, range.lowerBound)
-        values.inactiveWindowDimming?.strength = kept
+        values.inactiveWindowDimming?.darkModeStrength = .nan
+        values.inactiveWindowDimming?.lightModeStrength = .infinity
         settings.apply(values)
-        values.inactiveWindowDimming?.strength = .nan
-        settings.apply(values)
-        XCTAssertEqual(settings.inactiveWindowDimming.strength, kept)
+        XCTAssertEqual(settings.inactiveWindowDimming.darkModeStrength, kept)
+        XCTAssertEqual(settings.inactiveWindowDimming.lightModeStrength, kept)
         values.inactiveWindowDimming = nil
         settings.apply(values)
         XCTAssertEqual(settings.inactiveWindowDimming, .default)
@@ -129,35 +139,18 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
     func testDisplayOverridesResolvePerDisplay() {
         let excluded = monitor(916_001)
         let other = monitor(916_002)
-        let enabled = InactiveWindowDimming.default
-        let exclusion = InactiveDimmingConfiguration(
-            enabled: true,
-            dimming: enabled,
-            monitorOverrides: [MonitorBorderSettings(
-                monitorName: excluded.name, monitorDisplayUUID: excluded.displayUUID, inactiveWindowDimming: false
-            )]
-        )
-        XCTAssertFalse(exclusion.dims(on: excluded))
-        XCTAssertTrue(exclusion.dims(on: other))
-        XCTAssertTrue(exclusion.dimsAnyDisplay)
+        let borders = BorderSettings()
+        borders.monitorOverrides = [MonitorBorderSettings(
+            monitorName: excluded.name, monitorDisplayUUID: excluded.displayUUID, inactiveWindowDimming: false
+        )]
+        XCTAssertFalse(borders.dimsInactiveWindows(on: excluded))
+        XCTAssertTrue(borders.dimsInactiveWindows(on: other))
 
-        let included = [MonitorBorderSettings(
+        borders.monitorOverrides = [MonitorBorderSettings(
             monitorName: other.name, monitorDisplayUUID: other.displayUUID, inactiveWindowDimming: true
         )]
-        let globalOff = InactiveDimmingConfiguration(dimming: .default, monitorOverrides: included)
-        XCTAssertFalse(globalOff.dims(on: other))
-        XCTAssertFalse(globalOff.dims(on: excluded))
-        XCTAssertFalse(globalOff.dimsAnyDisplay)
-
-        let globalOn = InactiveDimmingConfiguration(enabled: true, dimming: enabled, monitorOverrides: included)
-        XCTAssertTrue(globalOn.dims(on: other))
-        XCTAssertTrue(globalOn.dims(on: excluded))
-        XCTAssertTrue(globalOn.dimsAnyDisplay)
-
-        var transparent = enabled
-        transparent.strength = InactiveWindowDimming.strengthRange.lowerBound
-        XCTAssertFalse(InactiveDimmingConfiguration(enabled: true, dimming: transparent).dimsAnyDisplay)
-        XCTAssertFalse(InactiveDimmingConfiguration(dimming: .default).dimsAnyDisplay)
+        XCTAssertTrue(borders.dimsInactiveWindows(on: other))
+        XCTAssertTrue(borders.dimsInactiveWindows(on: excluded))
     }
 
     func testDisplaySwitchStoresOnlyAnExclusionAndForgetsItWhenTurnedBackOn() throws {
@@ -170,12 +163,12 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
         borders.setDimsInactiveWindows(false, on: display)
         XCTAssertFalse(borders.dimsInactiveWindows(on: display))
         XCTAssertEqual(borders.monitorOverrides.map(\.inactiveWindowDimming), [false])
-        XCTAssertFalse(InactiveDimmingConfiguration(borders).dims(on: connected))
+        XCTAssertFalse(borders.dimsInactiveWindows(on: connected))
 
         borders.setDimsInactiveWindows(true, on: display)
         XCTAssertTrue(borders.dimsInactiveWindows(on: display))
         XCTAssertEqual(borders.monitorOverrides, [])
-        XCTAssertTrue(InactiveDimmingConfiguration(borders).dims(on: connected))
+        XCTAssertTrue(borders.dimsInactiveWindows(on: connected))
 
         let gone = monitor(916_002)
         borders.monitorOverrides = [MonitorBorderSettings(
@@ -188,6 +181,15 @@ final class InactiveWindowDimmingSettingsTests: XCTestCase {
         XCTAssertFalse(borders.dimsInactiveWindows(on: saved))
         borders.setDimsInactiveWindows(true, on: saved)
         XCTAssertEqual(borders.monitorOverrides, [])
+    }
+
+    func testTheLegacyRestoreClearsTheRecordsOfTheBrightnessDimmer() {
+        let store = RuntimeStateStore(directory: temporaryDirectory(), deferSaves: false)
+        store.inactiveDimmingRecords = [InactiveDimmingRecord(windowId: 916_201, pid: 916_202, start: 916_203)]
+
+        LegacyDimmingRestore.run(store)
+
+        XCTAssertEqual(store.inactiveDimmingRecords, [])
     }
 
     func testRecoveryRecordsPersistAcrossLaunches() {

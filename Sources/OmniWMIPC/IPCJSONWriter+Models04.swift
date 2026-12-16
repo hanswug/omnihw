@@ -178,10 +178,6 @@ extension IPCJSONWriter {
     mutating func fields1(_ value: borrowing IPCRuleSnapshot, _ first: inout Bool) throws {
         self.key("bundleId", &first)
         try self.value(value.bundleId)
-        if let fieldValue = value.exemptFromInactiveDimming {
-            self.key("exemptFromInactiveDimming", &first)
-            try self.value(fieldValue)
-        }
         self.key("id", &first)
         try self.value(value.id)
         if let fieldValue = value.initialContainerPrimarySpan {
@@ -194,11 +190,11 @@ extension IPCJSONWriter {
         }
         self.key("isValid", &first)
         try self.value(value.isValid)
+        self.key("layout", &first)
+        try self.value(value.layout)
     }
 
     mutating func fields2(_ value: borrowing IPCRuleSnapshot, _ first: inout Bool) throws {
-        self.key("layout", &first)
-        try self.value(value.layout)
         if let fieldValue = value.minHeight {
             self.key("minHeight", &first)
             try self.value(fieldValue)
@@ -217,11 +213,11 @@ extension IPCJSONWriter {
             self.key("scratchpad", &first)
             try self.value(fieldValue)
         }
+        self.key("specificity", &first)
+        try self.value(value.specificity)
     }
 
     mutating func fields3(_ value: borrowing IPCRuleSnapshot, _ first: inout Bool) throws {
-        self.key("specificity", &first)
-        try self.value(value.specificity)
         if let fieldValue = value.titleRegex {
             self.key("titleRegex", &first)
             try self.value(fieldValue)
@@ -255,5 +251,15 @@ extension IPCJSONWriter {
             index += 1
         }
         end(93)
+    }
+
+    mutating func value(_ value: borrowing IPCRuleLayoutSuppression) throws {
+        begin(123)
+        var first = true
+        self.key("manualOverride", &first)
+        try self.value(value.manualOverride)
+        self.key("windowId", &first)
+        try self.value(value.windowId)
+        end(125)
     }
 }

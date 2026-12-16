@@ -42,8 +42,6 @@ extension KeyedDecodingContainer where Key == IPCCommandCodingKeys {
                 decode(IPCVisibleContainerCountArguments.self, forKey: .arguments)
                     .visibleContainerCount
             )]
-        case .dimmingDirection:
-            return try [.dimmingDirection(decode(IPCDimmingDirectionArguments.self, forKey: .arguments).direction)]
         case .focusFeedbackMode:
             return try [.focusFeedbackMode(decode(IPCFocusFeedbackModeArguments.self, forKey: .arguments).mode)]
         case .dimmingStrength:
@@ -103,10 +101,6 @@ struct IPCCommandArgumentWriter {
 
     mutating func encode(focusFeedbackMode value: IPCFocusFeedbackMode) throws {
         try container.encode(IPCFocusFeedbackModeArguments(mode: value), forKey: .arguments)
-    }
-
-    mutating func encode(dimmingDirection value: IPCInactiveDimmingDirection) throws {
-        try container.encode(IPCDimmingDirectionArguments(direction: value), forKey: .arguments)
     }
 
     mutating func encode(strength value: Double) throws {
@@ -202,10 +196,6 @@ private struct IPCSizeChangeArguments: Codable, Equatable, Sendable {
 
 private struct IPCVisibleContainerCountArguments: Codable, Equatable, Sendable {
     let visibleContainerCount: Int
-}
-
-private struct IPCDimmingDirectionArguments: Codable, Equatable, Sendable {
-    let direction: IPCInactiveDimmingDirection
 }
 
 private struct IPCFocusFeedbackModeArguments: Codable, Equatable, Sendable {

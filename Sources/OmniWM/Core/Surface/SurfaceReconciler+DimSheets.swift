@@ -24,6 +24,17 @@ final class DimSheets {
         if kept.isEmpty { raisedTarget = nil }
     }
 
+    struct Plan: Equatable {
+        var raisesTarget: Bool
+        var reordersSheet: Bool
+    }
+
+    nonisolated static func plan(stack: [UInt32], target: UInt32, sheet: UInt32, raisedTarget: UInt32?) -> Plan {
+        let frontmost = stack.first { $0 != sheet }
+        let directlyBelow = stack.firstIndex(of: target).map { $0 + 1 < stack.count && stack[$0 + 1] == sheet } ?? false
+        return Plan(raisesTarget: frontmost != target && raisedTarget != target, reordersSheet: !directlyBelow)
+    }
+
     var sheetIds: Set<UInt32> {
         Set(sheets.values.compactMap { UInt32(exactly: $0.windowNumber) })
     }
@@ -57,15 +68,19 @@ extension SurfaceReconciler {
             DimSheets.shared.hide()
             return
         }
-        let dimming = controller.settings.borders.inactiveWindowDimming
-        let color: NSColor = dimming.direction == .dark ? .black : .white
+        let strength = CGFloat(
+            controller.settings.borders.inactiveWindowDimming
+                .strength(darkAppearance: controller.borderUsesDarkAppearance)
+        )
         var shown: Set<Monitor.ID> = []
-        for monitor in controller.workspaceManager.monitors where dimsDisplay(monitor, controller: controller) {
+        for monitor in controller.workspaceManager.monitors
+            where controller.settings.borders.dimsInactiveWindows(on: monitor)
+        {
             let sheet = DimSheets.shared.sheet(for: monitor.id)
             if monitor.id == focusedMonitor.id {
-                placeSheet(sheet, below: target, on: monitor, dimming: dimming, controller: controller)
+                placeSheet(sheet, below: target, on: monitor, strength: strength, controller: controller)
             } else {
-                sheet.show(frame: monitor.frame, color: color, alpha: CGFloat(dimming.strength), below: nil)
+                sheet.show(frame: monitor.frame, alpha: strength, below: nil)
             }
             shown.insert(monitor.id)
         }
@@ -76,14 +91,19 @@ extension SurfaceReconciler {
         _ sheet: DimSheetWindow,
         below target: UInt32,
         on monitor: Monitor,
-        dimming: InactiveWindowDimming,
+        strength: CGFloat,
         controller: WMController
     ) {
-        let color: NSColor = dimming.direction == .dark ? .black : .white
+        let sheetId = UInt32(sheet.windowNumber)
         let stack = DimSheets.stack(on: monitor.frame)
-            .filter { !DimSheets.shared.sheetIds.contains($0) || $0 == UInt32(sheet.windowNumber) }
-        let others = stack.filter { $0 != UInt32(sheet.windowNumber) }
-        if others.first != target, DimSheets.shared.raisedTarget != target {
+            .filter { !DimSheets.shared.sheetIds.contains($0) || $0 == sheetId }
+        let plan = DimSheets.plan(
+            stack: stack,
+            target: target,
+            sheet: sheetId,
+            raisedTarget: DimSheets.shared.raisedTarget
+        )
+        if plan.raisesTarget {
             DimSheets.shared.raisedTarget = target
             if let token = controller.workspaceManager.nativeManagedFocusToken,
                let axRef = controller.workspaceManager.entry(for: token)?.axRef
@@ -91,18 +111,8 @@ extension SurfaceReconciler {
                 controller.windowFocusOperations.raiseWindow(axRef.element)
             }
         }
-        if let index = stack.firstIndex(of: target), index + 1 < stack.count,
-           stack[index + 1] == UInt32(sheet.windowNumber), sheet.isVisible,
-           sheet.alphaValue == CGFloat(dimming.strength), sheet.backgroundColor == color
-        {
-            return
-        }
-        sheet.show(frame: monitor.frame, color: color, alpha: CGFloat(dimming.strength), below: target)
-    }
-
-    private func dimsDisplay(_ monitor: Monitor, controller: WMController) -> Bool {
-        MonitorSettingsStore.get(for: monitor, in: controller.settings.borders.monitorOverrides)?
-            .inactiveWindowDimming ?? true
+        guard plan.reordersSheet || !sheet.isVisible || sheet.alphaValue != strength else { return }
+        sheet.show(frame: monitor.frame, alpha: strength, below: target)
     }
 
     func noteDimStackChanged() {

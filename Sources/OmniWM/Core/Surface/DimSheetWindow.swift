@@ -25,9 +25,8 @@ final class DimSheetWindow: NSPanel {
         false
     }
 
-    func show(frame: CGRect, color: NSColor, alpha: CGFloat, below target: UInt32?) {
+    func show(frame: CGRect, alpha: CGFloat, below target: UInt32?) {
         if self.frame != frame { setFrame(frame, display: false) }
-        if backgroundColor != color { backgroundColor = color }
         alphaValue = alpha
         if !isVisible { orderFrontRegardless() }
         SkyLight.shared.orderWindow(

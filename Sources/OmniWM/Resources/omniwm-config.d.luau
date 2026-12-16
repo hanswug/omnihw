@@ -10,7 +10,6 @@ export type OmniWMSettings = {
         axSubrole: string?,
         borderPlacement: ("above" | "below")?,
         bundleId: string,
-        exemptFromInactiveDimming: boolean?,
         id: string?,
         initialContainerPrimarySpan: number?,
         layout: ("auto" | "tile" | "float")?,
@@ -100,8 +99,8 @@ export type OmniWMSettings = {
             },
         }?,
         inactiveWindowDimming: {
-            direction: ("dark" | "light")?,
-            strength: number?,
+            darkModeStrength: number?,
+            lightModeStrength: number?,
         }?,
         width: number?,
     }?,
@@ -546,7 +545,6 @@ export type ConfigRule = {
     minWidth: number?,
     minHeight: number?,
     borderPlacement: ("above" | "below")?,
-    exemptFromInactiveDimming: boolean?,
     scratchpad: number?,
     passThrough: { string }?,
 }
@@ -609,7 +607,7 @@ export type ConfigRuleRow = {
     read axRole: string?, read axSubrole: string?, read layout: "auto" | "tile" | "float",
     read assignToWorkspace: string?, read assignToWorkspaceForAllWindows: boolean?,
     read initialContainerPrimarySpan: number?, read minWidth: number?, read minHeight: number?, read scratchpad: number?,
-    read borderPlacement: ("above" | "below")?, read exemptFromInactiveDimming: boolean?,
+    read borderPlacement: ("above" | "below")?,
     read passThrough: { read [number]: string }?,
     read specificity: number, read isValid: boolean, read invalidRegexMessage: string?,
     read validationMessages: { read [number]: string },
@@ -640,7 +638,7 @@ export type ConfigShellReport = {
     read profile: string, read widgets: { read [number]: ConfigShellWidget }, read problems: { read [number]: string },
 }
 export type ConfigInactiveDimming = {
-    read enabled: boolean, read direction: "dark" | "light", read strength: number,
+    read enabled: boolean, read darkModeStrength: number, read lightModeStrength: number,
 }
 export type ConfigLookups = {
     read workspaceWindows: { read [number]: ConfigWindowRow }?,
@@ -829,8 +827,8 @@ export type ConfigCommands = {
         & ((word2: "toggle", scratchpad_index: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | number) -> ConfigAction),
     read setContainerPrimarySpan: (size_change: string) -> ConfigAction,
     read setFocusFeedback: (focus_feedback_mode: "border" | "dim" | "off") -> ConfigAction,
-    read setInactiveDimming: ((word2: "direction", dimming_direction: "dark" | "light") -> ConfigAction)
-        & ((word2: "strength", dimming_strength: number) -> ConfigAction),
+    read setInactiveDimming: ((word2: "dark-mode-strength", dimming_strength: number) -> ConfigAction)
+        & ((word2: "light-mode-strength", dimming_strength: number) -> ConfigAction),
     read setVisibleContainers: (visible_container_count: "0" | "1" | "2" | "3" | "4" | "5") -> ConfigAction,
     read setWindowPrimarySpan: (size_change: string) -> ConfigAction,
     read setWindowSecondarySpan: (size_change: string) -> ConfigAction,

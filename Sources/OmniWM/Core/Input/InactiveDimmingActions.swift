@@ -18,8 +18,8 @@ extension IPCInactiveDimmingCommand {
         switch self {
         case .cycleFocusFeedback: "Cycle Focus Feedback"
         case let .setFocusFeedback(mode): "Set Focus Feedback to \(mode.displayName)"
-        case .setDirection: "Set Dim Inactive Windows Direction"
-        case .setStrength: "Set Dim Inactive Windows Strength"
+        case .setDarkModeStrength: "Set Dim Inactive Windows Strength in Dark Mode"
+        case .setLightModeStrength: "Set Dim Inactive Windows Strength in Light Mode"
         }
     }
 }

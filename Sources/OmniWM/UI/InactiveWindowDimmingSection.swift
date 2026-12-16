@@ -13,27 +13,19 @@ struct InactiveWindowDimmingSection: View {
     var body: some View {
         Section("Dim Inactive Windows") {
             if borders.focusFeedback == .dim {
-                Picker("Dim Toward", selection: directionBinding) {
-                    Text("Dark").tag(IPCInactiveDimmingDirection.dark)
-                    Text("Light").tag(IPCInactiveDimmingDirection.light)
-                }
-                .pickerStyle(.segmented)
-                .id("Dim Toward")
-                .settingsField(.bordersInactiveWindowDimmingDirection)
-                SettingsSliderRow(
-                    field: .init(.bordersInactiveWindowDimmingStrength),
-                    label: "Strength",
-                    value: strengthBinding,
-                    range: InactiveWindowDimming.strengthRange,
-                    step: 0.01,
-                    valueText: borders.inactiveWindowDimming.strength
-                        .formatted(.percent.precision(.fractionLength(0))),
-                    resetAction: { _ = controller.performInactiveDimming(.setStrength(defaultStrength)) }
+                strengthRow(
+                    "Strength in Dark Mode", field: .bordersInactiveWindowDimmingDarkModeStrength,
+                    value: borders.inactiveWindowDimming.darkModeStrength,
+                    set: { .setDarkModeStrength($0) }, reset: InactiveWindowDimming.default.darkModeStrength
                 )
-                .id("Strength")
+                strengthRow(
+                    "Strength in Light Mode", field: .bordersInactiveWindowDimmingLightModeStrength,
+                    value: borders.inactiveWindowDimming.lightModeStrength,
+                    set: { .setLightModeStrength($0) }, reset: InactiveWindowDimming.default.lightModeStrength
+                )
                 SettingsCaption(
-                    "Moves every window except the focused one toward black or white. Native full screen, "
-                        + "utility and Picture in Picture windows keep their brightness."
+                    "Darkens every window except the focused one. A display without the focused window "
+                        + "is darkened whole. macOS Dark and Light mode each use their own strength."
                 )
                 displayToggles
             } else {
@@ -62,22 +54,23 @@ struct InactiveWindowDimmingSection: View {
         SettingsCaption("Turn off a display to keep its windows at full brightness.")
     }
 
-    private var defaultStrength: Double {
-        InactiveWindowDimming.default.strength
-    }
-
-    private var directionBinding: Binding<IPCInactiveDimmingDirection> {
-        Binding(
-            get: { borders.inactiveWindowDimming.direction },
-            set: { _ = controller.performInactiveDimming(.setDirection($0)) }
+    private func strengthRow(
+        _ label: String,
+        field: SettingsFieldID,
+        value: Double,
+        set command: @escaping (Double) -> IPCInactiveDimmingCommand,
+        reset: Double
+    ) -> some View {
+        SettingsSliderRow(
+            field: .init(field),
+            label: label,
+            value: Binding(get: { value }, set: { _ = controller.performInactiveDimming(command($0)) }),
+            range: InactiveWindowDimming.strengthRange,
+            step: 0.01,
+            valueText: value.formatted(.percent.precision(.fractionLength(0))),
+            resetAction: { _ = controller.performInactiveDimming(command(reset)) }
         )
-    }
-
-    private var strengthBinding: Binding<Double> {
-        Binding(
-            get: { borders.inactiveWindowDimming.strength },
-            set: { _ = controller.performInactiveDimming(.setStrength($0)) }
-        )
+        .id(label)
     }
 
     private func dimsBinding(_ display: MonitorOverrideTarget) -> Binding<Bool> {

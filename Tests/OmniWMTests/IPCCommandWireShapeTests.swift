@@ -56,8 +56,6 @@ final class IPCCommandWireShapeTests: XCTestCase {
             .sizeChange(.setProportion(0.5))
         case .focusFeedbackMode:
             .focusFeedbackMode(.dim)
-        case .dimmingDirection:
-            .dimmingDirection(.light)
         case .dimmingStrength:
             .dimmingStrength(IPCInactiveDimmingStrength.range.upperBound)
         }
@@ -148,8 +146,8 @@ final class IPCCommandWireShapeTests: XCTestCase {
         #"{"name":"cycle-workspace-padding"}"#,
         #"{"name":"cycle-focus-feedback"}"#,
         #"{"arguments":{"mode":"dim"},"name":"set-focus-feedback"}"#,
-        #"{"arguments":{"direction":"light"},"name":"set-inactive-dimming-direction"}"#,
-        #"{"arguments":{"strength":1},"name":"set-inactive-dimming-strength"}"#,
+        #"{"arguments":{"strength":1},"name":"set-inactive-dimming-dark-mode-strength"}"#,
+        #"{"arguments":{"strength":1},"name":"set-inactive-dimming-light-mode-strength"}"#,
         #"{"name":"toggle-fullscreen"}"#,
         #"{"name":"toggle-native-fullscreen"}"#,
         #"{"name":"toggle-overview"}"#,

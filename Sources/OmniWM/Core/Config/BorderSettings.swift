@@ -100,7 +100,7 @@ final class BorderSettings {
         floatingDarkColor = Self.validatedColor(values.floatingDarkColor, keepingPrevious: floatingDarkColor)
         aboveWindows = values.aboveWindows ?? false
         inactiveWindowDimming = (values.inactiveWindowDimming ?? .default)
-            .validated(keepingStrength: inactiveWindowDimming.strength)
+            .validated(keeping: inactiveWindowDimming)
     }
 
     private static func validatedWidth(_ width: Double) -> Double {

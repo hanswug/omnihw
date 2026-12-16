@@ -506,7 +506,7 @@ export type ConfigRuleRow = {
     read axRole: string?, read axSubrole: string?, read layout: "auto" | "tile" | "float",
     read assignToWorkspace: string?, read assignToWorkspaceForAllWindows: boolean?,
     read initialContainerPrimarySpan: number?, read minWidth: number?, read minHeight: number?, read scratchpad: number?,
-    read borderPlacement: ("above" | "below")?, read exemptFromInactiveDimming: boolean?,
+    read borderPlacement: ("above" | "below")?,
     read passThrough: { read [number]: string }?,
     read specificity: number, read isValid: boolean, read invalidRegexMessage: string?,
     read validationMessages: { read [number]: string },
@@ -537,7 +537,7 @@ export type ConfigShellReport = {
     read profile: string, read widgets: { read [number]: ConfigShellWidget }, read problems: { read [number]: string },
 }
 export type ConfigInactiveDimming = {
-    read enabled: boolean, read direction: "dark" | "light", read strength: number,
+    read enabled: boolean, read darkModeStrength: number, read lightModeStrength: number,
 }
 export type ConfigLookups = {
     read workspaceWindows: { read [number]: ConfigWindowRow }?,

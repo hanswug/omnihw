@@ -2582,19 +2582,11 @@ void pushRuleRow(lua_State *L, std::string_view &row) {
         readStringField(L, row, field);
     }
     const auto flags = readUnsigned<uint8_t>(row);
-    const auto exemption = readUnsigned<uint8_t>(row);
     if ((flags & OMNI_CONFIG_RULE_ASSIGN_ALL) && !(flags & OMNI_CONFIG_RULE_ASSIGN_ALL_PRESENT)) {
-        throw InvalidSnapshot{};
-    }
-    if ((exemption & ~(OMNI_CONFIG_RULE_EXEMPT_PRESENT | OMNI_CONFIG_RULE_EXEMPT)) ||
-        ((exemption & OMNI_CONFIG_RULE_EXEMPT) && !(exemption & OMNI_CONFIG_RULE_EXEMPT_PRESENT))) {
         throw InvalidSnapshot{};
     }
     if (flags & OMNI_CONFIG_RULE_ASSIGN_ALL_PRESENT) {
         pushDetailFlag(L, "assignToWorkspaceForAllWindows", flags & OMNI_CONFIG_RULE_ASSIGN_ALL);
-    }
-    if (exemption & OMNI_CONFIG_RULE_EXEMPT_PRESENT) {
-        pushDetailFlag(L, "exemptFromInactiveDimming", exemption & OMNI_CONFIG_RULE_EXEMPT);
     }
     for (const auto &[bit, name] : numbers) {
         if (flags & bit) {
@@ -2847,14 +2839,13 @@ void pushInactiveDimming(lua_State *L, std::string_view &rows, uint16_t count) {
         return;
     }
     const auto flags = readUnsigned<uint8_t>(rows);
-    if (count != 1 || (flags & ~(OMNI_CONFIG_DIMMING_ENABLED | OMNI_CONFIG_DIMMING_LIGHT))) {
+    if (count != 1 || (flags & ~OMNI_CONFIG_DIMMING_ENABLED)) {
         throw InvalidSnapshot{};
     }
     lua_createtable(L, 0, 3);
     pushDetailFlag(L, "enabled", flags & OMNI_CONFIG_DIMMING_ENABLED);
-    lua_pushstring(L, flags & OMNI_CONFIG_DIMMING_LIGHT ? "light" : "dark");
-    lua_rawsetfield(L, -2, "direction");
-    pushNumberField(L, "strength", readDouble(rows));
+    pushNumberField(L, "darkModeStrength", readDouble(rows));
+    pushNumberField(L, "lightModeStrength", readDouble(rows));
     lua_setreadonly(L, -1, true);
 }
 
