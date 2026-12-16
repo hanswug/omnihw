@@ -1275,7 +1275,7 @@ local settings: OmniWMSettings = {
                 type = "main",
             },
             name = "1",
-            padding = "Wide 2",
+            padding = "Single",
         },
         {
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
@@ -1284,6 +1284,7 @@ local settings: OmniWMSettings = {
                 type = "main",
             },
             name = "2",
+            padding = "Single",
         },
         {
             id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",
