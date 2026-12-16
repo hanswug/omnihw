@@ -46,6 +46,7 @@ extension AXEventHandler {
 
         case let .orderChanged(windowId):
             noteHostedWindowRestack(windowId: windowId)
+            controller.surfaceReconciler.noteDimStackChanged()
             enqueueLifecycleQuery(windowId: windowId, kind: .orderChanged)
 
         case let .visibilityChanged(windowId, orderedIn):
