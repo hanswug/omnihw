@@ -18,7 +18,6 @@ FILES = [
     "init.luau",
     "shell/.luaurc",
     "shell/shell.luau",
-    "shell/widgets/visible-containers/init.luau",
 ]
 
 
@@ -41,8 +40,17 @@ def scrub(text: str) -> str:
     return text
 
 
+def widget_files() -> list[str]:
+    widgets = SOURCE / "shell" / "widgets"
+    return sorted(
+        str(path.relative_to(SOURCE))
+        for path in widgets.rglob("*")
+        if path.is_file() and path.name != ".DS_Store"
+    )
+
+
 def main() -> None:
-    for name in FILES:
+    for name in FILES + widget_files():
         source = SOURCE / name
         target = TARGET / name
         target.parent.mkdir(parents=True, exist_ok=True)

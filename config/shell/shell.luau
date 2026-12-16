@@ -43,6 +43,7 @@ return {
                 "scratchpads",
             },
             trailing = {
+                "padding",
                 "visible-containers",
             },
         },

@@ -792,19 +792,19 @@ local settings: OmniWMSettings = {
             id = "cycleSizeBackward",
         },
         {
-            binding = "Control+Option+Equal",
+            binding = "Unassigned",
             id = "cycleWindowPrimarySpanForward",
         },
         {
-            binding = "Control+Option+Minus",
+            binding = "Unassigned",
             id = "cycleWindowPrimarySpanBackward",
         },
         {
-            binding = "Control+Option+Command+Equal",
+            binding = "Unassigned",
             id = "cycleWindowSecondarySpanForward",
         },
         {
-            binding = "Control+Option+Command+Minus",
+            binding = "Unassigned",
             id = "cycleWindowSecondarySpanBackward",
         },
         {
