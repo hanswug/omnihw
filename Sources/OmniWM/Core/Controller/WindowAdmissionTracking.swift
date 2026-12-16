@@ -47,7 +47,9 @@ extension AXEventHandler {
             candidate, mode: admittedMode, axPid: axPid,
             placement: placement, controller: controller
         ) else { return }
-        var floatingTargetFrame = floatingCreateTarget(candidate, entry: trackedEntry, controller: controller)
+        var floatingTargetFrame = floatingCreateTarget(
+            candidate, entry: trackedEntry, nudgesIntoArea: joinArrival == nil, controller: controller
+        )
         if let joinArrival, joinScratchpadOnCreate(candidate, arrival: joinArrival, controller: controller) {
             floatingTargetFrame = nil
         }
@@ -318,6 +320,7 @@ extension AXEventHandler {
     private func floatingCreateTarget(
         _ candidate: PreparedCreate,
         entry: WindowState,
+        nudgesIntoArea: Bool,
         controller: WMController
     ) -> CGRect? {
         var floatingTargetFrame: CGRect?
@@ -327,20 +330,23 @@ extension AXEventHandler {
                 ?? (try? AXWindowService.frame(candidate.axRef))
             let preferredMonitor = controller.workspaceManager.monitor(for: entry.workspaceId)
 
-            if let observedFrame {
-                if controller.workspaceManager.floatingState(for: entry.token) == nil {
-                    controller.workspaceManager.updateFloatingGeometry(
-                        frame: observedFrame,
-                        for: entry.token,
-                        referenceMonitor: preferredMonitor
-                    )
-                }
+            let seedsFloatingState = observedFrame != nil
+                && controller.workspaceManager.floatingState(for: entry.token) == nil
+            if let observedFrame, seedsFloatingState {
+                controller.workspaceManager.updateFloatingGeometry(
+                    frame: observedFrame,
+                    for: entry.token,
+                    referenceMonitor: preferredMonitor
+                )
             }
 
             floatingTargetFrame = controller.workspaceManager.resolvedFloatingFrame(
                 for: entry.token,
                 preferredMonitor: preferredMonitor
             )
+            if seedsFloatingState, nudgesIntoArea, let frame = floatingTargetFrame {
+                floatingTargetFrame = controller.nudgeArrivingFloat(entry.token, frame: frame, in: entry.workspaceId)
+            }
         }
 
         return floatingTargetFrame
