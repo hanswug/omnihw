@@ -99,7 +99,7 @@ local settings: OmniWMSettings = {
             green = 0.3999360501766205,
             red = 0.00015810683544259518,
         },
-        focusFeedback = "border",
+        focusFeedback = "dim",
         width = 1,
         glow = {
             enabled = true,
@@ -123,8 +123,8 @@ local settings: OmniWMSettings = {
             },
         },
         inactiveWindowDimming = {
-            direction = "dark",
-            strength = 0.45,
+            darkModeStrength = 0.8,
+            lightModeStrength = 0.5,
         },
         aboveWindows = true,
     },
@@ -1185,7 +1185,7 @@ local settings: OmniWMSettings = {
         mode = "macOS",
     },
     scratchpads = {
-        autoHide = true,
+        autoHide = false,
         labels = {},
     },
     shellPermissions = {
@@ -1275,7 +1275,7 @@ local settings: OmniWMSettings = {
                 type = "main",
             },
             name = "1",
-            padding = "Single",
+            visibleContainers = {},
         },
         {
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
@@ -1284,7 +1284,6 @@ local settings: OmniWMSettings = {
                 type = "main",
             },
             name = "2",
-            padding = "Single",
         },
         {
             id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",

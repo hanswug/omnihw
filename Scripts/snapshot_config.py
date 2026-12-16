@@ -32,11 +32,12 @@ def empty_block(text: str, key: str) -> tuple[str, int]:
 def scrub(text: str) -> str:
     text, gaps = empty_block(text, "monitorGapOverrides")
     text, presets = empty_block(text, "displays")
+    text, counts = empty_block(text, "visibleContainers")
     for key in ("monitorBarOverrides", "monitorDwindleOverrides", "monitorNiriOverrides", "monitorOrientationOverrides"):
         text, _ = empty_block(text, key)
     if "monitorDisplayUUID" in text:
         sys.exit("snapshot_config: a display reference is left; scrub it by hand")
-    print(f"scrubbed: gap overrides {gaps}, preset display lists {presets}")
+    print(f"scrubbed: gap overrides {gaps}, preset display lists {presets}, workspace count lists {counts}")
     return text
 
 

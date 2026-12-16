@@ -10,4 +10,5 @@ Display settings match a display by its UUID, which differs from Mac to Mac, so 
 - **Padding presets**, on a 3840 × 2160 display:
   - Single: left and right 640, top 720, bottom 8
   - Wide 1: top 720, the rest 8
-  - Wide 2: top 1080, the rest 8
+  - Wide 2: top 840, the rest 8
+- **Visible Containers per workspace** are per display too, so they're left out as well. Set them again with Control+Option+1…4 on each workspace (mine: 4 on workspace 1 on the Ark).
