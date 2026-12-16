@@ -15,6 +15,7 @@ BSP is for the coders, Niri is for the artists, and Pages is for the overwhelmed
 - **Padding presets.** Named per-display edge padding that a workspace picks in its settings, plus a hotkey to cycle through them.
 - **New windows open last**, so the pages before them stay put. Optionally, once a page is full, new windows open as a tab instead (Tab When VC Full).
 - **Floating windows inside the area.** A new floating window that would open over the margins is nudged just inside. Three commands for the focused floating window, all measured inside its workspace's area: Size and Center (a share of the area, 60 % by default), Center, and Center at Bottom.
+- **Dimming that dims.** Dim mode darkens everything behind the focused window with one dark layer per display, a real brightness change instead of macOS's per-window brightness offset, with one strength for Dark mode and one for Light mode.
 - **Smaller extras:** a hotkey to cycle the focus feedback (border, dim or off); scratchpad auto-hide; a width floor for apps that refuse to shrink.
 - **Less app.** Settings that only make sense in a scrolling strip are greyed out. The updater, Window Switcher, Community, Welcome and Sponsors windows and the translations are gone; the UI is English only.
 
