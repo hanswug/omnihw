@@ -46,7 +46,7 @@ extension SurfaceReconciler {
         if !bordersEnabled {
             cleanupBorder()
         }
-        inactiveDimmer.configure(InactiveDimmingConfiguration(borders))
+        inactiveDimmer.configure(InactiveDimmingConfiguration())
     }
 
     func replayInactiveDimmingRecords() {

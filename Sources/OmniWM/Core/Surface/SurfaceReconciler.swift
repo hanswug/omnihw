@@ -124,6 +124,7 @@ final class SurfaceReconciler {
             runFullReconcile(forceOrdering: forceOrdering)
         }
         if inactiveDimmer.isDirty { reconcileInactiveDimming() }
+        updateDimSheets()
     }
 
     func reconcileAnimationTick() {
