@@ -1,0 +1,2 @@
+-- Personal quirks and automation on top of OmniHW (Hans).
+-- The #1400 scratchpad toggleOrFocus script was retired 2026-12-12: the native toggle brings a covered slot forward (upstream 0583aac2a).
