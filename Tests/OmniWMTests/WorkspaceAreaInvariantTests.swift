@@ -4,6 +4,7 @@
 import ApplicationServices
 import Foundation
 @testable import OmniWM
+import OmniWMAutomation
 import XCTest
 
 @MainActor
@@ -253,6 +254,175 @@ final class WorkspacePaddingCommandTests: XCTestCase {
     }
 }
 
+@MainActor
+final class CenterFloatingWindowTests: XCTestCase {
+    private let geometry = AreaGeometry()
+    private let start = CGRect(x: 0, y: 0, width: 300, height: 200)
+
+    func testSizeAndCenterLandsInItsOwnWorkspaceArea() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("1")
+        let roomy = try fixture.addFloat(id: 961, to: "1", at: start)
+        XCTAssertEqual(fixture.controller.placeFocusedFloatingWindow(.sizeAndCenterFloating), .executed)
+        XCTAssertEqual(fixture.floatingFrame(of: roomy), shared(in: geometry.presetWorkingFrame, share: .init()))
+
+        try fixture.show("2")
+        let plain = try fixture.addFloat(id: 962, to: "2", at: start)
+        XCTAssertEqual(fixture.controller.placeFocusedFloatingWindow(.sizeAndCenterFloating), .executed)
+        XCTAssertEqual(fixture.floatingFrame(of: plain), shared(in: geometry.displayWorkingFrame, share: .init()))
+    }
+
+    func testTheShareComesFromTheSetting() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        let share = SettingsExport.CenterFloatingWindow(widthPercent: 40, heightPercent: 75)
+        fixture.controller.settings.centerFloatingWindow = share
+        try fixture.show("1")
+        let window = try fixture.addFloat(id: 963, to: "1", at: start)
+        XCTAssertEqual(fixture.controller.placeFocusedFloatingWindow(.sizeAndCenterFloating), .executed)
+        XCTAssertEqual(fixture.floatingFrame(of: window), shared(in: geometry.presetWorkingFrame, share: share))
+    }
+
+    func testCenterKeepsTheSizeAndCentersInTheArea() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("1")
+        let window = try fixture.addFloat(id: 964, to: "1", at: start)
+        XCTAssertEqual(fixture.controller.placeFocusedFloatingWindow(.centerFloating), .executed)
+        let area = geometry.presetWorkingFrame
+        let frame = try XCTUnwrap(fixture.floatingFrame(of: window))
+        XCTAssertEqual(frame.size, start.size)
+        XCTAssertEqual(frame.midX, area.midX, accuracy: 1)
+        XCTAssertEqual(frame.midY, area.midY, accuracy: 1)
+    }
+
+    func testCenterAtBottomKeepsTheSizeAndSitsOnTheAreaBottom() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("1")
+        let window = try fixture.addFloat(id: 965, to: "1", at: start)
+        XCTAssertEqual(fixture.controller.placeFocusedFloatingWindow(.centerFloatingAtBottom), .executed)
+        let area = geometry.presetWorkingFrame
+        let frame = try XCTUnwrap(fixture.floatingFrame(of: window))
+        XCTAssertEqual(frame.size, start.size)
+        XCTAssertEqual(frame.minY, area.minY)
+        XCTAssertEqual(frame.midX, area.midX, accuracy: 1)
+    }
+
+    func testAWindowLargerThanTheAreaIsShrunkToIt() {
+        let area = geometry.presetWorkingFrame
+        let large = CGSize(width: area.width * 2, height: area.height * 2)
+        for placement in [FloatingPlacement.center, .centerBottom, .sizeAndCenter] {
+            XCTAssertEqual(WMController.floatingFrame(placement, size: large, in: area), area)
+        }
+    }
+
+    func testATiledWindowIsLeftAlone() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("1")
+        let tiled = try fixture.addWindow(id: 966, to: "1")
+        try fixture.focus(tiled, in: "1")
+        for command in [IPCWindowStateCommand.sizeAndCenterFloating, .centerFloating, .centerFloatingAtBottom] {
+            XCTAssertEqual(fixture.controller.placeFocusedFloatingWindow(command), .noChange)
+        }
+        XCTAssertEqual(fixture.controller.workspaceManager.entry(for: tiled)?.mode, .tiling)
+        XCTAssertNil(fixture.controller.workspaceManager.floatingState(for: tiled))
+    }
+
+    func testARefusedSizeIsCenteredAtTheSizeTheAppTook() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("1")
+        let window = try fixture.addFloat(id: 967, to: "1", at: start)
+        let controller = fixture.controller
+        XCTAssertEqual(controller.placeFocusedFloatingWindow(.sizeAndCenterFloating), .executed)
+        let requested = try XCTUnwrap(fixture.floatingFrame(of: window))
+        let taken = CGRect(
+            x: requested.minX, y: requested.maxY - requested.height * 1.25,
+            width: requested.width, height: requested.height * 1.25
+        )
+        controller.settleFloatingPlacement(for: window, target: requested, observed: taken)
+        XCTAssertEqual(
+            fixture.floatingFrame(of: window),
+            WMController.floatingFrame(.sizeAndCenter, size: taken.size, in: geometry.presetWorkingFrame)
+        )
+        XCTAssertNil(controller.pendingFloatingPlacements[window])
+    }
+
+    func testAConvergedWriteResultReCentersThroughTheServiceCallback() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("1")
+        let window = try fixture.addFloat(id: 969, to: "1", at: start)
+        let controller = fixture.controller
+        XCTAssertEqual(controller.placeFocusedFloatingWindow(.sizeAndCenterFloating), .executed)
+        let requested = try XCTUnwrap(fixture.floatingFrame(of: window))
+        let taken = CGRect(
+            x: requested.minX, y: requested.maxY - requested.height * 1.25,
+            width: requested.width, height: requested.height * 1.25
+        )
+        let axRef = try XCTUnwrap(controller.workspaceManager.entry(for: window)?.axRef)
+        controller.serviceLifecycleManager.handleFrameApplySucceeded(AXFrameApplyResult(
+            pid: window.pid, windowId: window.windowId, expectedWindow: axRef,
+            targetFrame: requested, currentFrameHint: nil,
+            writeResult: AXFrameWriteResult(
+                observedFrame: taken, writeOrder: .sizeThenPosition,
+                sizeError: .success, positionError: .success, failureReason: nil
+            )
+        ))
+        XCTAssertEqual(
+            fixture.floatingFrame(of: window),
+            WMController.floatingFrame(.sizeAndCenter, size: taken.size, in: geometry.presetWorkingFrame)
+        )
+    }
+
+    func testAnAcceptedWriteSettlesAndAStaleReportWaits() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        try fixture.show("1")
+        let window = try fixture.addFloat(id: 968, to: "1", at: start)
+        let controller = fixture.controller
+        XCTAssertEqual(controller.placeFocusedFloatingWindow(.sizeAndCenterFloating), .executed)
+        let requested = try XCTUnwrap(fixture.floatingFrame(of: window))
+        controller.settleFloatingPlacement(for: window, target: start, observed: start)
+        XCTAssertNotNil(controller.pendingFloatingPlacements[window])
+        XCTAssertEqual(fixture.floatingFrame(of: window), requested)
+        controller.settleFloatingPlacement(for: window, target: requested, observed: requested)
+        XCTAssertNil(controller.pendingFloatingPlacements[window])
+        XCTAssertEqual(fixture.floatingFrame(of: window), requested)
+
+        XCTAssertEqual(controller.placeFocusedFloatingWindow(.sizeAndCenterFloating), .executed)
+        XCTAssertNil(controller.pendingFloatingPlacements[window])
+    }
+
+    func testAKnownMinimumWiderThanTheShareWins() {
+        let area = geometry.presetWorkingFrame
+        let minimum = CGSize(width: (area.width * 0.8).rounded(), height: (area.height * 0.9).rounded())
+        let size = WMController.sharedFloatingSize(
+            in: area.size, share: .init(),
+            constraints: WindowSizeConstraints(minSize: minimum, maxSize: .zero, isFixed: false)
+        )
+        XCTAssertEqual(size, minimum)
+    }
+
+    func testTheShareRoundTripsThroughLuauAndStaysInItsRange() throws {
+        XCTAssertEqual(SettingsExport.defaults().centerFloatingWindow, .init())
+        var export = SettingsExport.defaults()
+        export.centerFloatingWindow = .init(widthPercent: 45, heightPercent: 80)
+        let decoded = try SettingsLuauFixture.decode(SettingsLuauDocument.initialSource(export))
+        XCTAssertEqual(decoded.centerFloatingWindow, export.centerFloatingWindow)
+
+        let range = SettingsExport.CenterFloatingWindow.percentRange
+        let clamped = SettingsExport.CenterFloatingWindow(
+            widthPercent: range.upperBound * 2, heightPercent: range.lowerBound / 2
+        )
+        XCTAssertEqual(clamped.widthPercent, range.upperBound)
+        XCTAssertEqual(clamped.heightPercent, range.lowerBound)
+    }
+
+    private func shared(in area: CGRect, share: SettingsExport.CenterFloatingWindow) -> CGRect {
+        let width = (area.width * share.widthPercent / 100).rounded()
+        let height = (area.height * share.heightPercent / 100).rounded()
+        return CGRect(
+            x: (area.midX - width / 2).rounded(), y: (area.midY - height / 2).rounded(), width: width, height: height
+        )
+    }
+}
+
 private struct AreaGeometry {
     let monitorFrame = CGRect(x: 0, y: 0, width: 2400, height: 1200)
     let displayId: CGDirectDisplayID = 9_321
@@ -372,6 +542,19 @@ private final class Fixture {
         )
         _ = try layout([name])
         return token
+    }
+
+    func addFloat(id: Int, to name: String, at frame: CGRect) throws -> WindowToken {
+        let token = try addWindow(id: id, to: name)
+        let manager = controller.workspaceManager
+        XCTAssertTrue(manager.setWindowMode(.floating, for: token))
+        manager.updateFloatingGeometry(frame: frame, for: token, referenceMonitor: monitor)
+        _ = manager.setManagedFocus(token, in: try workspace(name), onMonitor: monitor.id)
+        return token
+    }
+
+    func floatingFrame(of token: WindowToken) -> CGRect? {
+        controller.workspaceManager.floatingState(for: token)?.lastFrame
     }
 
     func focus(_ token: WindowToken, in name: String) throws {

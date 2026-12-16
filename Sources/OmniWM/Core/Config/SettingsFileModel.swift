@@ -35,6 +35,7 @@ struct SettingsFileModel: Codable, Equatable {
     var monitorGapOverrides: [MonitorGapSettings]
     var monitorBorderOverrides: [MonitorBorderSettings]
     var workspacePaddingPresets: [WorkspacePaddingPreset]
+    var centerFloatingWindow: SettingsExport.CenterFloatingWindow
     var shellPermissions: ShellPermissionDecisions
 
     struct General: Codable, Equatable {
@@ -156,6 +157,7 @@ extension SettingsFileModel {
             .decodeIfPresent([MonitorGapSettings].self, forKey: .monitorGapOverrides) ?? []
         monitorBorderOverrides = try Self.decodeOptionalTable(.monitorBorderOverrides, from: container) ?? []
         workspacePaddingPresets = try Self.decodeOptionalTable(.workspacePaddingPresets, from: container) ?? []
+        centerFloatingWindow = try Self.decodeOptionalTable(.centerFloatingWindow, from: container) ?? .init()
         shellPermissions = try container
             .decodeIfPresent(ShellPermissionDecisions.self, forKey: .shellPermissions) ?? ShellPermissionDecisions()
     }
@@ -198,6 +200,7 @@ extension SettingsFileModel {
         monitorGapOverrides = export.monitorGapSettings
         monitorBorderOverrides = export.monitorBorderSettings
         workspacePaddingPresets = export.workspacePaddingPresets
+        centerFloatingWindow = export.centerFloatingWindow
         shellPermissions = export.shellPermissions
     }
 
@@ -245,6 +248,7 @@ extension SettingsFileModel {
         general.applyWorkspaceBehavior(to: &export)
         appearance.apply(to: &export)
         export.workspacePaddingPresets = workspacePaddingPresets
+        export.centerFloatingWindow = centerFloatingWindow
         return export
     }
 

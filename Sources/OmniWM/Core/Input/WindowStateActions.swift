@@ -11,6 +11,17 @@ extension IPCWindowStateCommand {
         switch self {
         case .toggleFloating: "Toggle Focused Window Floating"
         case .close: "Close Focused Window"
+        case .sizeAndCenterFloating: "Size and Center Floating Window"
+        case .centerFloating: "Center Floating Window"
+        case .centerFloatingAtBottom: "Center Floating Window at Bottom"
+        }
+    }
+
+    private var floatingPlacementActionID: String {
+        switch self {
+        case .sizeAndCenterFloating: "sizeAndCenterFloatingWindow"
+        case .centerFloatingAtBottom: "centerFloatingWindowAtBottom"
+        default: "centerFloatingWindow"
         }
     }
 
@@ -30,6 +41,13 @@ extension IPCWindowStateCommand {
             binding = .unassigned
             keywords = ["close", "quit", "window"]
             category = .focus
+        case .sizeAndCenterFloating,
+             .centerFloating,
+             .centerFloatingAtBottom:
+            id = floatingPlacementActionID
+            binding = .unassigned
+            keywords = ["center", "centre", "float", "floating", "size", "reasonable", "bottom", "padding"]
+            category = .layout
         }
         return ActionCatalog.action(
             id: id,

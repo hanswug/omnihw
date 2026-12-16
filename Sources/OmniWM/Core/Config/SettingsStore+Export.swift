@@ -46,6 +46,7 @@ extension SettingsStore {
         )
         workspaces.exportBehavior(into: &export)
         exportAppearance(into: &export)
+        export.centerFloatingWindow = centerFloatingWindow
         return export
     }
 

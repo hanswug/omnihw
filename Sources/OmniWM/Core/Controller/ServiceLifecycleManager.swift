@@ -366,6 +366,10 @@ extension ServiceLifecycleManager {
                 targetFrame: refusal.targetFrame, applied: false
             )
             controller?.axEventHandler.handleTerminalFrameRefusal(refusal)
+            controller?.settleFloatingPlacement(
+                for: WindowToken(pid: refusal.pid, windowId: refusal.windowId),
+                target: refusal.targetFrame, observed: refusal.observedFrame
+            )
             controller?.niriLayoutHandler.reportSizeTaken(
                 pid: refusal.pid,
                 windowId: refusal.windowId,
@@ -415,6 +419,10 @@ extension ServiceLifecycleManager {
         controller.axEventHandler.releaseFocusLossRescan(windowId: result.windowId)
         controller.axEventHandler.clearTerminalFrameFailure(windowId: result.windowId)
         controller.mouseEventHandler.handleNativeTitleBarDragFrameApplySucceeded(result)
+        controller.settleFloatingPlacement(
+            for: WindowToken(pid: result.pid, windowId: result.windowId),
+            target: result.targetFrame, observed: result.writeResult.observedFrame
+        )
         guard confirmedFrame != nil else { return }
         controller.relaxObservedSizeEvidence(afterVerifiedWrite: result)
         controller.surfaceReconciler.handleVerifiedFrameApplySuccess(result)

@@ -105,6 +105,10 @@ export type OmniWMSettings = {
         }?,
         width: number?,
     }?,
+    centerFloatingWindow: {
+        heightPercent: number?,
+        widthPercent: number?,
+    }?,
     commandPalette: {
         openExpanded: boolean?,
     }?,
@@ -752,6 +756,8 @@ export type ConfigCommands = {
     read appOpen: (app_id: string) -> ConfigAction,
     read balanceSizes: () -> ConfigAction,
     read beginPrefix: () -> ConfigAction,
+    read centerFloatingWindow: () -> ConfigAction,
+    read centerFloatingWindowAtBottom: () -> ConfigAction,
     read centerVisibleColumns: () -> ConfigAction,
     read closeFocusedWindow: () -> ConfigAction,
     read consumeOrExpelWindowLeft: () -> ConfigAction,
@@ -829,6 +835,7 @@ export type ConfigCommands = {
     read setWindowPrimarySpan: (size_change: string) -> ConfigAction,
     read setWindowSecondarySpan: (size_change: string) -> ConfigAction,
     read setWorkspaceLayout: (layout: "default" | "niri" | "dwindle") -> ConfigAction,
+    read sizeAndCenterFloatingWindow: () -> ConfigAction,
     read swapSplit: () -> ConfigAction,
     read swapWorkspaceWithMonitor: (direction: "left" | "right" | "up" | "down") -> ConfigAction,
     read switchWorkspace: ((word2: "anywhere", workspace_number: string | number) -> ConfigAction)

@@ -195,6 +195,7 @@ struct SpacingSettingsPage: View {
             .id("Outer Margins")
 
             SpacingPaddingPresetsSection(settings: settings, controller: controller, target: selected)
+            CenterFloatingWindowSection(settings: settings)
         }
         .formStyle(.grouped)
         .onAppear { connectedMonitors = Monitor.current() }

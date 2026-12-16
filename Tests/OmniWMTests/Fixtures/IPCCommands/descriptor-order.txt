@@ -79,6 +79,9 @@ toggle-floating-focus
 rescue-offscreen-windows
 toggle-focused-window-floating
 close-focused-window
+size-and-center-floating-window
+center-floating-window
+center-floating-window-at-bottom
 scratchpad-assign
 scratchpad-toggle
 open-settings

@@ -2,8 +2,8 @@
 // Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
 
 enum SettingsFieldID: String, CaseIterable {
-    case appRules, appearance, borders, commandPalette, dwindle, focus, gaps, general, gestures, hiddenBar, hotkeys
-    case island, keyboardModes, monitorBarOverrides, monitorBorderOverrides, monitorDwindleOverrides
+    case appRules, appearance, borders, centerFloatingWindow, commandPalette, dwindle, focus, gaps, general, gestures
+    case hiddenBar, hotkeys, island, keyboardModes, monitorBarOverrides, monitorBorderOverrides, monitorDwindleOverrides
     case monitorGapOverrides, monitorNiriOverrides, monitorOrientationOverrides, monitors, mouseWarp, niri, overview
     case quakeTerminal, routing, scratchpads, shellPermissions, statusBar, statusMenu, workspaceBar
     case workspacePaddingPresets, workspaces
@@ -33,6 +33,8 @@ enum SettingsFieldID: String, CaseIterable {
     case bordersInactiveWindowDimmingDirection = "borders.inactiveWindowDimming.direction"
     case bordersInactiveWindowDimmingStrength = "borders.inactiveWindowDimming.strength"
     case bordersWidth = "borders.width"
+    case centerFloatingWindowHeightPercent = "centerFloatingWindow.heightPercent"
+    case centerFloatingWindowWidthPercent = "centerFloatingWindow.widthPercent"
     case commandPaletteOpenExpanded = "commandPalette.openExpanded"
     case dwindleDefaultSplitRatio = "dwindle.defaultSplitRatio"
     case dwindleMoveToRootStable = "dwindle.moveToRootStable"

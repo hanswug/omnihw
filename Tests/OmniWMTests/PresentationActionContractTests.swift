@@ -37,7 +37,8 @@ final class PresentationActionContractTests: XCTestCase {
         let expectedTail = [
             "toggleWorkspaceBarVisibility", "toggleHiddenBarPanel", "toggleQuakeTerminal",
             "toggleWorkspaceLayout", "toggleOverview", "toggleSystemStats", "cycleWorkspacePadding",
-            "cycleFocusFeedback"
+            "cycleFocusFeedback", "sizeAndCenterFloatingWindow", "centerFloatingWindow",
+            "centerFloatingWindowAtBottom"
         ]
         XCTAssertEqual(Array(ActionCatalog.allSpecs().suffix(expectedTail.count).map(\.id)), expectedTail)
         XCTAssertEqual(

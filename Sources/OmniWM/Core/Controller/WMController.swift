@@ -255,6 +255,7 @@ final class WMController {
     @ObservationIgnored var cachedMonitorLayout: MonitorLayoutCacheEntry?
     @ObservationIgnored var cachedAreaLayouts: [MonitorLayoutCacheEntry] = []
     @ObservationIgnored var workspacePaddingIndex = WorkspacePaddingIndex()
+    @ObservationIgnored var pendingFloatingPlacements: [WindowToken: PendingFloatingPlacement] = [:]
     @ObservationIgnored var workspaceVisibleContainersIndex = WorkspaceVisibleContainersIndex()
     @ObservationIgnored var cachedInnerGap: InnerGapCacheEntry?
     @ObservationIgnored var cachedBorderConfig: BorderConfigCacheEntry?

@@ -52,7 +52,10 @@ extension ActionCatalog {
             IPCPresentationCommand.overview.actionSpec(),
             IPCPresentationCommand.systemStats.actionSpec(),
             cycleWorkspacePaddingActionSpec,
-            cycleFocusFeedbackActionSpec
+            cycleFocusFeedbackActionSpec,
+            IPCWindowStateCommand.sizeAndCenterFloating.actionSpec(),
+            IPCWindowStateCommand.centerFloating.actionSpec(),
+            IPCWindowStateCommand.centerFloatingAtBottom.actionSpec()
         ])
     }
 

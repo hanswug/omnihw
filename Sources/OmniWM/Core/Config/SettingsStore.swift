@@ -91,6 +91,10 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
+    var centerFloatingWindow = SettingsStore.defaultExport.centerFloatingWindow {
+        didSet { scheduleSave() }
+    }
+
     private static let defaultRuleSet = EffectiveAppRules(configured: SettingsStore.defaultExport.appRules)
     @ObservationIgnored private(set) var ruleSet = SettingsStore.defaultRuleSet
 
@@ -397,6 +401,7 @@ extension SettingsStore {
         island.apply(export.island)
         scratchpadLabels = SettingsStore.normalizedScratchpadLabels(export.scratchpads.labels)
         scratchpadAutoHide = export.scratchpads.autoHide
+        centerFloatingWindow = export.centerFloatingWindow
         workspaceBar.applyAppearance(export.workspaceBar, monitorOverrides: export.monitorBarSettings)
 
         appRules = export.appRules
