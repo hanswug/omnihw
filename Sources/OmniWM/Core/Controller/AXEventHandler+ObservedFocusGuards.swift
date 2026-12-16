@@ -32,7 +32,7 @@ extension AXEventHandler {
               focusedToken != observedEntry.token,
               focusedToken.pid == observedEntry.pid,
               let focusedEntry = controller.workspaceManager.entry(for: focusedToken),
-              isTiledInActiveLayout(focusedEntry)
+              isTiledInActiveLayout(focusedEntry) || focusedEntry.mode == .floating
         else {
             return false
         }
