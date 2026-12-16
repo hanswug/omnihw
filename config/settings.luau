@@ -1079,6 +1079,18 @@ local settings: OmniWMSettings = {
             binding = "Control+Option+D",
             id = "cycleFocusFeedback",
         },
+        {
+            binding = "Hyper+R",
+            id = "sizeAndCenterFloatingWindow",
+        },
+        {
+            binding = "Hyper+C",
+            id = "centerFloatingWindow",
+        },
+        {
+            binding = "Hyper+D",
+            id = "centerFloatingWindowAtBottom",
+        },
     },
     island = {
         enabled = false,
@@ -1164,7 +1176,7 @@ local settings: OmniWMSettings = {
         enabled = true,
         heightPercent = 60,
         monitorMode = "focusedWindow",
-        opacity = 0.8,
+        opacity = 0.9,
         position = "bottom",
         widthPercent = 60,
     },
@@ -1263,7 +1275,7 @@ local settings: OmniWMSettings = {
                 type = "main",
             },
             name = "1",
-            padding = "Single",
+            padding = "Wide 2",
         },
         {
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
