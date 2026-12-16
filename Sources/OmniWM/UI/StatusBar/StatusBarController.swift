@@ -208,7 +208,7 @@ final class StatusBarController: NSObject {
         } : nil
         let focusedAppName = settings.statusBar.showWorkspaceName && settings.statusBar.showAppNames
             ? summary?.focusedAppName : nil
-        button.setAccessibilityLabel("OmniWM")
+        button.setAccessibilityLabel("OmniHW")
         button.setAccessibilityValue(
             Self.statusButtonAccessibilityValue(
                 workspaceLabel: workspaceLabel,
@@ -218,7 +218,7 @@ final class StatusBarController: NSObject {
                 layout: settings.statusBar.showLayout ? summary?.layout : nil
             )
         )
-        button.setAccessibilityHelp("Press to open OmniWM controls.")
+        button.setAccessibilityHelp("Press to open OmniHW controls.")
     }
 
     func refreshWorkspaces() {
@@ -332,8 +332,8 @@ extension StatusBarController {
 
     static func statusToolTip(_ icon: StatusIconKey) -> String? {
         switch icon.profile {
-        case .problem: return "OmniWM — recording diagnostics (auto-stops in 10 min)"
-        case .performance: return "OmniWM — measuring performance (auto-stops in 10 min)"
+        case .problem: return "OmniHW — recording diagnostics (auto-stops in 10 min)"
+        case .performance: return "OmniHW — measuring performance (auto-stops in 10 min)"
         case nil: break
         }
         if icon.secureInput { return "Secure Input is on: Option shortcuts are paused" }
@@ -346,18 +346,18 @@ extension StatusBarController {
         case .problem:
             return stateSymbol(
                 "record.circle.fill", color: .systemRed,
-                description: "OmniWM, recording diagnostics"
+                description: "OmniHW, recording diagnostics"
             )
         case .performance:
             return stateSymbol(
                 "gauge.with.dots.needle.67percent", color: .systemBlue,
-                description: "OmniWM, measuring performance"
+                description: "OmniHW, measuring performance"
             )
         case nil: break
         }
         if icon.secureInput {
             let image = OmniWMBrandMark.secureInputStatusImage(pointSize: statusIconPointSize, tint: .labelColor)
-            image.accessibilityDescription = "OmniWM, Secure Input is on"
+            image.accessibilityDescription = "OmniHW, Secure Input is on"
             return image
         }
         if icon.mode != .normal { return keyboardModeStatusImage(icon.mode, name: icon.modeName) }

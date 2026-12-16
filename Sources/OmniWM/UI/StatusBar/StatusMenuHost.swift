@@ -261,7 +261,7 @@ final class StatusMenuHost {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.isMovable = false
-        panel.title = "OmniWM Controls"
+        panel.title = "OmniHW Controls"
         let root = makeLevel()
         let submenu = makeLevel()
         submenu.scrollView.isHidden = true

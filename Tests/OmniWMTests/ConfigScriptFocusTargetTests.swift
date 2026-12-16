@@ -146,7 +146,7 @@ final class ConfigScriptFocusTargetTests: XCTestCase {
                 XCTAssertNil(fixture.base.manager.entry(for: unmanaged))
                 _ = fixture.base.manager.recordExternalFocus(pid: unmanaged.pid, windowId: unmanaged.windowId)
             }, false),
-            ("OmniWM asked to focus a window elsewhere", 2, both, {
+            ("OmniHW asked to focus a window elsewhere", 2, both, {
                 self.requestFocus(of: 4, on: "3", in: $0.base)
             }, false),
             ("fullscreen exit requested", 2, ready, {

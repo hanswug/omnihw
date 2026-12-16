@@ -588,7 +588,7 @@ import XCTest
             request.recognitionLevel = .accurate
             request.recognitionLanguages = ["en-US"]
             request.usesLanguageCorrection = true
-            request.customWords = ["OmniWM", "Niri", "Dwindle", "Luau", "OmniShell"]
+            request.customWords = ["OmniHW", "Niri", "Dwindle", "Luau", "OmniShell"]
             try VNImageRequestHandler(cgImage: image).perform([request])
             return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
         }

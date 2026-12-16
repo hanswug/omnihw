@@ -27,13 +27,13 @@ struct GeneralSettingsTab: View {
                     }
                     .id("Open Login Items Settings...")
                     SettingsCaption(
-                        "macOS needs your approval before OmniWM can start at login. Approve it under System Settings > General > Login Items."
+                        "macOS needs your approval before OmniHW can start at login. Approve it under System Settings > General > Login Items."
                     )
                 }
                 if let loginItemError = loginItems.lastErrorDescription {
                     SettingsCaption("Could not update the login item: \(loginItemError)")
                 }
-                SettingsCaption("Launches OmniWM automatically when you log in.")
+                SettingsCaption("Launches OmniHW automatically when you log in.")
             }
             .id("Startup")
         }

@@ -122,7 +122,7 @@ struct SpacingSettingsPage: View {
                         )
                     }
                     SettingsCaption(
-                        "Keeps these margins for OmniWM Full Screen and the Single Window ‘Full Screen’ fit. Any active Workspace Bar reservation is also kept; native macOS Full Screen is unchanged."
+                        "Keeps these margins for OmniHW Full Screen and the Single Window ‘Full Screen’ fit. Any active Workspace Bar reservation is also kept; native macOS Full Screen is unchanged."
                     )
                     SettingsCaption(Self.paddingPresetFullscreenCaption)
                 } else {
@@ -187,7 +187,7 @@ struct SpacingSettingsPage: View {
                     }
 
                     SettingsCaption(
-                        "Keeps these margins for OmniWM Full Screen and the Single Window ‘Full Screen’ fit. Any active Workspace Bar reservation is also kept; native macOS Full Screen is unchanged."
+                        "Keeps these margins for OmniHW Full Screen and the Single Window ‘Full Screen’ fit. Any active Workspace Bar reservation is also kept; native macOS Full Screen is unchanged."
                     )
                     SettingsCaption(Self.paddingPresetFullscreenCaption)
                 }

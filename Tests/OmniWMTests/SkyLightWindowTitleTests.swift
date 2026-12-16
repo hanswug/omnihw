@@ -15,7 +15,7 @@ final class SkyLightWindowTitleTests: XCTestCase {
             case 1:
                 value.pointee = "Ordinary title" as CFString
             case 2:
-                value.pointee = "OmniWM — 日本語 🪟 café" as CFString
+                value.pointee = "OmniHW — 日本語 🪟 café" as CFString
             case 3:
                 value.pointee = "" as CFString
             default:
@@ -24,7 +24,7 @@ final class SkyLightWindowTitleTests: XCTestCase {
             return .success
         }
 
-        for (windowId, expected) in [(UInt32(1), "Ordinary title"), (2, "OmniWM — 日本語 🪟 café"), (3, "")] {
+        for (windowId, expected) in [(UInt32(1), "Ordinary title"), (2, "OmniHW — 日本語 🪟 café"), (3, "")] {
             var fallbackCalls = 0
             let title = SkyLight.windowTitle(windowId, connectionID: 7, copyProperty: copy) {
                 fallbackCalls += 1

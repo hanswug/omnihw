@@ -20,7 +20,7 @@ struct FlexRecipe: Equatable, Sendable {
 @MainActor @Observable
 final class FlexRecipeStore {
     struct Failure: LocalizedError, Equatable {
-        static let registryChanged = Failure("\(FlexRecipeStore.registryName) changed outside OmniWM. Review it again.")
+        static let registryChanged = Failure("\(FlexRecipeStore.registryName) changed outside OmniHW. Review it again.")
 
         let message: String
 

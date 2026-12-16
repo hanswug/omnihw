@@ -243,7 +243,7 @@ struct StatusMenuFooterView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            MenuActionRow(icon: "power", label: "Quit OmniWM", isDestructive: true) {
+            MenuActionRow(icon: "power", label: "Quit OmniHW", isDestructive: true) {
                 model.quit()
             }
         }

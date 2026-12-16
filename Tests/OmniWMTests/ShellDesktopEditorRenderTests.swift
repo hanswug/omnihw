@@ -237,7 +237,7 @@ import XCTest
             recognition.recognitionLevel = .accurate
             recognition.recognitionLanguages = ["en-US"]
             recognition.usesLanguageCorrection = true
-            recognition.customWords = ["OmniWM", "Nocturne", "Celestial"]
+            recognition.customWords = ["OmniHW", "Nocturne", "Celestial"]
             try VNImageRequestHandler(cgImage: try XCTUnwrap(bitmap.cgImage)).perform([recognition])
             let text = (recognition.results ?? []).compactMap { $0.topCandidates(1).first?.string }
                 .joined(separator: " ")

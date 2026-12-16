@@ -51,7 +51,7 @@ enum CrashReportBody {
     static func fatal(reason: String, coordinate: String, stack: String, report: String?) -> String {
         var sections = [
             [
-                "== OmniWM Crash ==",
+                "== OmniHW Crash ==",
                 "kind=fatal",
                 "reason=\(reason)",
                 "coordinate=\(coordinate)",
@@ -82,7 +82,7 @@ func fatal(
         writeCrashReport(reason: reason, coordinate: coordinate, report: report, to: url)
     }
     Log.diagnostics.fault("FATAL \(reason) @ \(coordinate)")
-    fatalError("OmniWM fatal: \(reason) @ \(coordinate)")
+    fatalError("OmniHW fatal: \(reason) @ \(coordinate)")
 }
 
 func fatalOffMain(
@@ -94,7 +94,7 @@ func fatalOffMain(
     let coordinate = "\(file):\(line) \(function)"
     writeCrashReport(reason: reason, coordinate: coordinate, report: nil, to: crashReportURL())
     Log.diagnostics.fault("FATAL \(reason) @ \(coordinate)")
-    fatalError("OmniWM fatal: \(reason) @ \(coordinate)")
+    fatalError("OmniHW fatal: \(reason) @ \(coordinate)")
 }
 
 private func crashReportURL() -> URL {

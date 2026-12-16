@@ -4514,13 +4514,13 @@ final class ShellStyleLayoutTests: XCTestCase {
                             continue
                         case .paused:
                             modeLabel = "Paused"
-                            modeHelp = "OmniWM shortcuts are paused."
+                            modeHelp = "OmniHW shortcuts are paused."
                         case .prefix:
                             modeLabel = "Prefix"
-                            modeHelp = "Prefix: the next key runs an OmniWM command. Escape cancels."
+                            modeHelp = "Prefix: the next key runs an OmniHW command. Escape cancels."
                         case .window:
                             modeLabel = "Window Mode"
-                            modeHelp = "Window mode: keys run OmniWM commands until you press Escape."
+                            modeHelp = "Window mode: keys run OmniHW commands until you press Escape."
                         case .named:
                             modeLabel = "Key Mode"
                             modeHelp = "Key mode: its keys run their commands until you press Escape."

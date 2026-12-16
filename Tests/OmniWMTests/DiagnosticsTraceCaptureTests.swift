@@ -44,7 +44,7 @@ final class DiagnosticsTraceCaptureTests: XCTestCase {
         let report = RuntimeDiagnosticsReport.build(controller, traceLimit: 50)
 
         for header in [
-            "== OmniWM Diagnostics ==",
+            "== OmniHW Diagnostics ==",
             "== Active Issues ==",
             "== Space Topology ==",
             "== Native Fullscreen Placeholders ==",

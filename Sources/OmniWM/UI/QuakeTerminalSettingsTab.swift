@@ -154,7 +154,7 @@ struct QuakeTerminalSettingsTab: View {
                         .foregroundColor(.secondary)
 
                     SettingsCaption(
-                        "Customize terminal tab and pane shortcuts in ~/.config/ghostty/config.ghostty. Reload with Cmd + Shift + , or relaunch OmniWM."
+                        "Customize terminal tab and pane shortcuts in ~/.config/ghostty/config.ghostty. Reload with Cmd + Shift + , or relaunch OmniHW."
                     )
 
                     Label("Configure hotkey in Hotkeys settings", systemImage: "gearshape")

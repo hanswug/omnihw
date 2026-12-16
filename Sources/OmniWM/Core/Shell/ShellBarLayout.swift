@@ -160,7 +160,7 @@ struct ShellBarLayout: Equatable, Sendable {
         switch name {
         case "apple-menu": "Apple Menu"
         case "app-menu": "App Menu"
-        case "omniwm": "OmniWM"
+        case "omniwm": "OmniHW"
         case "workspaces": "Workspaces"
         case "scratchpads": "Scratchpads"
         case "system-stats": "System Stats"

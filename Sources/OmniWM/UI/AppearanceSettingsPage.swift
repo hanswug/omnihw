@@ -63,7 +63,7 @@ struct AppearanceSettingsPage: View {
                 SettingsCaption(
                     controller.motionPolicy.systemReducesMotion
                         ? "Off while macOS Reduce Motion is on."
-                        : "Turns OmniWM-authored animations on or off live without relaunching."
+                        : "Turns OmniHW-authored animations on or off live without relaunching."
                 )
 
                 Toggle("Slide Workspace Switches", isOn: $settings.slideWorkspaceSwitches)

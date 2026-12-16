@@ -102,8 +102,8 @@ final class ShellTextMeasureTests: XCTestCase {
     }
 
     func testSizeQuantizationAndUnknownFamilyMatchTextRendering() throws {
-        let options = "{font='OmniWM Missing Measure Font', size=13.127, weight='medium'}"
-        let props = "font='OmniWM Missing Measure Font', size=13.127, weight='medium'"
+        let options = "{font='OmniHW Missing Measure Font', size=13.127, weight='medium'}"
+        let props = "font='OmniHW Missing Measure Font', size=13.127, weight='medium'"
         let measurement = try measured("Fallback", options: options, props: props)
         let result = measurement.size
         let node = measurement.node

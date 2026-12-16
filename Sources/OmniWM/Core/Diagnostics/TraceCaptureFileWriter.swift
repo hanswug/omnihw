@@ -206,10 +206,10 @@ actor TraceCaptureFileWriter {
         let url = diagnosticsDirectory.appendingPathComponent(filename, isDirectory: false)
         try writeAtomically(to: url, temporaryPrefix: ".omniwm-performance-") { sink in
             let writer = BoundedTraceWriter(sink: sink, reservedTailBytes: 0)
-            _ = writer.appendLine("== OmniWM Performance Capture ==")
+            _ = writer.appendLine("== OmniHW Performance Capture ==")
             _ = writer.appendLine("startedAt=\(session.startedAt.ISO8601Format())")
             _ = writer.appendLine("endedAt=\(endedAt.ISO8601Format())")
-            _ = writer.appendLine("scope=OmniWM process CPU; WindowServer and GPU require external profiling")
+            _ = writer.appendLine("scope=OmniHW process CPU; WindowServer and GPU require external profiling")
             _ = writer.appendLine("detailedRecorders=disabled partialWrites=disabled automaticAXEvidence=disabled")
             _ = writer.appendLine("")
             _ = writer.appendLine("== Process Resource Delta ==")
@@ -280,7 +280,7 @@ actor TraceCaptureFileWriter {
             }
         }
 
-        _ = append("== OmniWM Trace Capture ==")
+        _ = append("== OmniHW Trace Capture ==")
         _ = append("startedAt=\(session.startedAt.ISO8601Format())")
         _ = append(finalReport.map { "endedAt=\($0.endedAt.ISO8601Format())" } ?? "status=in-progress (partial)")
         _ = append("")

@@ -135,10 +135,10 @@ struct DiagnosticsIssue: Identifiable, Equatable {
     var message: String {
         switch kind {
         case .accessibilityNotGranted:
-            "OmniWM needs Accessibility access to observe and manage windows."
+            "OmniHW needs Accessibility access to observe and manage windows."
         case let .hotkeyRegistration(_, reason):
             switch reason {
-            case .duplicateBinding: "Two OmniWM commands are bound to this shortcut."
+            case .duplicateBinding: "Two OmniHW commands are bound to this shortcut."
             case .systemReserved: "macOS or another app already uses this shortcut."
             case .requiresInputMonitoring: "This shortcut needs Input Monitoring permission."
             }
@@ -155,9 +155,9 @@ struct DiagnosticsIssue: Identifiable, Equatable {
             "\(firstName) and \(secondName) overlap vertically in the display arrangement. "
                 + "Horizontally parked windows can bleed onto the neighboring display."
         case let .settingsPersistenceBlocked(reason):
-            "OmniWM left \(configPath) untouched and blocked configuration writes: \(reason)"
+            "OmniHW left \(configPath) untouched and blocked configuration writes: \(reason)"
         case let .settingsInvalidRejected(reason):
-            "OmniWM could not decode \(configPath) and left the file untouched: \(reason) The active settings were not changed."
+            "OmniHW could not decode \(configPath) and left the file untouched: \(reason) The active settings were not changed."
         case let .configScriptFailed(message),
              let .configScriptShortcutConflict(message):
             message
@@ -173,7 +173,7 @@ struct DiagnosticsIssue: Identifiable, Equatable {
     var remediation: String {
         switch kind {
         case .accessibilityNotGranted:
-            "Open System Settings → Privacy & Security → Accessibility and enable OmniWM."
+            "Open System Settings → Privacy & Security → Accessibility and enable OmniHW."
         case let .hotkeyRegistration(_, reason):
             switch reason {
             case .duplicateBinding: "Assign a unique chord to one of the commands in Hotkeys."
@@ -190,7 +190,7 @@ struct DiagnosticsIssue: Identifiable, Equatable {
         case .horizontalDisplayArrangement:
             "Arrange displays vertically or diagonally in System Settings → Displays so frames do not overlap."
         case .settingsPersistenceBlocked:
-            "Resolve the reported file problem at \(configPath), then reload or restart OmniWM."
+            "Resolve the reported file problem at \(configPath), then reload or restart OmniHW."
         case .settingsInvalidRejected:
             "Correct the reported value in \(configPath) and save the file to apply your settings."
         case .configScriptFailed:
@@ -267,11 +267,11 @@ struct DiagnosticsIssue: Identifiable, Equatable {
     var localizedMessage: String {
         switch kind {
         case .accessibilityNotGranted:
-            return "OmniWM needs Accessibility access to observe and manage windows."
+            return "OmniHW needs Accessibility access to observe and manage windows."
         case let .hotkeyRegistration(_, reason):
             switch reason {
             case .duplicateBinding:
-                return "Two OmniWM commands are bound to this shortcut."
+                return "Two OmniHW commands are bound to this shortcut."
             case .systemReserved:
                 return "macOS or another app already uses this shortcut."
             case .requiresInputMonitoring:
@@ -293,9 +293,9 @@ struct DiagnosticsIssue: Identifiable, Equatable {
         case let .horizontalDisplayArrangement(firstName, secondName, _, _):
             return "\(firstName) and \(secondName) overlap vertically in the display arrangement. Horizontally parked windows can bleed onto the neighboring display."
         case let .settingsPersistenceBlocked(reason):
-            return "OmniWM left \(configPath) untouched and blocked configuration writes: \(reason)"
+            return "OmniHW left \(configPath) untouched and blocked configuration writes: \(reason)"
         case let .settingsInvalidRejected(reason):
-            return "OmniWM could not decode \(configPath) and left the file untouched: \(reason) The active settings were not changed."
+            return "OmniHW could not decode \(configPath) and left the file untouched: \(reason) The active settings were not changed."
         case let .configScriptFailed(message),
              let .configScriptShortcutConflict(message):
             return message
@@ -317,7 +317,7 @@ extension DiagnosticsIssue {
     var localizedRemediation: String {
         switch kind {
         case .accessibilityNotGranted:
-            "Open System Settings → Privacy & Security → Accessibility and enable OmniWM."
+            "Open System Settings → Privacy & Security → Accessibility and enable OmniHW."
         case let .hotkeyRegistration(_, reason):
             switch reason {
             case .duplicateBinding:
@@ -336,7 +336,7 @@ extension DiagnosticsIssue {
         case .horizontalDisplayArrangement:
             "Arrange displays vertically or diagonally in System Settings → Displays so frames do not overlap."
         case .settingsPersistenceBlocked:
-            "Resolve the reported file problem at \(configPath), then reload or restart OmniWM."
+            "Resolve the reported file problem at \(configPath), then reload or restart OmniHW."
         case .settingsInvalidRejected:
             "Correct the reported value in \(configPath) and save the file to apply your settings."
         case .configScriptFailed:
