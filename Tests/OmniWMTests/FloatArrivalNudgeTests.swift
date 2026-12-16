@@ -71,6 +71,26 @@ final class FloatArrivalNudgeTests: XCTestCase {
         XCTAssertTrue(workingFrame.contains(stored))
     }
 
+    func testOmniHWsSettingsWindowArrivingOverTheTopIsNudgedInside() throws {
+        let fixture = try HostedSettingsWindowFixture()
+        defer { fixture.close() }
+        let window = fixture.makeWindow()
+        let workspace = try XCTUnwrap(fixture.controller.activeWorkspace()?.id)
+        let workingFrame = try XCTUnwrap(fixture.controller.area(for: workspace)?.workingFrame)
+        let arriving = CGRect(
+            x: workingFrame.minX + 40, y: workingFrame.maxY - 200,
+            width: window.frame.width, height: window.frame.height
+        )
+        window.setFrame(arriving, display: false)
+        XCTAssertFalse(workingFrame.contains(window.frame))
+
+        let token = try XCTUnwrap(fixture.admit(window))
+
+        let expected = WMController.nudged(arriving, into: workingFrame)
+        XCTAssertEqual(fixture.controller.workspaceManager.floatingState(for: token)?.lastFrame, expected)
+        XCTAssertEqual(window.frame, expected)
+    }
+
     private static func readOnlyEvaluation(
         token: WindowToken,
         windowInfo: WindowServerInfo
