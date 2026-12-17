@@ -34,6 +34,7 @@ enum SettingsFieldID: String, CaseIterable {
     case bordersInactiveWindowDimmingLightModeStrength = "borders.inactiveWindowDimming.lightModeStrength"
     case bordersWidth = "borders.width"
     case centerFloatingWindowHeightPercent = "centerFloatingWindow.heightPercent"
+    case centerFloatingWindowNewWindows = "centerFloatingWindow.newWindows"
     case centerFloatingWindowWidthPercent = "centerFloatingWindow.widthPercent"
     case commandPaletteOpenExpanded = "commandPalette.openExpanded"
     case dwindleDefaultSplitRatio = "dwindle.defaultSplitRatio"

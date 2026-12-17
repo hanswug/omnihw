@@ -4,27 +4,24 @@
 import CoreGraphics
 
 extension WMController {
-    func nudgeArrivingFloat(
+    func placeArrivingFloat(
         _ token: WindowToken,
         frame: CGRect,
         in workspaceId: WorkspaceDescriptor.ID
     ) -> CGRect {
         guard let area = area(for: workspaceId)?.workingFrame else { return frame }
-        let nudged = Self.nudged(frame, into: area)
-        guard nudged != frame else { return frame }
+        let placed = Self.arrivalFrame(frame, in: area, centersEvery: settings.centerFloatingWindow.newWindows)
+        guard placed != frame else { return frame }
         workspaceManager.updateFloatingGeometry(
-            frame: nudged,
+            frame: placed,
             for: token,
             referenceMonitor: workspaceManager.monitor(for: workspaceId)
         )
-        return nudged
+        return placed
     }
 
-    static func nudged(_ frame: CGRect, into area: CGRect) -> CGRect {
-        let width = min(frame.width, area.width)
-        let height = min(frame.height, area.height)
-        let x = min(max(frame.minX, area.minX), area.maxX - width)
-        let y = min(max(frame.minY, area.minY), area.maxY - height)
-        return CGRect(x: x, y: y, width: width, height: height)
+    static func arrivalFrame(_ frame: CGRect, in area: CGRect, centersEvery: Bool) -> CGRect {
+        if !centersEvery, area.contains(frame) { return frame }
+        return floatingFrame(.center, size: frame.size, in: area)
     }
 }

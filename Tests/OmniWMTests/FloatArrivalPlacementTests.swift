@@ -8,33 +8,38 @@ import Foundation
 import XCTest
 
 @MainActor
-final class FloatArrivalNudgeTests: XCTestCase {
+final class FloatArrivalPlacementTests: XCTestCase {
     private let area = CGRect(x: 8, y: 66, width: 3824, height: 1254)
 
-    func testAFrameInsideTheAreaIsLeftAlone() {
+    func testAFrameInsideTheAreaIsLeftAloneWhenTheToggleIsOff() {
         let frame = CGRect(x: area.minX + 100, y: area.minY + 100, width: 400, height: 300)
-        XCTAssertEqual(WMController.nudged(frame, into: area), frame)
+        XCTAssertEqual(WMController.arrivalFrame(frame, in: area, centersEvery: false), frame)
     }
 
-    func testAFrameOverTheTopSlidesDownAndKeepsItsColumn() {
+    func testAFrameInsideTheAreaIsCenteredWhenTheToggleIsOn() {
+        let frame = CGRect(x: area.minX + 100, y: area.minY + 100, width: 400, height: 300)
+        XCTAssertEqual(WMController.arrivalFrame(frame, in: area, centersEvery: true), centered(frame.size, in: area))
+    }
+
+    func testAFrameOverTheTopIsCenteredAtItsOwnSize() {
         let frame = CGRect(x: 1605, y: area.maxY - 200, width: 629, height: 646)
-        let nudged = WMController.nudged(frame, into: area)
-        XCTAssertEqual(nudged.size, frame.size)
-        XCTAssertEqual(nudged.minX, frame.minX)
-        XCTAssertEqual(nudged.maxY, area.maxY)
+        for centersEvery in [false, true] {
+            XCTAssertEqual(
+                WMController.arrivalFrame(frame, in: area, centersEvery: centersEvery), centered(frame.size, in: area)
+            )
+        }
     }
 
-    func testAFrameOverACornerMovesInOnBothAxes() {
+    func testAFrameOverACornerIsCentered() {
         let frame = CGRect(x: area.minX - 50, y: area.maxY - 100, width: 400, height: 300)
-        let nudged = WMController.nudged(frame, into: area)
-        XCTAssertEqual(nudged.size, frame.size)
-        XCTAssertEqual(nudged.minX, area.minX)
-        XCTAssertEqual(nudged.maxY, area.maxY)
+        XCTAssertEqual(WMController.arrivalFrame(frame, in: area, centersEvery: false), centered(frame.size, in: area))
     }
 
     func testAFrameLargerThanTheAreaIsShrunkToIt() {
         let frame = CGRect(x: 0, y: 0, width: area.width * 2, height: area.height * 2)
-        XCTAssertEqual(WMController.nudged(frame, into: area), area)
+        for centersEvery in [false, true] {
+            XCTAssertEqual(WMController.arrivalFrame(frame, in: area, centersEvery: centersEvery), area)
+        }
     }
 
     func testANewFloatArrivingOverTheAreaEdgeIsStoredAndPlacedInside() throws {
@@ -67,11 +72,11 @@ final class FloatArrivalNudgeTests: XCTestCase {
         let arrived = ScreenCoordinateSpace.toAppKit(rect: windowInfo.frame)
         XCTAssertFalse(workingFrame.contains(arrived))
         let stored = try XCTUnwrap(controller.workspaceManager.floatingState(for: token)?.lastFrame)
-        XCTAssertEqual(stored, WMController.nudged(arrived, into: workingFrame))
+        XCTAssertEqual(stored, centered(arrived.size, in: workingFrame))
         XCTAssertTrue(workingFrame.contains(stored))
     }
 
-    func testOmniHWsSettingsWindowArrivingOverTheTopIsNudgedInside() throws {
+    func testOmniHWsSettingsWindowArrivingOverTheTopIsCentered() throws {
         let fixture = try HostedSettingsWindowFixture()
         defer { fixture.close() }
         let window = fixture.makeWindow()
@@ -86,9 +91,40 @@ final class FloatArrivalNudgeTests: XCTestCase {
 
         let token = try XCTUnwrap(fixture.admit(window))
 
-        let expected = WMController.nudged(arriving, into: workingFrame)
+        let expected = centered(arriving.size, in: workingFrame)
         XCTAssertEqual(fixture.controller.workspaceManager.floatingState(for: token)?.lastFrame, expected)
         XCTAssertEqual(window.frame, expected)
+    }
+
+    func testOmniHWsSettingsWindowInsideTheAreaStaysUnlessTheToggleIsOn() throws {
+        for centersEvery in [false, true] {
+            let fixture = try HostedSettingsWindowFixture()
+            defer { fixture.close() }
+            fixture.controller.settings.centerFloatingWindow.newWindows = centersEvery
+            let window = fixture.makeWindow()
+            let workspace = try XCTUnwrap(fixture.controller.activeWorkspace()?.id)
+            let workingFrame = try XCTUnwrap(fixture.controller.area(for: workspace)?.workingFrame)
+            let arriving = CGRect(
+                x: workingFrame.minX + 40, y: workingFrame.minY + 40,
+                width: window.frame.width, height: window.frame.height
+            )
+            window.setFrame(arriving, display: false)
+            XCTAssertTrue(workingFrame.contains(window.frame))
+
+            let token = try XCTUnwrap(fixture.admit(window))
+
+            let expected = centersEvery ? centered(arriving.size, in: workingFrame) : arriving
+            XCTAssertEqual(fixture.controller.workspaceManager.floatingState(for: token)?.lastFrame, expected)
+            XCTAssertEqual(window.frame, expected)
+        }
+    }
+
+    private func centered(_ size: CGSize, in area: CGRect) -> CGRect {
+        let width = min(size.width, area.width)
+        let height = min(size.height, area.height)
+        return CGRect(
+            x: (area.midX - width / 2).rounded(), y: (area.midY - height / 2).rounded(), width: width, height: height
+        )
     }
 
     private static func readOnlyEvaluation(

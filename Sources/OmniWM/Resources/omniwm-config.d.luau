@@ -106,6 +106,7 @@ export type OmniWMSettings = {
     }?,
     centerFloatingWindow: {
         heightPercent: number?,
+        newWindows: boolean?,
         widthPercent: number?,
     }?,
     commandPalette: {

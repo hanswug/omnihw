@@ -48,7 +48,7 @@ extension AXEventHandler {
             placement: placement, controller: controller
         ) else { return }
         var floatingTargetFrame = floatingCreateTarget(
-            candidate, entry: trackedEntry, nudgesIntoArea: joinArrival == nil, controller: controller
+            candidate, entry: trackedEntry, placesInArea: joinArrival == nil, controller: controller
         )
         if let joinArrival, joinScratchpadOnCreate(candidate, arrival: joinArrival, controller: controller) {
             floatingTargetFrame = nil
@@ -320,7 +320,7 @@ extension AXEventHandler {
     private func floatingCreateTarget(
         _ candidate: PreparedCreate,
         entry: WindowState,
-        nudgesIntoArea: Bool,
+        placesInArea: Bool,
         controller: WMController
     ) -> CGRect? {
         var floatingTargetFrame: CGRect?
@@ -344,8 +344,8 @@ extension AXEventHandler {
                 for: entry.token,
                 preferredMonitor: preferredMonitor
             )
-            if seedsFloatingState, nudgesIntoArea, let frame = floatingTargetFrame {
-                floatingTargetFrame = controller.nudgeArrivingFloat(entry.token, frame: frame, in: entry.workspaceId)
+            if seedsFloatingState, placesInArea, let frame = floatingTargetFrame {
+                floatingTargetFrame = controller.placeArrivingFloat(entry.token, frame: frame, in: entry.workspaceId)
             }
         }
 

@@ -29,6 +29,14 @@ struct CenterFloatingWindowSection: View {
             SettingsCaption(
                 "Size and Center Floating Window sizes the focused floating window to this share of its workspace's area (margins, padding preset and bar included) and centers it there. Center Floating Window and Center Floating Window at Bottom keep its size."
             )
+            Toggle(isOn: $settings.centerFloatingWindow.newWindows) {
+                Text(verbatim: "Center New Floating Windows")
+            }
+            .id("Center New Floating Windows")
+            .settingsField(.centerFloatingWindowNewWindows)
+            SettingsCaption(
+                "On: every new floating window opens centered in its workspace's area, at its own size. Off: a new floating window stays where its app opens it when that's inside the area, and is centered when it would reach past the area's edge. Scratchpad windows keep their slot either way."
+            )
         } header: {
             Text(verbatim: "Floating Windows")
         }

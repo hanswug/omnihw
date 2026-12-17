@@ -57,8 +57,8 @@ extension ShellAppWindowManager {
                   to: workspace
               ) else { return nil }
         controller.workspaceManager.updateFloatingGeometry(frame: window.frame, for: token)
-        let nudged = controller.nudgeArrivingFloat(token, frame: window.frame, in: workspace)
-        if nudged != window.frame { setFloatingFrame(nudged, for: token) }
+        let placed = controller.placeArrivingFloat(token, frame: window.frame, in: workspace)
+        if placed != window.frame { setFloatingFrame(placed, for: token) }
         controller.workspaceManager.setWindowMinimized(window.isMiniaturized, token: token, source: .service)
         controller.ownedWindowRegistry.setManagedFocusRecoverySuppressed(false, for: window)
         closeGuards[token] = shouldClose

@@ -402,7 +402,7 @@ final class CenterFloatingWindowTests: XCTestCase {
     func testTheShareRoundTripsThroughLuauAndStaysInItsRange() throws {
         XCTAssertEqual(SettingsExport.defaults().centerFloatingWindow, .init())
         var export = SettingsExport.defaults()
-        export.centerFloatingWindow = .init(widthPercent: 45, heightPercent: 80)
+        export.centerFloatingWindow = .init(widthPercent: 45, heightPercent: 80, newWindows: true)
         let decoded = try SettingsLuauFixture.decode(SettingsLuauDocument.initialSource(export))
         XCTAssertEqual(decoded.centerFloatingWindow, export.centerFloatingWindow)
 

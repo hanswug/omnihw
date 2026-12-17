@@ -10,10 +10,12 @@ extension SettingsExport {
 
         var widthPercent = defaultPercent
         var heightPercent = defaultPercent
+        var newWindows = false
 
-        init(widthPercent: Double = defaultPercent, heightPercent: Double = defaultPercent) {
+        init(widthPercent: Double = defaultPercent, heightPercent: Double = defaultPercent, newWindows: Bool = false) {
             self.widthPercent = Self.clamped(widthPercent)
             self.heightPercent = Self.clamped(heightPercent)
+            self.newWindows = newWindows
         }
 
         static func clamped(_ percent: Double) -> Double {
@@ -28,7 +30,8 @@ extension SettingsExport.CenterFloatingWindow {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
             widthPercent: try container.decodeIfPresent(Double.self, forKey: .widthPercent) ?? Self.defaultPercent,
-            heightPercent: try container.decodeIfPresent(Double.self, forKey: .heightPercent) ?? Self.defaultPercent
+            heightPercent: try container.decodeIfPresent(Double.self, forKey: .heightPercent) ?? Self.defaultPercent,
+            newWindows: try container.decodeIfPresent(Bool.self, forKey: .newWindows) ?? false
         )
     }
 }
