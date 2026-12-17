@@ -99,7 +99,7 @@ local settings: OmniWMSettings = {
             green = 0.3999360501766205,
             red = 0.00015810683544259518,
         },
-        focusFeedback = "dim",
+        focusFeedback = "border",
         width = 1,
         glow = {
             enabled = true,
@@ -1276,7 +1276,7 @@ local settings: OmniWMSettings = {
             },
             name = "1",
             visibleContainers = {},
-            padding = "Single",
+            padding = "Wide 1",
         },
         {
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
@@ -1309,6 +1309,8 @@ local settings: OmniWMSettings = {
                 type = "secondary",
             },
             name = "5",
+            visibleContainers = {},
+            padding = "Wide 2",
         },
         {
             id = "7093C3CB-9513-4AED-91F9-59F783800BB7",
