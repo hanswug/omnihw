@@ -100,11 +100,11 @@ local settings: OmniWMSettings = {
             red = 0.00015810683544259518,
         },
         focusFeedback = "border",
-        width = 1,
+        width = 3,
         glow = {
             enabled = true,
             opacity = 0.6000000000000001,
-            radius = 4,
+            radius = 5,
         },
         gradient = {
             direction = "topLeftToBottomRight",
@@ -126,7 +126,7 @@ local settings: OmniWMSettings = {
             darkModeStrength = 0.8,
             lightModeStrength = 0.5,
         },
-        aboveWindows = true,
+        aboveWindows = false,
     },
     commandPalette = {},
     dwindle = {
@@ -170,6 +170,7 @@ local settings: OmniWMSettings = {
         systemHyperTrigger = "None",
         workspaceAutoBackAndForth = false,
         workspaceSwitchWrapAround = true,
+        showSecureInputExplanation = false,
     },
     gestures = {
         dwindleGroupDragAcrossDisplays = "group",
@@ -200,7 +201,7 @@ local settings: OmniWMSettings = {
     },
     hotkeys = {
         {
-            binding = "Control+Option+Command+1",
+            binding = "Hyper+1",
             id = "toggleScratchpad.1",
         },
         {
@@ -208,7 +209,7 @@ local settings: OmniWMSettings = {
             id = "assignFocusedWindowToScratchpad.1",
         },
         {
-            binding = "Control+Option+Command+2",
+            binding = "Hyper+2",
             id = "toggleScratchpad.2",
         },
         {
@@ -216,7 +217,7 @@ local settings: OmniWMSettings = {
             id = "assignFocusedWindowToScratchpad.2",
         },
         {
-            binding = "Control+Option+Command+3",
+            binding = "Hyper+3",
             id = "toggleScratchpad.3",
         },
         {
@@ -224,7 +225,7 @@ local settings: OmniWMSettings = {
             id = "assignFocusedWindowToScratchpad.3",
         },
         {
-            binding = "Control+Option+Command+4",
+            binding = "Hyper+4",
             id = "toggleScratchpad.4",
         },
         {
@@ -1276,7 +1277,7 @@ local settings: OmniWMSettings = {
             },
             name = "1",
             visibleContainers = {},
-            padding = "Wide 1",
+            padding = "Single",
         },
         {
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
@@ -1320,6 +1321,9 @@ local settings: OmniWMSettings = {
             },
             name = "6",
         },
+    },
+    centerFloatingWindow = {
+        newWindows = true,
     },
 }
 return settings
