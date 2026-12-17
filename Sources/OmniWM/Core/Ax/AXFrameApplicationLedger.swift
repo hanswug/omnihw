@@ -114,18 +114,12 @@ final class AXFrameApplicationLedger {
         appliedFrameStates.rekey(from: oldWindowId, to: newWindowId)
 
         if var pending = pendingFrameWrites.removeValue(forKey: oldWindowId) {
-            pending.expectedWindow = AXWindowRef(
-                element: pending.expectedWindow.element,
-                windowId: newWindowId
-            )
+            pending.expectedWindow = AXWindowRef(element: pending.expectedWindow.element, windowId: newWindowId)
             pendingFrameWrites[newWindowId] = pending
         }
 
         if var failure = recentFrameWriteFailures.removeValue(forKey: oldWindowId) {
-            failure.expectedWindow = AXWindowRef(
-                element: failure.expectedWindow.element,
-                windowId: newWindowId
-            )
+            failure.expectedWindow = AXWindowRef(element: failure.expectedWindow.element, windowId: newWindowId)
             recentFrameWriteFailures[newWindowId] = failure
         }
 
