@@ -8,7 +8,7 @@ final class DimSheets {
     static let shared = DimSheets()
 
     private var sheets: [Monitor.ID: DimSheetWindow] = [:]
-    var raisedTarget: UInt32?
+    var placedTarget: UInt32?
 
     func sheet(for monitorId: Monitor.ID) -> DimSheetWindow {
         if let sheet = sheets[monitorId] { return sheet }
@@ -21,7 +21,7 @@ final class DimSheets {
         for (monitorId, sheet) in sheets where !kept.contains(monitorId) {
             sheet.hide()
         }
-        if kept.isEmpty { raisedTarget = nil }
+        if kept.isEmpty { placedTarget = nil }
     }
 
     struct Plan: Equatable {
@@ -29,10 +29,21 @@ final class DimSheets {
         var reordersSheet: Bool
     }
 
-    nonisolated static func plan(stack: [UInt32], target: UInt32, sheet: UInt32, raisedTarget: UInt32?) -> Plan {
+    func placement(stack: [UInt32], target: UInt32, sheet: UInt32) -> Plan {
+        let plan = Self.plan(stack: stack, target: target, sheet: sheet, placedTarget: placedTarget)
+        placedTarget = target
+        return plan
+    }
+
+    nonisolated static func plan(stack: [UInt32], target: UInt32, sheet: UInt32, placedTarget: UInt32?) -> Plan {
         let frontmost = stack.first { $0 != sheet }
         let directlyBelow = stack.firstIndex(of: target).map { $0 + 1 < stack.count && stack[$0 + 1] == sheet } ?? false
-        return Plan(raisesTarget: frontmost != target && raisedTarget != target, reordersSheet: !directlyBelow)
+        return Plan(raisesTarget: frontmost != target && placedTarget != target, reordersSheet: !directlyBelow)
+    }
+
+    nonisolated static func holdsPlacement(for owner: NativeFocusOwner) -> Bool {
+        guard case let .external(identity) = owner else { return false }
+        return identity.pid != nil && identity.windowId == nil
     }
 
     var sheetIds: Set<UInt32> {
@@ -59,8 +70,13 @@ extension SurfaceReconciler {
     func updateDimSheets() {
         guard let controller, controller.hasStartedServices,
               controller.settings.borders.focusFeedback == .dim,
-              !controller.isOverviewOpen(),
-              let focused = controller.workspaceManager.nativeManagedFocusToken,
+              !controller.isOverviewOpen()
+        else {
+            DimSheets.shared.hide()
+            return
+        }
+        if DimSheets.holdsPlacement(for: controller.workspaceManager.nativeFocusOwner) { return }
+        guard let focused = controller.workspaceManager.nativeManagedFocusToken,
               let workspace = controller.workspaceManager.workspace(for: focused),
               let focusedMonitor = controller.workspaceManager.monitor(for: workspace),
               let target = UInt32(exactly: focused.windowId)
@@ -97,14 +113,8 @@ extension SurfaceReconciler {
         let sheetId = UInt32(sheet.windowNumber)
         let stack = DimSheets.stack(on: monitor.frame)
             .filter { !DimSheets.shared.sheetIds.contains($0) || $0 == sheetId }
-        let plan = DimSheets.plan(
-            stack: stack,
-            target: target,
-            sheet: sheetId,
-            raisedTarget: DimSheets.shared.raisedTarget
-        )
+        let plan = DimSheets.shared.placement(stack: stack, target: target, sheet: sheetId)
         if plan.raisesTarget {
-            DimSheets.shared.raisedTarget = target
             if let token = controller.workspaceManager.nativeManagedFocusToken,
                let axRef = controller.workspaceManager.entry(for: token)?.axRef
             {
