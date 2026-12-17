@@ -993,18 +993,18 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
         controller.settings.gestures.workspaceSwipeEnabled = workspaceSwipeEnabled
         controller.settings.gestures.workspaceSwipeFingerCount = workspaceFingers
         controller.settings.gestures.workspaceSwipeAxis = workspaceAxis
-        if enableNiri {
-            controller.enableNiriLayout()
-        }
         let monitor = Monitor(
-            id: .init(displayId: 1),
-            displayId: 1,
+            id: .init(displayId: 9_901),
+            displayId: 9_901,
             frame: CGRect(x: 0, y: 0, width: 1600, height: 900),
             visibleFrame: CGRect(x: 0, y: 0, width: 1600, height: 900),
             hasNotch: false,
             name: "Test"
         )
         controller.workspaceManager.applyMonitorConfigurationChange([monitor])
+        if enableNiri {
+            controller.enableNiriLayout()
+        }
         let ws1 = try XCTUnwrap(controller.workspaceManager.workspaceId(for: "1", createIfMissing: true))
         let ws2 = try XCTUnwrap(controller.workspaceManager.workspaceId(for: "2", createIfMissing: true))
         let ws3 = try XCTUnwrap(controller.workspaceManager.workspaceId(for: "3", createIfMissing: true))
