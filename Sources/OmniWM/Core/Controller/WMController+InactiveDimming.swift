@@ -37,21 +37,7 @@ extension WMController {
         borders.focusFeedback = mode
         borders.inactiveWindowDimming = dimming
         borderSettingsChanged()
-        if modeChanged { showFocusFeedbackToast(mode) }
+        if modeChanged { showHUD(.focusFeedback(mode)) }
         return .executed
-    }
-
-    private func showFocusFeedbackToast(_ mode: IPCFocusFeedbackMode) {
-        guard let workspace = activeWorkspace(),
-              let monitor = workspaceManager.monitor(for: workspace.id)
-        else { return }
-        let focusFrame = workspaceManager.borderFocusToken.flatMap(preferredKeyboardFocusFrame(for:))
-        columnModeToast.show(
-            .focusFeedback(mode),
-            columnFrame: focusFrame ?? monitor.visibleFrame,
-            visibleFrame: monitor.visibleFrame,
-            motion: motionPolicy.snapshot(),
-            source: .init(workspaceId: workspace.id, monitorId: monitor.id)
-        )
     }
 }

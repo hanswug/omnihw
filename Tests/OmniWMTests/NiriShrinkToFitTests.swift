@@ -273,67 +273,40 @@ final class NiriShrinkToFitTests: XCTestCase {
         XCTAssertEqual(settings.export(), decoded.niri)
     }
 
-    func testColumnModeMessageCentersOnTheResizedColumn() throws {
+    func testColumnModeMessageShowsOnceTheLayoutSettles() throws {
         let fixture = try makeFixture(shrinkToFit: false, singleWindowFill: true)
         let controller = fixture.controller
         let handler = controller.niriLayoutHandler
-        defer { controller.columnModeToast.destroy() }
+        defer { controller.hud.destroy() }
         let column = try XCTUnwrap(fixture.columns.first)
         XCTAssertEqual(fixture.columns.count, 1)
         for tabbed in [true, false, true, false] {
-            let generation = controller.columnModeToast.generation
+            let generation = controller.hud.generation
             XCTAssertTrue(handler.toggleColumnTabbed(target: .focused))
-            XCTAssertEqual(controller.columnModeToast.generation, generation)
+            XCTAssertEqual(controller.hud.generation, generation)
             XCTAssertEqual(column.isTabbed, tabbed)
             fixture.settle()
-            handler.followColumnMessage(in: fixture.workspaceId)
-            let after = try XCTUnwrap(column.renderedFrame)
-            XCTAssertEqual(controller.columnModeToast.message, .columnMode(isTabbed: tabbed, columnId: column.id))
-            XCTAssertEqual(controller.columnModeToast.generation, generation + 1)
+            handler.presentPendingHUDMessage(in: fixture.workspaceId)
+            XCTAssertEqual(controller.hud.message, .columnMode(isTabbed: tabbed, columnId: column.id))
+            XCTAssertEqual(controller.hud.generation, generation + 1)
             let panel = try XCTUnwrap(
-                controller.ownedWindowRegistry.visibleWindows(kind: .columnModeToast).first as? NSPanel
+                controller.ownedWindowRegistry.visibleWindows(kind: .hud).first as? NSPanel
             )
             XCTAssertTrue(panel.isVisible)
-            XCTAssertEqual(panel.frame.midX, after.midX, accuracy: 1 / panel.backingScaleFactor)
         }
-    }
-
-    func testColumnModeMessageTracksTheToggledColumnWithoutRestarting() throws {
-        let fixture = try makeFixture(shrinkToFit: false)
-        let controller = fixture.controller
-        let handler = controller.niriLayoutHandler
-        defer { controller.columnModeToast.destroy() }
-        let column = try XCTUnwrap(fixture.columns.first)
-        let before = try XCTUnwrap(column.renderedFrame)
-        XCTAssertTrue(handler.toggleColumnTabbed(target: .focused))
-        fixture.settle()
-        handler.followColumnMessage(in: fixture.workspaceId)
-        let panel = try XCTUnwrap(
-            controller.ownedWindowRegistry.visibleWindows(kind: .columnModeToast).first as? NSPanel
-        )
-        XCTAssertEqual(panel.frame.midX, before.midX, accuracy: 1 / panel.backingScaleFactor)
-        let generation = controller.columnModeToast.generation
-        try fixture.focus(column: 1)
-        XCTAssertTrue(fixture.setSpan(.setProportion(40), onColumn: 0))
-        fixture.settle()
-        handler.followColumnMessage(in: fixture.workspaceId)
-        let after = try XCTUnwrap(column.renderedFrame)
-        XCTAssertNotEqual(before.midX, after.midX)
-        XCTAssertEqual(panel.frame.midX, after.midX, accuracy: 1 / panel.backingScaleFactor)
-        XCTAssertEqual(controller.columnModeToast.generation, generation)
     }
 
     func testNewActionCancelsThePendingColumnModeMessage() throws {
         let fixture = try makeFixture(shrinkToFit: false, singleWindowFill: true)
         let controller = fixture.controller
         let handler = controller.niriLayoutHandler
-        defer { controller.columnModeToast.destroy() }
+        defer { controller.hud.destroy() }
         XCTAssertTrue(handler.toggleColumnTabbed(target: .focused))
         controller.noteUserAction()
         fixture.settle()
-        handler.followColumnMessage(in: fixture.workspaceId)
+        handler.presentPendingHUDMessage(in: fixture.workspaceId)
         XCTAssertNil(handler.pendingColumnMessage)
-        XCTAssertNil(controller.columnModeToast.message)
+        XCTAssertNil(controller.hud.message)
     }
 
     private func makeFixture(

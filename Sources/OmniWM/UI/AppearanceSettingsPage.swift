@@ -74,6 +74,15 @@ struct AppearanceSettingsPage: View {
                     "Workspace switches from shortcuts, the command palette and omniwmctl slide like a trackpad swipe. Needs Screen Recording."
                 )
 
+                Toggle(isOn: $settings.hud) {
+                    Text(verbatim: "Show HUD")
+                }
+                .id("Show HUD")
+                .settingsField(.generalHud)
+                SettingsCaption(
+                    "When a key or command changes something you can't see at a glance (Visible Containers, padding, layout, workspace, page, floating, tabs, focus feedback, a refused size), a short HUD says so in the middle of the display you're working on."
+                )
+
                 SettingsSliderRow(
                     field: .init(.generalAnimationSpeed),
                     label: "Tiling Animation Speed",

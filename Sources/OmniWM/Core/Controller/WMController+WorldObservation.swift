@@ -11,11 +11,6 @@ extension WMController {
         intentLedger.cancelConfirmedWorkerRaise(unlessFocused: workspaceManager.nativeManagedFocusToken)
         retryDeferredNiriFocusWarp()
         axEventHandler.recheckVisibilityAfterFocusLoss()
-        if let source = columnModeToast.source,
-           workspaceManager.visibleWorkspaceId(on: source.monitorId) != source.workspaceId
-        {
-            columnModeToast.hide()
-        }
         surfaceReconciler.noteSessionStateChanged(surfaceScope)
         let changeSet = focusNotificationDispatcher.notifyFocusChangesIfNeeded()
         let selectionChanged = changeSet.workspaceChanged || changeSet.monitorChanged

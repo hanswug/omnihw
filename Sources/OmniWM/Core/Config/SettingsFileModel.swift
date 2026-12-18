@@ -47,6 +47,7 @@ struct SettingsFileModel: Codable, Equatable {
         var animationsEnabled: Bool
         var animationSpeed: Double?
         var slideWorkspaceSwitches: Bool?
+        var hud: Bool?
         var focusBorderFadeIn: Bool?
         var focusBorderFadeInDuration: Double?
         var showSecureInputExplanation: Bool?
@@ -76,6 +77,7 @@ extension SettingsFileModel.General {
             animationsEnabled: export.animationsEnabled,
             animationSpeed: AnimationSpeed.normalized(export.animationSpeed),
             slideWorkspaceSwitches: export.slideWorkspaceSwitches,
+            hud: export.hud,
             focusBorderFadeIn: export.focusBorderFadeIn,
             focusBorderFadeInDuration: FocusBorderFadeDuration.normalized(export.focusBorderFadeInDuration),
             showSecureInputExplanation: export.showSecureInputExplanation,
@@ -240,6 +242,7 @@ extension SettingsFileModel {
             animationsEnabled: general.animationsEnabled,
             animationSpeed: AnimationSpeed.normalized(general.animationSpeed ?? 1),
             slideWorkspaceSwitches: general.slideWorkspaceSwitches ?? false,
+            hud: general.hud ?? true,
             showSecureInputExplanation: general.showSecureInputExplanation ?? true,
             commandPalette: commandPalette,
             quakeTerminal: quakeTerminal,

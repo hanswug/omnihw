@@ -39,6 +39,7 @@ extension SettingsStore {
             animationsEnabled: animationsEnabled,
             animationSpeed: animationSpeed,
             slideWorkspaceSwitches: slideWorkspaceSwitches,
+            hud: hud,
             showSecureInputExplanation: showSecureInputExplanation,
             commandPalette: commandPalette.export(),
             quakeTerminal: quakeTerminal.export(),
@@ -64,6 +65,7 @@ extension SettingsStore {
         animationsEnabled = export.animationsEnabled
         animationSpeed = export.animationSpeed
         slideWorkspaceSwitches = export.slideWorkspaceSwitches
+        hud = export.hud
         showSecureInputExplanation = export.showSecureInputExplanation
         commandPalette.apply(export.commandPalette)
 

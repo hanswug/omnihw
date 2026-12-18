@@ -143,7 +143,7 @@ extension NiriLayoutHandler {
     }
 
     private func showOverflowMessage(
-        _ message: ColumnModeToastController.Message,
+        _ message: HUDMessage,
         from workspaceId: WorkspaceDescriptor.ID
     ) {
         guard let controller, let engine = controller.niriEngine else { return }
@@ -154,7 +154,7 @@ extension NiriLayoutHandler {
             userActionCount: controller.userActionCount,
             trigger: .overflowUndo(layoutStepClock())
         )
-        followColumnMessage(in: shownIn)
+        presentPendingHUDMessage(in: shownIn)
     }
 }
 

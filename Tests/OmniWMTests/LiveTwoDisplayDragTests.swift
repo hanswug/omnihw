@@ -791,7 +791,7 @@ extension CrossDisplayDragTests {
         let drag = try startLiveTwoDisplayDrag(residents: 2)
         let fixture = drag.fixture
         fixture.controller.serviceLifecycleManager.connectAXFrameCallbacks(fixture.controller)
-        addTeardownBlock { @MainActor in fixture.controller.columnModeToast.destroy() }
+        addTeardownBlock { @MainActor in fixture.controller.hud.destroy() }
         fixture.handler.liveDragClock = { 1_000 }
         try dragOnto(drag.residents[0], .right, drag)
         fixture.layout()
@@ -819,11 +819,11 @@ extension CrossDisplayDragTests {
         fixture.controller.layoutRefreshController.dropQueuedRefreshes()
         fixture.controller.niriLayoutHandler.checkOverflowReports()
         fixture.layout()
-        fixture.controller.niriLayoutHandler.followColumnMessage(in: fixture.source)
+        fixture.controller.niriLayoutHandler.presentPendingHUDMessage(in: fixture.source)
 
         XCTAssertEqual(fixture.manager.workspace(for: drag.moved), fixture.source)
         XCTAssertEqual(fixture.columns(fixture.target), [[drag.residents[0]], [drag.residents[1]]])
-        XCTAssertEqual(fixture.controller.columnModeToast.source?.workspaceId, fixture.source)
+        XCTAssertEqual(fixture.controller.hud.source?.workspaceId, fixture.source)
         XCTAssertNil(fixture.niri.peekLayoutHistory(.redo, in: fixture.target))
     }
 

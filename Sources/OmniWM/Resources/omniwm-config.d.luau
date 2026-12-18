@@ -151,6 +151,7 @@ export type OmniWMSettings = {
         focusBorderFadeIn: boolean?,
         focusBorderFadeInDuration: number?,
         hotkeysEnabled: boolean?,
+        hud: boolean?,
         hyperKeyModifiers: string?,
         ipcEnabled: boolean?,
         restoreReopenedAppWindows: boolean?,

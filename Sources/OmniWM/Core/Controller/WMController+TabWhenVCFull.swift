@@ -5,7 +5,7 @@ extension WMController {
     func toggleTabWhenVCFull() -> ExternalCommandResult {
         settings.niri.tabWhenVCFull.toggle()
         refreshStatusBar()
-        showTabWhenVCFullToast(settings.niri.tabWhenVCFull)
+        showHUD(.tabWhenVCFull(settings.niri.tabWhenVCFull))
         return .executed
     }
 
@@ -44,19 +44,5 @@ extension WMController {
         )
         let anchor = context.tabAnchor(for: token, in: workspaceId)
         return NiriInitialPlacement(workspaceId: workspaceId, action: policy, anchor: anchor)
-    }
-
-    private func showTabWhenVCFullToast(_ isOn: Bool) {
-        guard let workspace = activeWorkspace(),
-              let monitor = workspaceManager.monitor(for: workspace.id)
-        else { return }
-        let focusFrame = workspaceManager.borderFocusToken.flatMap(preferredKeyboardFocusFrame(for:))
-        columnModeToast.show(
-            .tabWhenVCFull(isOn),
-            columnFrame: focusFrame ?? monitor.visibleFrame,
-            visibleFrame: monitor.visibleFrame,
-            motion: motionPolicy.snapshot(),
-            source: .init(workspaceId: workspace.id, monitorId: monitor.id)
-        )
     }
 }

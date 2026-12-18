@@ -146,6 +146,10 @@ final class SettingsStore {
         _slideWorkspaceSwitches
     }
 
+    var hud = SettingsStore.defaultExport.hud {
+        didSet { scheduleSave() }
+    }
+
     var showSecureInputExplanation = SettingsStore.defaultExport.showSecureInputExplanation {
         didSet {
             saveChange(\.showSecureInputExplanation, from: oldValue) { onShowSecureInputExplanationChanged?($0) }

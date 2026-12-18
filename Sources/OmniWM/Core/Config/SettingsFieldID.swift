@@ -68,6 +68,7 @@ enum SettingsFieldID: String, CaseIterable {
     case generalFocusBorderFadeIn = "general.focusBorderFadeIn"
     case generalFocusBorderFadeInDuration = "general.focusBorderFadeInDuration"
     case generalHotkeysEnabled = "general.hotkeysEnabled"
+    case generalHud = "general.hud"
     case generalHyperKeyModifiers = "general.hyperKeyModifiers"
     case generalIpcEnabled = "general.ipcEnabled"
     case generalRestoreReopenedAppWindows = "general.restoreReopenedAppWindows"

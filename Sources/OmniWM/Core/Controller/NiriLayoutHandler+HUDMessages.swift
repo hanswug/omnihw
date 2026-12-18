@@ -9,7 +9,7 @@ struct PendingColumnMessage {
         case overflowUndo(TimeInterval)
     }
 
-    let message: ColumnModeToastController.Message
+    let message: HUDMessage
     let workspaceId: WorkspaceDescriptor.ID
     let userActionCount: UInt64
     let trigger: Trigger
@@ -23,7 +23,6 @@ extension NiriLayoutHandler {
     ) {
         guard let monitorId = controller.workspaceManager.monitorId(for: workspaceId) else {
             pendingColumnMessage = nil
-            controller.columnModeToast.hide()
             return
         }
         pendingColumnMessage = PendingColumnMessage(
@@ -34,24 +33,9 @@ extension NiriLayoutHandler {
         )
     }
 
-    func followColumnMessage(in workspaceId: WorkspaceDescriptor.ID) {
-        guard let controller else { return }
-        if let pending = pendingColumnMessage, pending.workspaceId == workspaceId {
-            presentColumnMessage(pending, controller: controller)
-            return
-        }
-        let toast = controller.columnModeToast
-        guard let message = toast.message,
-              toast.source?.workspaceId == workspaceId,
-              let engine = controller.niriEngine
-        else { return }
-        guard let frame = toastFrame(for: message, in: workspaceId, engine: engine),
-              let monitor = controller.workspaceManager.monitor(for: workspaceId)
-        else {
-            toast.hide()
-            return
-        }
-        toast.move(columnFrame: frame, visibleFrame: monitor.visibleFrame)
+    func presentPendingHUDMessage(in workspaceId: WorkspaceDescriptor.ID) {
+        guard let controller, let pending = pendingColumnMessage, pending.workspaceId == workspaceId else { return }
+        presentColumnMessage(pending, controller: controller)
     }
 
     private func presentColumnMessage(_ pending: PendingColumnMessage, controller: WMController) {
@@ -79,41 +63,23 @@ extension NiriLayoutHandler {
                 workspaceId: workspaceId
             ) else { return }
         }
-        guard let frame = toastFrame(for: pending.message, in: workspaceId, engine: engine) else {
-            if case .layout = pending.trigger {
-                pendingColumnMessage = nil
-                controller.columnModeToast.hide()
-            }
+        guard hasRenderedColumn(for: pending.message, in: workspaceId, engine: engine) else {
+            if case .layout = pending.trigger { pendingColumnMessage = nil }
             return
         }
         pendingColumnMessage = nil
-        guard let monitor = controller.workspaceManager.monitor(for: workspaceId) else {
-            controller.columnModeToast.hide()
-            return
-        }
-        controller.columnModeToast.show(
-            pending.message,
-            columnFrame: frame,
-            visibleFrame: monitor.visibleFrame,
-            motion: controller.motionPolicy.snapshot(),
-            source: .init(workspaceId: workspaceId, monitorId: monitor.id)
-        )
+        controller.showHUD(pending.message, in: workspaceId)
     }
 
-    private func toastFrame(
-        for message: ColumnModeToastController.Message,
+    private func hasRenderedColumn(
+        for message: HUDMessage,
         in workspaceId: WorkspaceDescriptor.ID,
         engine: NiriLayoutEngine
-    ) -> CGRect? {
-        guard let followed = message.followed else { return nil }
+    ) -> Bool {
+        guard let followed = message.followed else { return true }
         let column = followed.window.flatMap { engine.findNode(for: $0, in: workspaceId)?.parent as? NiriContainer }
             ?? engine.liveColumn(withId: followed.columnId, in: workspaceId)
-        guard let frame = column?.renderedFrame,
-              !frame.isNull,
-              !frame.isInfinite,
-              frame.width > 0,
-              frame.height > 0
-        else { return nil }
-        return frame
+        guard let frame = column?.renderedFrame else { return false }
+        return !frame.isNull && !frame.isInfinite && frame.width > 0 && frame.height > 0
     }
 }

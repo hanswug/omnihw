@@ -1644,10 +1644,10 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         XCTAssertEqual(fixture.engine.columns(in: fixture.workspaceId).count, columnsBefore)
         XCTAssertEqual(try column(holding: fixture.tokens[2], in: fixture).windowNodes.count, 1)
         XCTAssertEqual(
-            fixture.controller.columnModeToast.message,
+            fixture.controller.hud.message,
             .overflowUndone(columnId: stack.id, window: fixture.tokens[1])
         )
-        XCTAssertEqual(fixture.controller.columnModeToast.source?.workspaceId, fixture.workspaceId)
+        XCTAssertEqual(fixture.controller.hud.source?.workspaceId, fixture.workspaceId)
         XCTAssertNil(fixture.engine.peekLayoutHistory(.redo, in: fixture.workspaceId))
         XCTAssertFalse(fixture.controller.niriLayoutHandler.stepLayoutHistory(.redo, in: fixture.workspaceId))
     }
@@ -1667,14 +1667,14 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
             workspaceId: fixture.workspaceId
         ))
         XCTAssertTrue(layOut(fixture))
-        fixture.controller.niriLayoutHandler.followColumnMessage(in: fixture.workspaceId)
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        fixture.controller.niriLayoutHandler.presentPendingHUDMessage(in: fixture.workspaceId)
+        XCTAssertNil(fixture.controller.hud.message)
 
         settle(fixture)
         XCTAssertTrue(layOut(fixture))
-        fixture.controller.niriLayoutHandler.followColumnMessage(in: fixture.workspaceId)
+        fixture.controller.niriLayoutHandler.presentPendingHUDMessage(in: fixture.workspaceId)
 
-        XCTAssertNotNil(fixture.controller.columnModeToast.message)
+        XCTAssertNotNil(fixture.controller.hud.message)
     }
 
     func testAKeyboardMoveIntoAStackThatOverflowsIsUndone() throws {
@@ -1741,7 +1741,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         checkOverflows(fixture)
 
         XCTAssertTrue(tabbed.isTabbed)
-        XCTAssertNotNil(fixture.controller.columnModeToast.message)
+        XCTAssertNotNil(fixture.controller.hud.message)
     }
 
     func testAHeightResizeThatSqueezesAWindowBelowItsAppIsUndone() throws {
@@ -1758,7 +1758,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
 
         XCTAssertEqual(top.height, heightBefore)
         let stack = try column(holding: fixture.tokens[0], in: fixture)
-        XCTAssertEqual(fixture.controller.columnModeToast.message, .overflowUndone(columnId: stack.id, window: nil))
+        XCTAssertEqual(fixture.controller.hud.message, .overflowUndone(columnId: stack.id, window: nil))
     }
 
     func testAWidthChangeOnAnOverflowingStackIsKept() throws {
@@ -1774,7 +1774,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         checkOverflows(fixture)
 
         XCTAssertEqual(stack.width, .proportion(0.5))
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        XCTAssertNil(fixture.controller.hud.message)
     }
 
     func testAnAppThatSnapsBy16PointsOrLessIsKept() throws {
@@ -1804,7 +1804,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         checkOverflows(fixture)
 
         XCTAssertEqual(try column(holding: fixture.tokens[3], in: fixture).windowNodes.count, 2)
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        XCTAssertNil(fixture.controller.hud.message)
     }
 
     func testAfterUndoALateReportUndoesNothingAndAfterRedoTheOverflowStays() throws {
@@ -1824,7 +1824,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         try appTakes(40, more: fixture.tokens[1], in: fixture, watch)
         checkOverflows(fixture)
         XCTAssertEqual(top.height, .auto(weight: 3))
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        XCTAssertNil(fixture.controller.hud.message)
     }
 
     func testACommandThatChangesNothingDoesNotStopTheDropsUndo() throws {
@@ -1866,15 +1866,15 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         fixture.controller.niriLayoutHandler.overflowReports[fixture.tokens[1]] = watch.clock.now
         checkOverflows(fixture)
         XCTAssertFalse(fixture.controller.niriLayoutHandler.overflowReports.isEmpty)
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        XCTAssertNil(fixture.controller.hud.message)
 
         settle(fixture)
         checkOverflows(fixture)
         settle(fixture)
-        fixture.controller.niriLayoutHandler.followColumnMessage(in: fixture.workspaceId)
+        fixture.controller.niriLayoutHandler.presentPendingHUDMessage(in: fixture.workspaceId)
 
         XCTAssertEqual(try column(holding: fixture.tokens[2], in: fixture).windowNodes.count, 1)
-        XCTAssertNotNil(fixture.controller.columnModeToast.message)
+        XCTAssertNotNil(fixture.controller.hud.message)
     }
 
     func testAReportDuringADragThatIsCancelledUndoesNothingLater() throws {
@@ -1894,7 +1894,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         checkOverflows(fixture)
         XCTAssertEqual(try column(holding: fixture.tokens[0], in: fixture).windowNodes.count, 2)
         XCTAssertEqual(try column(holding: fixture.tokens[2], in: fixture).windowNodes.count, 2)
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        XCTAssertNil(fixture.controller.hud.message)
     }
 
     func testADragStartedWhileADropSettlesIsNotDisturbed() throws {
@@ -1908,7 +1908,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
 
         XCTAssertTrue(fixture.handler.isLiveColumnDragActive)
         XCTAssertEqual(try column(holding: fixture.tokens[2], in: fixture).windowNodes.count, 2)
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        XCTAssertNil(fixture.controller.hud.message)
         checkOverflows(fixture)
         XCTAssertTrue(fixture.handler.isLiveColumnDragActive)
         XCTAssertFalse(fixture.controller.niriLayoutHandler.overflowReports.isEmpty)
@@ -1929,7 +1929,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         checkOverflows(fixture)
 
         XCTAssertEqual(try column(holding: fixture.tokens[2], in: fixture).windowNodes.count, 2)
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        XCTAssertNil(fixture.controller.hud.message)
     }
 
     func testAReportTheWindowServerContradictsUndoesNothing() throws {
@@ -2112,28 +2112,6 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         }
     }
 
-    func testTheMessageFollowsTheWindowThatWentBackWhenTheStripScrolls() throws {
-        let fixture = try makeFixture(pid: 938_127)
-        let watch = watchOverflows(fixture)
-        try stackDrop(fixture.tokens[1], onto: fixture.tokens[2], in: fixture)
-        try appTakes(40, more: fixture.tokens[1], in: fixture, watch)
-        checkOverflows(fixture)
-        let panel = try XCTUnwrap(fixture.controller.ownedWindowRegistry.visibleWindows(kind: .columnModeToast).first)
-        XCTAssertTrue(layOut(fixture))
-        fixture.controller.niriLayoutHandler.followColumnMessage(in: fixture.workspaceId)
-        let before = try XCTUnwrap(column(holding: fixture.tokens[1], in: fixture).renderedFrame)
-        XCTAssertEqual(panel.frame.midX, before.midX, accuracy: 1)
-
-        fixture.manager.withNiriViewportState(for: fixture.workspaceId) { state in
-            state.jumpOffset(to: state.viewOffset + 200)
-        }
-        XCTAssertTrue(layOut(fixture))
-
-        let after = try XCTUnwrap(column(holding: fixture.tokens[1], in: fixture).renderedFrame)
-        XCTAssertNotEqual(after.midX, before.midX, accuracy: 1)
-        XCTAssertEqual(panel.frame.midX, after.midX, accuracy: 1)
-    }
-
     private func layOut(_ fixture: Fixture) -> Bool {
         fixture.controller.niriLayoutHandler.applyFramesOnDemand(
             wsId: fixture.workspaceId,
@@ -2152,7 +2130,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         let watch = OverflowWatch()
         fixture.controller.niriLayoutHandler.layoutStepClock = { [clock = watch.clock] in clock.now }
         fixture.controller.serviceLifecycleManager.connectAXFrameCallbacks(fixture.controller)
-        addTeardownBlock { @MainActor in fixture.controller.columnModeToast.destroy() }
+        addTeardownBlock { @MainActor in fixture.controller.hud.destroy() }
         return watch
     }
 
@@ -2229,7 +2207,7 @@ final class LiveTitleBarDragTests: NiriInteractionTestCase {
         try stackDrop(fixture.tokens[1], onto: fixture.tokens[2], in: fixture)
 
         XCTAssertEqual(try column(holding: fixture.tokens[1], in: fixture).windowNodes.count, 2)
-        XCTAssertNil(fixture.controller.columnModeToast.message)
+        XCTAssertNil(fixture.controller.hud.message)
     }
 
     private func stackDrop(
