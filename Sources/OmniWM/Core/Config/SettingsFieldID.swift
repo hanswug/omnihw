@@ -154,6 +154,8 @@ enum SettingsFieldID: String, CaseIterable {
     case routingArrangements = "routing.arrangements"
     case routingMode = "routing.mode"
     case scratchpadsAutoHide = "scratchpads.autoHide"
+    case scratchpadsAutoMove = "scratchpads.autoMove"
+    case scratchpadsAutoMoveSlots = "scratchpads.autoMoveSlots"
     case scratchpadsLabels = "scratchpads.labels"
     case shellPermissionsLinks = "shellPermissions.links"
     case shellPermissionsPrograms = "shellPermissions.programs"

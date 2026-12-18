@@ -45,6 +45,7 @@ extension WMController {
 
         if captureGeometry {
             _ = captureVisibleFloatingGeometry(for: entry.token, preferredMonitor: monitor)
+            noteScratchpadFitShare(for: entry, monitor: monitor)
         }
         if let axRef = entry.axRef,
            let ref = admission == nil ? AXWindowService.axWindowRef(for: UInt32(entry.windowId), pid: entry.pid) : axRef
@@ -202,6 +203,7 @@ extension WMController {
         let ordered = workspaceManager
             .scratchpadStackingOrder(entries.map(\.token), preferring: preferredToken)
             .compactMap { workspaceManager.entry(for: $0) }
+        moveRevealingScratchpad(ordered, in: index, on: workspaceId, monitor: monitor)
         let orderedHandles = ordered.compactMap { workspaceManager.handle(for: $0.token) }
         var revealed = false
         let groupId = layoutRefreshController.revealGroups.begin(index: index) { [weak self] outcome in

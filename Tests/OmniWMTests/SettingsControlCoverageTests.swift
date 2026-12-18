@@ -156,6 +156,7 @@ final class SettingsControlCoverageTests: XCTestCase {
             if ["monitorDisplayId", "monitorDisplayUUID", "monitorName"]
                 .contains(member) { return "The monitor picker selects the hardware identity." }
         case .workspaces where member == "name": return "The workspace ID is displayed as read-only."
+        case .scratchpadsAutoMoveSlots where member == "slot": return "Each row is a fixed scratchpad slot."
         case .monitorsRanking: return "Monitor Roles reorders complete display identities and marks the ranking."
         case .shellPermissionsPrograms: return "Allow, Deny, and Reset replace the complete program approval and mark the row."
         case .shellPermissionsLinks: return "Allow, Revoke, and Reset replace the complete link decision and mark the row."

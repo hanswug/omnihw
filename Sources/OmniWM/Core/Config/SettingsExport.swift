@@ -253,6 +253,8 @@ struct SettingsExport: Equatable {
     struct Scratchpads: Codable, Equatable {
         var labels: [String: String]
         var autoHide = false
+        var autoMove = false
+        var autoMoveSlots: [ScratchpadAutoMove] = []
     }
 }
 
@@ -261,6 +263,9 @@ extension SettingsExport.Scratchpads {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         labels = try container.decode([String: String].self, forKey: .labels)
         autoHide = try container.decodeIfPresent(Bool.self, forKey: .autoHide) ?? false
+        autoMove = try container.decodeIfPresent(Bool.self, forKey: .autoMove) ?? false
+        autoMoveSlots = try container
+            .decodeIfPresent([SettingsExport.ScratchpadAutoMove].self, forKey: .autoMoveSlots) ?? []
     }
 }
 

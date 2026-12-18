@@ -91,6 +91,14 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
+    var scratchpadAutoMove = SettingsStore.defaultExport.scratchpads.autoMove {
+        didSet { scheduleSave() }
+    }
+
+    var scratchpadAutoMoveSlots = SettingsStore.defaultExport.scratchpads.autoMoveSlots {
+        didSet { scheduleSave() }
+    }
+
     var centerFloatingWindow = SettingsStore.defaultExport.centerFloatingWindow {
         didSet { scheduleSave() }
     }
@@ -405,6 +413,8 @@ extension SettingsStore {
         island.apply(export.island)
         scratchpadLabels = SettingsStore.normalizedScratchpadLabels(export.scratchpads.labels)
         scratchpadAutoHide = export.scratchpads.autoHide
+        scratchpadAutoMove = export.scratchpads.autoMove
+        scratchpadAutoMoveSlots = SettingsStore.normalizedScratchpadAutoMoveSlots(export.scratchpads.autoMoveSlots)
         centerFloatingWindow = export.centerFloatingWindow
         workspaceBar.applyAppearance(export.workspaceBar, monitorOverrides: export.monitorBarSettings)
 

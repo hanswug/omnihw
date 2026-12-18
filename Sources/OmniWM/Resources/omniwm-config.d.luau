@@ -391,6 +391,14 @@ export type OmniWMSettings = {
     }?,
     scratchpads: {
         autoHide: boolean?,
+        autoMove: boolean?,
+        autoMoveSlots: { {
+            autoFit: boolean?,
+            horizontal: ("left" | "middle" | "right" | "keep")?,
+            outerGaps: boolean?,
+            slot: number,
+            vertical: ("top" | "middle" | "bottom" | "keep")?,
+        } }?,
         labels: { [string]: string }?,
     }?,
     shellPermissions: {

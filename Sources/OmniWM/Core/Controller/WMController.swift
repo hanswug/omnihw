@@ -98,6 +98,7 @@ final class WMController {
     let deadlineWheel = DeadlineWheel()
     @ObservationIgnored
     private(set) lazy var scratchpadStacking = ScratchpadStackingController(controller: self)
+    let scratchpadFit = ScratchpadFitMemory()
     @ObservationIgnored
     var scheduleScratchpadStackingContinuation: (@escaping @MainActor () -> Void) -> Void = { continuation in
         Task { @MainActor in
