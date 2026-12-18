@@ -15,7 +15,14 @@ extension WMController {
 
     func toggleFocusedWindowFloating() -> ExternalCommandResult {
         guard let token = focusedManagedTokenForCommand() else { return .notFound }
-        return toggleWindowFloating(token)
+        let result = toggleWindowFloating(token)
+        if result == .executed, let workspaceId = workspaceManager.workspace(for: token) {
+            layoutRefreshController.requestLayoutCommandRelayout(
+                affectedWorkspaceIds: [workspaceId],
+                postLayout: focusWindowAfterLayout(token, in: workspaceId)
+            )
+        }
+        return result
     }
 
     @discardableResult
