@@ -83,6 +83,88 @@ final class HUDCommandTests: XCTestCase {
         XCTAssertNil(fixture.controller.hud.message)
     }
 
+    func testANewWindowJoiningAsATabSaysSo() throws {
+        let fixture = try makeFixture(windows: 2, visibleContainers: 2)
+        let engine = try XCTUnwrap(fixture.controller.niriEngine)
+        let token = addWindow(840_451, to: fixture)
+        fixture.controller.noteNewWindowForHUD(token)
+        engine.noteInitialPlacement(
+            NiriInitialPlacement(
+                workspaceId: fixture.workspaceId,
+                action: .init(otherwise: .default, atColumnCount: 2, atCountAction: .focusedTab),
+                anchor: fixture.tokens[1]
+            ),
+            for: token
+        )
+
+        sync(fixture.tokens + [token], in: fixture)
+
+        let column = try XCTUnwrap(engine.findNode(for: token, in: fixture.workspaceId)?.parent as? NiriContainer)
+        XCTAssertEqual(column.children.count, 2)
+        XCTAssertEqual(fixture.controller.hud.message, .newTab(app: fixture.controller.hudAppName(for: token)))
+        XCTAssertTrue(fixture.controller.hud.pendingNewWindows.isEmpty)
+    }
+
+    func testANewWindowOnAnotherPageSaysWhichPage() throws {
+        let fixture = try makeFixture(windows: 2, visibleContainers: 2)
+        let token = addWindow(840_452, to: fixture)
+        fixture.controller.noteNewWindowForHUD(token)
+
+        sync(fixture.tokens + [token], in: fixture)
+
+        let page = try XCTUnwrap(fixture.controller.hudPagePosition(in: fixture.workspaceId))
+        XCTAssertEqual(page.count, 2)
+        XCTAssertEqual(
+            fixture.controller.hud.message,
+            .newPage(app: fixture.controller.hudAppName(for: token), page: 2)
+        )
+    }
+
+    func testAWindowThatWasNotJustOpenedStaysQuiet() throws {
+        let fixture = try makeFixture(windows: 2, visibleContainers: 2)
+        let token = addWindow(840_453, to: fixture)
+
+        sync(fixture.tokens + [token], in: fixture)
+
+        XCTAssertNil(fixture.controller.hud.message)
+    }
+
+    func testARefusedMinimumShowsOnlyWhenTheMinimumGrows() throws {
+        let fixture = try makeFixture(windows: 1, visibleContainers: 2)
+        let token = fixture.tokens[0]
+        let app = fixture.controller.hudAppName(for: token)
+
+        fixture.controller.showRefusedMinimumHUD(width: 640, previous: 640, for: token, in: fixture.workspaceId)
+        XCTAssertNil(fixture.controller.hud.message)
+        fixture.controller.showRefusedMinimumHUD(width: 640, previous: 0, for: token, in: fixture.workspaceId)
+        XCTAssertEqual(fixture.controller.hud.message, .refusedMinimum(app: app, width: 640))
+    }
+
+    private func addWindow(_ windowId: Int, to fixture: Fixture) -> WindowToken {
+        let pid = pid_t(windowId)
+        return fixture.controller.workspaceManager.addWindow(
+            AXWindowRef(element: AXUIElementCreateApplication(pid), windowId: windowId),
+            pid: pid,
+            windowId: windowId,
+            to: fixture.workspaceId
+        )
+    }
+
+    private func sync(_ tokens: [WindowToken], in fixture: Fixture) {
+        let controller = fixture.controller
+        guard let engine = controller.niriEngine else { return XCTFail("no Niri engine") }
+        let arrivals = controller.hudArrivals(among: tokens, in: fixture.workspaceId, engine: engine)
+        controller.workspaceManager.withEngineMutationScope {
+            engine.syncWindowsWithInitialPlacement(
+                tokens,
+                target: NiriInsertionTarget(workspaceId: fixture.workspaceId, selectedNodeId: nil, focusedToken: nil),
+                unpositionedPlacements: nil,
+                allowsInitialPlacement: true
+            ) { _ in nil }
+        }
+        controller.showArrivalHUD(arrivals, in: fixture.workspaceId, engine: engine)
+    }
+
     private func makeFixture(windows: Int, visibleContainers: Int) throws -> Fixture {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("OmniWMHUDCommandTests-\(UUID().uuidString)", isDirectory: true)

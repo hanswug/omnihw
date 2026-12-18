@@ -28,6 +28,7 @@ final class HUDController {
     private(set) var generation = 0
     private(set) var source: Source?
     private(set) var message: HUDMessage?
+    var pendingNewWindows: Set<WindowToken> = []
 
     init(
         ownedWindowRegistry: OwnedWindowRegistry = .shared,

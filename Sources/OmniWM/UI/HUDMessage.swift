@@ -17,6 +17,9 @@ enum HUDMessage: Equatable {
     case workspace(name: String, number: Int, count: Int)
     case page(number: Int, count: Int)
     case floating(Bool)
+    case refusedMinimum(app: String, width: Int)
+    case newTab(app: String)
+    case newPage(app: String, page: Int)
 
     var symbol: String {
         switch self {
@@ -37,6 +40,9 @@ enum HUDMessage: Equatable {
         case .workspace: "rectangle.on.rectangle"
         case .page: "book.pages"
         case let .floating(isFloating): isFloating ? "macwindow.on.rectangle" : "rectangle.split.2x1"
+        case .refusedMinimum: "arrow.right.and.line.vertical.and.arrow.left"
+        case .newTab: "plus.rectangle.on.rectangle"
+        case .newPage: "rectangle.badge.plus"
         }
     }
 
@@ -55,6 +61,9 @@ enum HUDMessage: Equatable {
             "\(Int(name) != nil ? "Workspace \(name)" : name)\n\(number) of \(count)"
         case let .page(number, count): "Page \(number) of \(count)"
         case let .floating(isFloating): isFloating ? "Floating" : "Tiled"
+        case let .refusedMinimum(app, width): "\(app): minimum \(width)"
+        case let .newTab(app): "\(app): new tab"
+        case let .newPage(app, page): "\(app) → page \(page)"
         }
     }
 

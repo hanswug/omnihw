@@ -11,6 +11,8 @@ extension NiriLayoutHandler {
         selectedNodeId: NodeId?,
         preferredFocusToken: WindowToken?
     ) {
+        let hudArrivals = controller?.hudArrivals(among: pass.windowTokens, in: pass.wsId, engine: pass.engine)
+        defer { controller?.showArrivalHUD(hudArrivals, in: pass.wsId, engine: pass.engine) }
         if !pass.engine.hasInitialPlacement(in: pass.wsId) {
             let containerSizingStates = containerSizingStatesForMissingWindows(pass: pass)
             _ = pass.engine.syncWindows(

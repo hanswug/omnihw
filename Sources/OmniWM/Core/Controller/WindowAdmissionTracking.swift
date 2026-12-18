@@ -54,6 +54,7 @@ extension AXEventHandler {
             floatingTargetFrame = nil
         }
         bindPreparedCreate(trackedEntry, floatingTargetFrame: floatingTargetFrame, controller: controller)
+        if admittedMode == .tiling { controller.noteNewWindowForHUD(trackedEntry.token) }
         let relayoutWorkspaceId = joinArrival == nil
             ? trackedEntry.workspaceId
             : controller.workspaceManager.workspace(for: trackedEntry.token) ?? trackedEntry.workspaceId

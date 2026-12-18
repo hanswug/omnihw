@@ -95,17 +95,20 @@ extension WMController {
         niriEngine?.pageVisibleCount(in: workspaceId) ?? settings.niri.visibleContainerCount
     }
 
-    func hudPagePosition(in workspaceId: WorkspaceDescriptor.ID) -> NiriPagePosition? {
-        guard let engine = niriEngine,
-              workspaceManager.activeLayoutKind(for: workspaceId) == .niri,
+    func hudSizingGeometry(in workspaceId: WorkspaceDescriptor.ID) -> NiriSizingGeometry? {
+        guard workspaceManager.activeLayoutKind(for: workspaceId) == .niri,
               let monitor = workspaceManager.monitor(for: workspaceId)
         else { return nil }
         let area = area(for: workspaceId, on: monitor)
-        let geometry = NiriSizingGeometry(
+        return NiriSizingGeometry(
             workingFrame: area.niriWorkingFrame,
             gaps: area.innerGap,
             orientation: settings.monitors.effectiveOrientation(for: monitor)
         )
+    }
+
+    func hudPagePosition(in workspaceId: WorkspaceDescriptor.ID) -> NiriPagePosition? {
+        guard let engine = niriEngine, let geometry = hudSizingGeometry(in: workspaceId) else { return nil }
         return engine.pagePosition(
             state: workspaceManager.niriViewportState(for: workspaceId),
             geometry: geometry,

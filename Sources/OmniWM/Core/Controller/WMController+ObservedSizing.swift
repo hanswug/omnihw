@@ -125,7 +125,14 @@ extension WMController {
         for token: WindowToken,
         in workspaceId: WorkspaceDescriptor.ID
     ) {
+        let previousMinimumWidth = workspaceManager.observedSizeEvidence(for: token)?.minSize.width ?? 0
         guard workspaceManager.setObservedSizeEvidence(evidence, for: token) else { return }
+        showRefusedMinimumHUD(
+            width: evidence.minSize.width,
+            previous: previousMinimumWidth,
+            for: token,
+            in: workspaceId
+        )
         workspaceManager.invalidateLayout(for: [workspaceId])
         layoutRefreshController.requestRelayout(
             reason: .observedConstraintsChanged,
