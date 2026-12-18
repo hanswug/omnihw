@@ -10,11 +10,13 @@ struct FullRescanStartState {
     let hadNativeFullscreenLifecycleContext: Bool
     let entries: [WindowState]
     let preservingPIDsByWindowId: [Int: pid_t]
+    let parkingWindowIds: Set<Int>
 
     init(controller: WMController) {
         seq = controller.workspaceManager.worldSeq
         hadNativeFullscreenLifecycleContext = controller.workspaceManager.hasNativeFullscreenLifecycleContext
         entries = controller.workspaceManager.allEntries()
         preservingPIDsByWindowId = Dictionary(uniqueKeysWithValues: entries.map { ($0.windowId, $0.pid) })
+        parkingWindowIds = controller.axManager.pendingParkWindowIds
     }
 }

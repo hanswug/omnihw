@@ -20,6 +20,7 @@ extension LayoutRefreshController {
     func preserveScratchpadHiddenWindowsDuringFullRescan(
         _ entries: [WindowState],
         windowServerInfoByWindowId: [Int: WindowServerInfo],
+        parkingWindowIdsAtSnapshot: Set<Int> = [],
         seenKeys: inout Set<WindowToken>,
         hasPinnedAXElement: (UInt32) -> Bool = { AXWindowService.hasPinnedAXElement(for: $0) }
     ) {
@@ -36,7 +37,11 @@ extension LayoutRefreshController {
             )
             switch observation?.evidence {
             case .visibleFrame:
-                adoptVisibleHiddenScratchpad(entry, visibleFrame: observation?.visibleFrame)
+                adoptVisibleHiddenScratchpad(
+                    entry,
+                    visibleFrame: observation?.visibleFrame,
+                    parkedAtSnapshot: parkingWindowIdsAtSnapshot.contains(entry.windowId)
+                )
                 seenKeys.insert(entry.token)
             case .windowServer,
                  .pinnedAX:
@@ -47,13 +52,13 @@ extension LayoutRefreshController {
         }
     }
 
-    private func adoptVisibleHiddenScratchpad(_ entry: WindowState, visibleFrame: CGRect?) {
+    private func adoptVisibleHiddenScratchpad(_ entry: WindowState, visibleFrame: CGRect?, parkedAtSnapshot: Bool) {
         guard let controller else { return }
         if pendingRevealTransaction(for: entry.windowId)?.token == entry.token, let visibleFrame {
             finalizePendingRevealTransactionSuccess(forWindowId: entry.windowId, confirmedFrame: visibleFrame)
             return
         }
-        if controller.axManager.pendingParkWindowIds.contains(entry.windowId) { return }
+        if parkedAtSnapshot || controller.axManager.pendingParkWindowIds.contains(entry.windowId) { return }
         if let visibleFrame, wasRelocatedOffRemovedDisplay(entry) {
             let monitor = controller.workspaceManager.monitor(for: entry.workspaceId)
                 ?? controller.workspaceManager.monitors.first

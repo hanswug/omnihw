@@ -10,6 +10,7 @@ struct FullRescanMutationContext {
     let scope: RescanScope
     let focusedWorkspaceId: WorkspaceDescriptor.ID?
     let screenFrames: [CGRect]
+    var parkingWindowIdsAtStart: Set<Int> = []
 }
 
 struct FullRescanProgress {
