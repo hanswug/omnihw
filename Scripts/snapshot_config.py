@@ -41,17 +41,15 @@ def scrub(text: str) -> str:
     return text
 
 
-def widget_files() -> list[str]:
-    widgets = SOURCE / "shell" / "widgets"
-    return sorted(
-        str(path.relative_to(SOURCE))
-        for path in widgets.rglob("*")
-        if path.is_file() and path.name != ".DS_Store"
-    )
+def shell_files() -> list[str]:
+    shell = SOURCE / "shell"
+    files = [path for path in (shell / "widgets").rglob("*") if path.is_file() and path.name != ".DS_Store"]
+    files += [path for path in (shell / "themes").glob("*.luau") if path.name != "wallpaper.luau"]
+    return sorted(str(path.relative_to(SOURCE)) for path in files)
 
 
 def main() -> None:
-    for name in FILES + widget_files():
+    for name in FILES + shell_files():
         source = SOURCE / name
         target = TARGET / name
         target.parent.mkdir(parents=True, exist_ok=True)
