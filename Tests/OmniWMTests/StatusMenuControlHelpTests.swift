@@ -19,7 +19,9 @@ final class StatusMenuControlHelpTests: XCTestCase {
             "moveCrossesMonitorAtEdge",
             "mouseWarpEnabled",
             "hiddenBarEnabled",
-            "inactiveDimmingEnabled"
+            "inactiveDimmingEnabled",
+            "centerNewFloatingWindows",
+            "autoHideScratchpads"
         ]
 
         XCTAssertEqual(Set(identifiers), expectedIdentifiers)
@@ -48,7 +50,9 @@ final class StatusMenuControlHelpTests: XCTestCase {
             .moveCrossesMonitorAtEdge: .moveEdge,
             .mouseWarpEnabled: .mouseWarp,
             .hiddenBarEnabled: .hiddenMenuIcons,
-            .inactiveDimmingEnabled: .dimInactiveWindows
+            .inactiveDimmingEnabled: .dimInactiveWindows,
+            .centerNewFloatingWindows: .centeredFloat,
+            .autoHideScratchpads: .hiddenScratchpad
         ]
 
         XCTAssertEqual(expectedPreviews.count, StatusMenuControl.allCases.count)
@@ -399,15 +403,14 @@ final class StatusMenuControlHelpTests: XCTestCase {
         XCTAssertTrue(fixture.model.settings.focus.raiseOnMouseFocus)
     }
 
-    func testDimInactiveTileComesLastIsShownByDefaultAndSwitchesTheSetting() throws {
+    func testDimInactiveTileIsShownByDefaultAndSwitchesTheSetting() throws {
         for hiddenBarAvailable in [false, true] {
             let fixture = makeStatusMenuModelFixture(hiddenBarAvailable: hiddenBarAvailable)
             defer { try? FileManager.default.removeItem(at: fixture.root) }
             let settings = fixture.model.settings
             let control = StatusMenuControl.inactiveDimmingEnabled
             XCTAssertTrue(settings.statusMenu.isControlVisible(control.rawValue))
-            XCTAssertEqual(fixture.model.toggleTiles.last?.control, control)
-            let tile = try XCTUnwrap(fixture.model.toggleTiles.last)
+            let tile = try XCTUnwrap(fixture.model.toggleTiles.first { $0.control == control })
 
             let bordersTile = try XCTUnwrap(fixture.model.toggleTiles.first { $0.control == .bordersEnabled })
             XCTAssertEqual(tile.isOn.wrappedValue, settings.borders.focusFeedback == .dim)
@@ -420,6 +423,27 @@ final class StatusMenuControlHelpTests: XCTestCase {
             XCTAssertFalse(tile.isOn.wrappedValue)
             bordersTile.isOn.wrappedValue = false
             XCTAssertEqual(settings.borders.focusFeedback, .off)
+        }
+    }
+
+    func testTheFloatAndScratchpadTilesComeLastAndSwitchTheirSettings() throws {
+        for hiddenBarAvailable in [false, true] {
+            let fixture = makeStatusMenuModelFixture(hiddenBarAvailable: hiddenBarAvailable)
+            defer { try? FileManager.default.removeItem(at: fixture.root) }
+            let settings = fixture.model.settings
+            let tiles = Array(fixture.model.toggleTiles.suffix(2))
+            XCTAssertEqual(tiles.map(\.control), [.centerNewFloatingWindows, .autoHideScratchpads])
+            let floats = tiles[0]
+            let hide = tiles[1]
+
+            for value in [true, false] {
+                floats.isOn.wrappedValue = value
+                XCTAssertEqual(settings.centerFloatingWindow.newWindows, value)
+                XCTAssertEqual(floats.isOn.wrappedValue, value)
+                hide.isOn.wrappedValue = value
+                XCTAssertEqual(settings.scratchpadAutoHide, value)
+                XCTAssertEqual(hide.isOn.wrappedValue, value)
+            }
         }
     }
 

@@ -35,7 +35,9 @@ struct StatusMenuControlPreviewView: View {
         case .focusedWindow,
              .workspaceBar,
              .hiddenMenuIcons,
-             .dimInactiveWindows:
+             .dimInactiveWindows,
+             .centeredFloat,
+             .hiddenScratchpad:
             false
         }
     }
@@ -79,6 +81,10 @@ private struct StatusMenuControlPreviewCanvas: View {
                 drawHiddenMenuIcons(in: &context)
             case .dimInactiveWindows:
                 drawDimInactiveWindows(in: &context)
+            case .centeredFloat:
+                drawCenteredFloat(in: &context)
+            case .hiddenScratchpad:
+                drawHiddenScratchpad(in: &context)
             }
         }
     }
@@ -372,6 +378,23 @@ extension StatusMenuControlPreviewCanvas {
             arrow,
             with: .color(accent.opacity(0.85)),
             style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+        )
+    }
+}
+
+extension StatusMenuControlPreviewCanvas {
+    private func drawCenteredFloat(in context: inout GraphicsContext) {
+        drawDisplay(CGRect(x: 4, y: 10, width: 64, height: 52), active: false, in: &context)
+        drawWindow(CGRect(x: 20, y: 22, width: 32, height: 28), focused: true, in: &context)
+    }
+
+    private func drawHiddenScratchpad(in context: inout GraphicsContext) {
+        drawDisplay(CGRect(x: 4, y: 10, width: 64, height: 52), active: false, in: &context)
+        drawWindow(CGRect(x: 10, y: 18, width: 30, height: 38), focused: true, in: &context)
+        context.stroke(
+            Path(roundedRect: CGRect(x: 36, y: 24, width: 26, height: 26), cornerRadius: 4),
+            with: .color(tertiary.opacity(0.7)),
+            style: StrokeStyle(lineWidth: 1, dash: [3, 2])
         )
     }
 }

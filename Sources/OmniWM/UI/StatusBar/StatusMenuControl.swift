@@ -16,6 +16,8 @@ enum StatusMenuControlPreview: Equatable {
     case mouseWarp
     case hiddenMenuIcons
     case dimInactiveWindows
+    case centeredFloat
+    case hiddenScratchpad
 }
 
 enum StatusMenuControl: String, CaseIterable, Identifiable {
@@ -29,6 +31,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
     case mouseWarpEnabled
     case hiddenBarEnabled
     case inactiveDimmingEnabled
+    case centerNewFloatingWindows
+    case autoHideScratchpads
 
     var id: String {
         rawValue
@@ -56,6 +60,10 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "eye.slash"
         case .inactiveDimmingEnabled:
             "sun.min"
+        case .centerNewFloatingWindows:
+            "rectangle.center.inset.filled"
+        case .autoHideScratchpads:
+            "rectangle.dashed"
         }
     }
 
@@ -81,6 +89,10 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Hide Menu Icons"
         case .inactiveDimmingEnabled:
             "Dim Inactive"
+        case .centerNewFloatingWindows:
+            "Center Floats"
+        case .autoHideScratchpads:
+            "Hide Scratchpads"
         }
     }
 
@@ -106,6 +118,10 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Hide Menu Bar Icons"
         case .inactiveDimmingEnabled:
             "Dim Inactive Windows"
+        case .centerNewFloatingWindows:
+            "Center New Floating Windows"
+        case .autoHideScratchpads:
+            "Hide Scratchpads When Another Window Takes Focus"
         }
     }
 
@@ -135,6 +151,10 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Hides the menu-bar items selected in Settings. Right-click or Option-click OmniHW’s icon to reveal the hidden-icons bar."
         case .inactiveDimmingEnabled:
             "Dims every managed window except the focused one. Choose the direction, strength and excluded displays in Settings."
+        case .centerNewFloatingWindows:
+            "Centers every new floating window in its workspace's area. When off, only windows that would cross the area's edge are centered."
+        case .autoHideScratchpads:
+            "Hides a shown scratchpad as soon as you focus a window that isn't in a scratchpad."
         }
     }
 
@@ -160,6 +180,10 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             .hiddenMenuIcons
         case .inactiveDimmingEnabled:
             .dimInactiveWindows
+        case .centerNewFloatingWindows:
+            .centeredFloat
+        case .autoHideScratchpads:
+            .hiddenScratchpad
         }
     }
 }

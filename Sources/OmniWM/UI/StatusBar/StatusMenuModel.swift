@@ -207,6 +207,24 @@ final class StatusMenuModel {
                 isOn: Self.focusFeedbackBinding(.dim, settings: settings, controller: controller)
             )
         )
+        tiles.append(
+            ToggleTileSpec(
+                control: .centerNewFloatingWindows,
+                isOn: Binding(
+                    get: { settings.centerFloatingWindow.newWindows },
+                    set: { settings.centerFloatingWindow.newWindows = $0 }
+                )
+            )
+        )
+        tiles.append(
+            ToggleTileSpec(
+                control: .autoHideScratchpads,
+                isOn: Binding(
+                    get: { settings.scratchpadAutoHide },
+                    set: { settings.scratchpadAutoHide = $0 }
+                )
+            )
+        )
         return tiles
     }
 
