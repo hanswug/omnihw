@@ -225,6 +225,15 @@ final class StatusMenuModel {
                 )
             )
         )
+        tiles.append(
+            ToggleTileSpec(
+                control: .autoMoveScratchpads,
+                isOn: Binding(
+                    get: { settings.scratchpadAutoMove },
+                    set: { settings.scratchpadAutoMove = $0 }
+                )
+            )
+        )
         return tiles
     }
 

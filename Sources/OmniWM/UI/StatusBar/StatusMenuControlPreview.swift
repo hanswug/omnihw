@@ -37,7 +37,8 @@ struct StatusMenuControlPreviewView: View {
              .hiddenMenuIcons,
              .dimInactiveWindows,
              .centeredFloat,
-             .hiddenScratchpad:
+             .hiddenScratchpad,
+             .cascadedScratchpad:
             false
         }
     }
@@ -85,6 +86,8 @@ private struct StatusMenuControlPreviewCanvas: View {
                 drawCenteredFloat(in: &context)
             case .hiddenScratchpad:
                 drawHiddenScratchpad(in: &context)
+            case .cascadedScratchpad:
+                drawCascadedScratchpad(in: &context)
             }
         }
     }
@@ -386,6 +389,13 @@ extension StatusMenuControlPreviewCanvas {
     private func drawCenteredFloat(in context: inout GraphicsContext) {
         drawDisplay(CGRect(x: 4, y: 10, width: 64, height: 52), active: false, in: &context)
         drawWindow(CGRect(x: 20, y: 22, width: 32, height: 28), focused: true, in: &context)
+    }
+
+    private func drawCascadedScratchpad(in context: inout GraphicsContext) {
+        drawDisplay(CGRect(x: 4, y: 10, width: 64, height: 52), active: false, in: &context)
+        drawWindow(CGRect(x: 10, y: 16, width: 30, height: 24), focused: false, in: &context)
+        drawWindow(CGRect(x: 18, y: 24, width: 30, height: 24), focused: false, in: &context)
+        drawWindow(CGRect(x: 26, y: 32, width: 30, height: 24), focused: true, in: &context)
     }
 
     private func drawHiddenScratchpad(in context: inout GraphicsContext) {

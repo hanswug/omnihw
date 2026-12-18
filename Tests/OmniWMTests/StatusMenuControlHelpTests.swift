@@ -21,7 +21,8 @@ final class StatusMenuControlHelpTests: XCTestCase {
             "hiddenBarEnabled",
             "inactiveDimmingEnabled",
             "centerNewFloatingWindows",
-            "autoHideScratchpads"
+            "autoHideScratchpads",
+            "autoMoveScratchpads"
         ]
 
         XCTAssertEqual(Set(identifiers), expectedIdentifiers)
@@ -52,7 +53,8 @@ final class StatusMenuControlHelpTests: XCTestCase {
             .hiddenBarEnabled: .hiddenMenuIcons,
             .inactiveDimmingEnabled: .dimInactiveWindows,
             .centerNewFloatingWindows: .centeredFloat,
-            .autoHideScratchpads: .hiddenScratchpad
+            .autoHideScratchpads: .hiddenScratchpad,
+            .autoMoveScratchpads: .cascadedScratchpad
         ]
 
         XCTAssertEqual(expectedPreviews.count, StatusMenuControl.allCases.count)
@@ -431,10 +433,14 @@ final class StatusMenuControlHelpTests: XCTestCase {
             let fixture = makeStatusMenuModelFixture(hiddenBarAvailable: hiddenBarAvailable)
             defer { try? FileManager.default.removeItem(at: fixture.root) }
             let settings = fixture.model.settings
-            let tiles = Array(fixture.model.toggleTiles.suffix(2))
-            XCTAssertEqual(tiles.map(\.control), [.centerNewFloatingWindows, .autoHideScratchpads])
+            let tiles = Array(fixture.model.toggleTiles.suffix(3))
+            XCTAssertEqual(
+                tiles.map(\.control),
+                [.centerNewFloatingWindows, .autoHideScratchpads, .autoMoveScratchpads]
+            )
             let floats = tiles[0]
             let hide = tiles[1]
+            let move = tiles[2]
 
             for value in [true, false] {
                 floats.isOn.wrappedValue = value
@@ -443,6 +449,9 @@ final class StatusMenuControlHelpTests: XCTestCase {
                 hide.isOn.wrappedValue = value
                 XCTAssertEqual(settings.scratchpadAutoHide, value)
                 XCTAssertEqual(hide.isOn.wrappedValue, value)
+                move.isOn.wrappedValue = value
+                XCTAssertEqual(settings.scratchpadAutoMove, value)
+                XCTAssertEqual(move.isOn.wrappedValue, value)
             }
         }
     }

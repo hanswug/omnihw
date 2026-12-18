@@ -18,6 +18,7 @@ enum StatusMenuControlPreview: Equatable {
     case dimInactiveWindows
     case centeredFloat
     case hiddenScratchpad
+    case cascadedScratchpad
 }
 
 enum StatusMenuControl: String, CaseIterable, Identifiable {
@@ -33,6 +34,7 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
     case inactiveDimmingEnabled
     case centerNewFloatingWindows
     case autoHideScratchpads
+    case autoMoveScratchpads
 
     var id: String {
         rawValue
@@ -64,6 +66,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "rectangle.center.inset.filled"
         case .autoHideScratchpads:
             "rectangle.dashed"
+        case .autoMoveScratchpads:
+            "rectangle.stack"
         }
     }
 
@@ -93,6 +97,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Center Floats"
         case .autoHideScratchpads:
             "Hide Scratchpads"
+        case .autoMoveScratchpads:
+            "Move Scratchpads"
         }
     }
 
@@ -122,6 +128,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Center New Floating Windows"
         case .autoHideScratchpads:
             "Hide Scratchpads When Another Window Takes Focus"
+        case .autoMoveScratchpads:
+            "Auto Move Scratchpads"
         }
     }
 
@@ -155,6 +163,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Centers every new floating window in its workspace's area. When off, only windows that would cross the area's edge are centered."
         case .autoHideScratchpads:
             "Hides a shown scratchpad as soon as you focus a window that isn't in a scratchpad."
+        case .autoMoveScratchpads:
+            "Places a scratchpad's windows by its slot's row each time it's shown. Set the rows in Settings > Workspaces > Scratchpads."
         }
     }
 
@@ -184,6 +194,8 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             .centeredFloat
         case .autoHideScratchpads:
             .hiddenScratchpad
+        case .autoMoveScratchpads:
+            .cascadedScratchpad
         }
     }
 }
