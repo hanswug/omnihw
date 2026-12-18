@@ -99,6 +99,12 @@ local settings: OmniWMSettings = {
             green = 0.3999360501766205,
             red = 0.00015810683544259518,
         },
+        floatingColor = {
+            alpha = 1,
+            blue = 0,
+            green = 0.72,
+            red = 1,
+        },
         focusFeedback = "border",
         width = 3,
         glow = {
@@ -171,6 +177,7 @@ local settings: OmniWMSettings = {
         workspaceAutoBackAndForth = false,
         workspaceSwitchWrapAround = true,
         showSecureInputExplanation = false,
+        restoreReopenedAppWindows = false,
     },
     gestures = {
         dwindleGroupDragAcrossDisplays = "group",
