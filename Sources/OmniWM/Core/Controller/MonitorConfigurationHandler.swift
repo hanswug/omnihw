@@ -90,6 +90,7 @@ struct MonitorConfigurationHandler {
         guard performPostUpdateActions else { return }
 
         controller.syncMonitorsToNiriEngine()
+        if topologyChanged { controller.placeShownScratchpadsAfterDisplayChange() }
         controller.surfaceReconciler.noteWorldChanged()
 
         let focusedWsId = controller.workspaceManager.selectedManagedToken

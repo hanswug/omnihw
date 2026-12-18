@@ -47,7 +47,19 @@ extension WMController {
               let frame = workspaceManager.resolvedFloatingFrame(for: entry.token, preferredMonitor: monitor)
         else { return }
         let area = scratchpadMoveArea(for: entry.workspaceId, on: monitor, outerGaps: move.outerGaps)
+        guard area.insetBy(dx: -2, dy: -2).contains(frame) else { return }
         scratchpadFit.shares[entry.token] = ScratchpadPlacement.share(of: frame.size, in: area)
+    }
+
+    func placeShownScratchpadsAfterDisplayChange() {
+        guard settings.scratchpadAutoMove else { return }
+        for slot in ScratchpadIndex.range {
+            guard let index = ScratchpadIndex(slot) else { continue }
+            let shown = scratchpadEntries(in: index).filter { workspaceManager.hiddenState(for: $0.token) == nil }
+            guard let first = shown.first,
+                  let monitor = workspaceManager.monitor(for: first.workspaceId) else { continue }
+            moveRevealingScratchpad(shown, in: index, on: first.workspaceId, monitor: monitor)
+        }
     }
 
     func scratchpadMoveArea(for workspaceId: WorkspaceDescriptor.ID, on monitor: Monitor, outerGaps: Bool) -> CGRect {

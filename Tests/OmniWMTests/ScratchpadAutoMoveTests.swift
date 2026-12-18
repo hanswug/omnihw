@@ -182,6 +182,36 @@ final class ScratchpadAutoMoveTests: XCTestCase {
         )
     }
 
+    func testAFrameOutsideTheAreaLeavesTheRememberedShareAlone() throws {
+        let fixture = try makeFixture()
+        fixture.controller.settings.scratchpadAutoMove = true
+        let area = fixture.controller.scratchpadMoveArea(for: fixture.workspace, on: fixture.monitor, outerGaps: true)
+        let fitting = CGRect(x: area.minX + 20, y: area.minY + 20, width: 500, height: 300)
+        let token = addMember(id: 73_401, frame: fitting, to: fixture)
+        let entry = try XCTUnwrap(fixture.manager.entry(for: token))
+        fixture.controller.noteScratchpadFitShare(for: entry, monitor: fixture.monitor)
+        let share = ScratchpadPlacement.share(of: fitting.size, in: area)
+
+        let oversized = CGRect(x: area.minX, y: area.minY, width: area.width + 600, height: 300)
+        fixture.manager.updateFloatingGeometry(frame: oversized, for: token, referenceMonitor: fixture.monitor)
+        fixture.controller.noteScratchpadFitShare(for: entry, monitor: fixture.monitor)
+
+        XCTAssertEqual(fixture.controller.scratchpadFit.shares[token], share)
+    }
+
+    func testAShownSlotIsPlacedAgainAfterADisplayChange() throws {
+        let fixture = try makeFixture()
+        fixture.controller.settings.scratchpadAutoMove = true
+        let area = fixture.controller.scratchpadMoveArea(for: fixture.workspace, on: fixture.monitor, outerGaps: true)
+        let oversized = CGRect(x: area.minX, y: area.minY, width: area.width + 600, height: 300)
+        let token = addMember(id: 73_402, frame: oversized, to: fixture)
+
+        fixture.controller.placeShownScratchpadsAfterDisplayChange()
+
+        let frame = try XCTUnwrap(fixture.manager.floatingState(for: token)?.lastFrame)
+        XCTAssertTrue(area.insetBy(dx: -1, dy: -1).contains(frame), "\(frame) in \(area)")
+    }
+
     func testTheAreaWithoutOuterGapsContainsTheAreaWithThem() throws {
         let fixture = try makeFixture()
         fixture.controller.settings.gaps.outerGapLeft = 40
