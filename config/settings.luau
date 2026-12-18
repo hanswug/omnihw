@@ -1311,7 +1311,7 @@ local settings: OmniWMSettings = {
             },
             name = "5",
             visibleContainers = {},
-            padding = "Wide 2",
+            padding = "Wide 1",
         },
         {
             id = "7093C3CB-9513-4AED-91F9-59F783800BB7",
