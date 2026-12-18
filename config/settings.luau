@@ -1195,6 +1195,7 @@ local settings: OmniWMSettings = {
     scratchpads = {
         autoHide = false,
         labels = {},
+        autoMove = true,
     },
     shellPermissions = {
         programs = {},

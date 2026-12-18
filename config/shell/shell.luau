@@ -1,7 +1,9 @@
 return {
     profiles = {
         default = {
+            theme = "hans",
             workspaceBar = {
+                barFill = "background",
                 transparentBackground = false,
                 showItemBackgrounds = false,
                 showAccentHighlights = true,
@@ -16,7 +18,7 @@ return {
                 hoverPreviewsEnabled = false,
                 notchMode = "moveBelowMenuBar",
                 height = 32,
-                backgroundOpacity = 0,
+                backgroundOpacity = 1,
                 textColor = {
                     alpha = 1,
                     blue = 1,
