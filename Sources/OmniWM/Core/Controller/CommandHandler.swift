@@ -92,7 +92,10 @@ final class CommandHandler {
         var changeStart = layoutChangeStart(recording: command, controller: controller)
         let mixedTransferSource = mixedTransferSelection(for: command, controller: controller)
         defer { finishLayoutChange(changeStart, transfer: mixedTransferSource, controller: controller) }
-        return dispatch(command, source: source, controller: controller, changeStart: &changeStart)
+        let hudBefore = controller.hudSnapshot()
+        let result = dispatch(command, source: source, controller: controller, changeStart: &changeStart)
+        controller.showHUD(after: command, result: result, before: hudBefore)
+        return result
     }
 
     private static func dispatch(
