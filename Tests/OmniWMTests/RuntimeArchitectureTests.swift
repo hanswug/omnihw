@@ -6447,8 +6447,8 @@ final class RuntimeArchitectureTests: XCTestCase {
         let floatedSize = try XCTUnwrap(controller.workspaceManager.floatingState(for: token)?.lastFrame.size)
         XCTAssertEqual(
             floatedSize,
-            currentTiledFrame.size,
-            "manual float must keep the current tiled size, not replay the stale remembered floating size"
+            WMController.liftedFloatFrame(from: currentTiledFrame).size,
+            "manual float must start from the current tiled size, not replay the stale remembered floating size"
         )
         XCTAssertNotEqual(floatedSize, staleFrame.size)
     }

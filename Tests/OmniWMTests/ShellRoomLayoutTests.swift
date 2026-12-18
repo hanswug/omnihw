@@ -170,9 +170,8 @@ final class ShellRoomLayoutTests: XCTestCase {
 
         XCTAssertTrue(working.contains(try float(atTheTopRight, windowId: 1)))
         let oversized = try float(tallerThanTheRoom, windowId: 2)
-        XCTAssertEqual(oversized.size, tallerThanTheRoom.size)
-        XCTAssertEqual(oversized.minX, working.minX)
-        XCTAssertEqual(oversized.maxY, working.maxY)
+        XCTAssertEqual(oversized.size, WMController.liftedFloatFrame(from: tallerThanTheRoom).size)
+        XCTAssertTrue(working.contains(oversized), "\(oversized) in \(working)")
     }
 
     func testResolvedRoomAndDisplayChangesInvalidateTheCachedFrames() {

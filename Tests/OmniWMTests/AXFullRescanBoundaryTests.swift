@@ -1540,7 +1540,7 @@ final class AXFullRescanBoundaryTests: XCTestCase {
 
         XCTAssertEqual(
             controller.workspaceManager.floatingState(for: token)?.lastFrame,
-            capturedFrame.offsetBy(dx: 50, dy: 50)
+            WMController.liftedFloatFrame(from: capturedFrame)
         )
     }
 

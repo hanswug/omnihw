@@ -73,16 +73,16 @@ extension WMController {
         allowLiveFrameFallback: Bool = true
     ) -> CGRect? {
         guard let frame = sourceFrame ?? (allowLiveFrameFallback ? liveFrame(for: entry) : nil) else { return nil }
-        let offsetFrame = frame.offsetBy(dx: 50, dy: 50)
+        let liftedFrame = Self.liftedFloatFrame(from: frame)
         guard let monitor = floatingPlacementMonitor(
             for: entry,
             preferredMonitor: preferredMonitor,
             frame: frame
         ) else {
-            return offsetFrame
+            return liftedFrame
         }
         let workingFrame = insetWorkingFrame(for: entry.workspaceId, on: monitor)
-        var placed = FloatingFrameGeometry.clamped(offsetFrame, in: workingFrame)
+        var placed = FloatingFrameGeometry.clamped(liftedFrame, in: workingFrame)
         placed.origin.y = min(placed.origin.y, workingFrame.maxY - placed.height)
         return placed
     }
