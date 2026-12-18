@@ -95,26 +95,26 @@ local settings: OmniWMSettings = {
     borders = {
         color = {
             alpha = 1,
-            blue = 0.9998065829277039,
-            green = 0.3999360501766205,
-            red = 0.00015810683544259518,
+            blue = 0.0011575462995097041,
+            green = 0.7197834253311157,
+            red = 0.9999811053276062,
         },
         floatingColor = {
-            alpha = 1,
-            blue = 0,
-            green = 0.72,
-            red = 1,
+            alpha = 0.9995117188,
+            blue = 0.9998822808265686,
+            green = 0.4001661241054535,
+            red = 0,
         },
         focusFeedback = "border",
-        width = 3,
+        width = 2,
         glow = {
             enabled = true,
             opacity = 0.6000000000000001,
-            radius = 5,
+            radius = 4,
         },
         gradient = {
             direction = "topLeftToBottomRight",
-            enabled = true,
+            enabled = false,
             ["end"] = {
                 alpha = 1,
                 blue = 0.5726861358,
