@@ -8,6 +8,7 @@ struct OffsetTransition: Equatable {
     enum Kind: Equatable {
         case jump
         case spring(SpringConfig)
+        case navigationSpring(SpringConfig)
         case deceleration
         case edgeScroll(speed: CGFloat)
     }
@@ -59,6 +60,7 @@ extension ViewportState {
     var hasPendingOffsetAnimation: Bool {
         switch offsetTransition.kind {
         case .spring,
+             .navigationSpring,
              .deceleration,
              .edgeScroll: true
         default: false

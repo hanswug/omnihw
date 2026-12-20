@@ -93,7 +93,17 @@ final class SpringAnimation {
     let config: SpringConfig
     private let displayRefreshRate: Double
 
-    private var displacement: Double
+    enum Navigation {
+        case none
+        case forward
+        case reversal
+    }
+
+    let navigation: Navigation
+    private var brakesReversal: Bool {
+        navigation == .reversal
+    }
+
     private(set) var duration: TimeInterval
 
     init(
@@ -102,7 +112,8 @@ final class SpringAnimation {
         initialVelocity: Double = 0,
         startTime: TimeInterval,
         config: SpringConfig = .default,
-        displayRefreshRate: Double = 60.0
+        displayRefreshRate: Double = 60.0,
+        navigation: Navigation = .none
     ) {
         let finiteFrom = from.isFinite ? from : (to.isFinite ? to : 0)
         let finiteTarget = to.isFinite ? to : finiteFrom
@@ -122,7 +133,7 @@ final class SpringAnimation {
         self.initialVelocity = initialVelocity.isFinite ? initialVelocity : 0
 
         self.config = config
-        displacement = finiteTarget - finiteFrom
+        self.navigation = navigation
         duration = inputsAreFinite && config.isFiniteAndConvergent
             ? Self.duration(
                 from: finiteFrom,
@@ -145,7 +156,8 @@ final class SpringAnimation {
             from: from,
             target: target,
             initialVelocity: initialVelocity,
-            config: config
+            config: config,
+            brakesReversal: brakesReversal
         )
         guard value.isFinite else { return target }
         let range = (target - from) * 10.0
@@ -171,13 +183,7 @@ final class SpringAnimation {
             return 0
         }
 
-        let velocity = Self.velocity(
-            elapsed,
-            from: from,
-            target: displacement,
-            initialVelocity: initialVelocity,
-            config: config
-        )
+        let velocity = velocity(after: elapsed)
         return velocity.isFinite ? velocity : 0
     }
 
@@ -191,7 +197,6 @@ final class SpringAnimation {
         }
         from += delta
         target += delta
-        displacement = target - from
         duration = from.isFinite && target.isFinite && config.isFiniteAndConvergent
             ? Self.duration(
                 from: from,
@@ -217,7 +222,8 @@ final class SpringAnimation {
         from: Double,
         target: Double,
         initialVelocity: Double,
-        config: SpringConfig
+        config: SpringConfig,
+        brakesReversal: Bool = false
     ) -> Double {
         let (beta, omega0) = params(config)
         let x0 = from - target
@@ -225,7 +231,10 @@ final class SpringAnimation {
         let betaX0PlusV0 = beta * x0 + initialVelocity
 
         if abs(beta - omega0) <= Double(Float.ulpOfOne) {
-            return target + envelope * (x0 + betaX0PlusV0 * elapsed)
+            let position = target + envelope * (x0 + betaX0PlusV0 * elapsed)
+            guard brakesReversal else { return position }
+            let phase = beta * elapsed * envelope
+            return position - 0.5 * initialVelocity * elapsed * envelope * phase * phase
         } else if beta < omega0 {
             let omega1 = sqrt(omega0 * omega0 - beta * beta)
             return target + envelope * (
@@ -239,22 +248,18 @@ final class SpringAnimation {
         }
     }
 
-    private static func velocity(
-        _ elapsed: TimeInterval,
-        from: Double,
-        target displacement: Double,
-        initialVelocity: Double,
-        config: SpringConfig
-    ) -> Double {
-        let to = from + displacement
-        let (beta, omega0) = params(config)
-        let x0 = from - to
+    private func velocity(after elapsed: TimeInterval) -> Double {
+        let (beta, omega0) = Self.params(config)
+        let x0 = from - target
         let envelope = exp(-beta * elapsed)
         let betaX0PlusV0 = beta * x0 + initialVelocity
 
         if abs(beta - omega0) <= Double(Float.ulpOfOne) {
             let oscillation = x0 + betaX0PlusV0 * elapsed
-            return envelope * (betaX0PlusV0 - beta * oscillation)
+            let speed = envelope * (betaX0PlusV0 - beta * oscillation)
+            guard brakesReversal else { return speed }
+            let phase = beta * elapsed * envelope
+            return speed - 1.5 * initialVelocity * envelope * (1 - beta * elapsed) * phase * phase
         } else if beta < omega0 {
             let omega1 = sqrt(omega0 * omega0 - beta * beta)
             let velocityCoefficient = betaX0PlusV0 / omega1
