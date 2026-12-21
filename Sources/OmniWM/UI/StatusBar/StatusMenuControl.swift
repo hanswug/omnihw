@@ -127,7 +127,7 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
         case .centerNewFloatingWindows:
             "Center New Floating Windows"
         case .autoHideScratchpads:
-            "Hide Scratchpads When Another Window Takes Focus"
+            "Hide Scratchpads When a Tiled Window Takes Focus"
         case .autoMoveScratchpads:
             "Auto Move Scratchpads"
         }

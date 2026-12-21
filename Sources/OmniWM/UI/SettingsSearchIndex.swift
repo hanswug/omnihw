@@ -182,9 +182,9 @@ extension SettingsSearchIndex {
         setting("Wrap Around", section: .workspaces, anchor: "Wrap Around"),
         setting("Restore Windows of Reopened Apps", section: .workspaces, anchor: "Restore Windows of Reopened Apps"),
         setting(
-            "Hide When Another Window Takes Focus",
+            "Hide When a Tiled Window Takes Focus",
             section: .workspaces,
-            anchor: "Hide When Another Window Takes Focus"
+            anchor: "Hide When a Tiled Window Takes Focus"
         ),
         setting("Delete Workspace", section: .workspaces, anchor: "Delete Workspace"),
         setting("Cancel", section: .workspaces, anchor: "Cancel"),

@@ -11,12 +11,12 @@ struct ScratchpadSettingsSection: View {
     var body: some View {
         Section {
             Toggle(isOn: $settings.scratchpadAutoHide) {
-                Text(verbatim: "Hide When Another Window Takes Focus")
+                Text(verbatim: "Hide When a Tiled Window Takes Focus")
             }
-            .id("Hide When Another Window Takes Focus")
+            .id("Hide When a Tiled Window Takes Focus")
             .settingsField(.scratchpadsAutoHide)
             SettingsCaption(
-                "A shown scratchpad hides again as soon as you focus a window that isn't in a scratchpad."
+                "A shown scratchpad hides again when you focus a tiled window. Floating windows, workspace switches and recovery focus leave it open."
             )
             Toggle(isOn: $settings.scratchpadAutoMove) {
                 Text(verbatim: "Auto Move Scratchpads")
