@@ -1134,7 +1134,7 @@ local settings: OmniWMSettings = {
         mode = "macOS",
     },
     scratchpads = {
-        autoHide = true,
+        autoHide = false,
         labels = {},
         autoMove = true,
         autoMoveSlots = {
