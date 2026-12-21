@@ -246,7 +246,7 @@ class NiriContainer: NiriNode {
             cachedWidth = liveSlotSpan.span
             return
         }
-        cachedWidth = resolvedWidthPixels(
+        cachedWidth = (isFullWidth ? nil : fittedWidth) ?? resolvedWidthPixels(
             isFullWidth ? .proportion(1) : width,
             availableSpan: workingAreaWidth,
             gaps: gaps,
@@ -259,7 +259,7 @@ class NiriContainer: NiriNode {
             cachedHeight = liveSlotSpan.span
             return
         }
-        cachedHeight = resolvedHeightPixels(
+        cachedHeight = (isFullHeight ? nil : fittedHeight) ?? resolvedHeightPixels(
             isFullHeight ? .proportion(1) : height,
             availableSpan: workingAreaHeight,
             gaps: gaps

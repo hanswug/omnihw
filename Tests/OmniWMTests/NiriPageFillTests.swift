@@ -12,6 +12,20 @@ final class NiriPageFillTests: XCTestCase {
     private let displayId: CGDirectDisplayID = 9_304
     private let gap: CGFloat = 8
 
+    func testAColumnKeepsItsFittedWidthWhenItsCachedWidthIsRebuilt() {
+        let column = NiriContainer()
+        column.width = .proportion(0.5)
+        let workingWidth: CGFloat = 1_000
+        let fitted = workingWidth - 16
+        column.fittedWidth = fitted
+        column.cachedWidth = 0
+        column.resolveAndCacheWidth(workingAreaWidth: workingWidth, gaps: 8)
+        XCTAssertEqual(column.cachedWidth, fitted)
+        column.fittedWidth = nil
+        column.resolveAndCacheWidth(workingAreaWidth: workingWidth, gaps: 8)
+        XCTAssertLessThan(column.cachedWidth, fitted)
+    }
+
     func testEveryPageFillsTheWorkingAreaIncludingTheShortLastPage() throws {
         let visibleCount = 3
         let fixture = try makeFixture(visibleCount: visibleCount, windowCount: 5)

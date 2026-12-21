@@ -110,6 +110,27 @@ final class NiriVisibleContainerCountSettingsTests: XCTestCase {
         )
     }
 
+    func testTheAutoSpanOfANewColumnFollowsTheWorkspaceCount() throws {
+        let fixture = try makeFixture { $0.defaultContainerPrimarySpan = nil }
+        let globalCount = fixture.controller.settings.niri.visibleContainerCount
+        let workspaceCount = globalCount + 1
+        try showLeftWorkspace(fixture)
+
+        XCTAssertEqual(
+            fixture.controller.commandHandler.performCommand(.sizing(.setVisibleContainers(workspaceCount))),
+            .executed
+        )
+
+        XCTAssertEqual(
+            fixture.engine.resolvedContainerResetPrimarySpan(in: fixture.leftWorkspaceId).proportion,
+            1 / CGFloat(workspaceCount)
+        )
+        XCTAssertEqual(
+            fixture.engine.resolvedContainerResetPrimarySpan(in: fixture.rightWorkspaceId).proportion,
+            1 / CGFloat(globalCount)
+        )
+    }
+
     func testTheSetVisibleContainersCommandLeavesTheOtherDisplaysWorkspaceAlone() throws {
         let fixture = try makeFixture { $0.defaultContainerPrimarySpan = nil }
         let count = fixture.controller.settings.niri.visibleContainerCount + 2

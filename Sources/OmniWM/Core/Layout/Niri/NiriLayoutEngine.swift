@@ -363,40 +363,6 @@ final class NiriLayoutEngine {
 }
 
 extension NiriLayoutEngine {
-    func resolvedContainerResetPrimarySpan(
-        in workspaceId: WorkspaceDescriptor.ID
-    ) -> (proportion: CGFloat, presetWidthIdx: Int?) {
-        resolvedContainerResetPrimarySpan(for: monitorContaining(workspace: workspaceId))
-    }
-
-    func resolvedContainerResetPrimarySpan(
-        for monitorId: Monitor.ID?
-    ) -> (proportion: CGFloat, presetWidthIdx: Int?) {
-        let settings = monitorId.map(effectiveSettings(for:)) ?? globalResolvedSettings()
-        if settings.defaultContainerPrimarySpan == nil, !settings.fitsVisibleContainerCount,
-           case let .proportion(span)? = presetContainerPrimarySpans.first?.kind
-        {
-            return (span, 0)
-        }
-        return configuredContainerResetPrimarySpan(settings)
-    }
-
-    func configuredContainerResetPrimarySpan(
-        in workspaceId: WorkspaceDescriptor.ID
-    ) -> (proportion: CGFloat, presetWidthIdx: Int?) {
-        configuredContainerResetPrimarySpan(effectiveSettings(in: workspaceId))
-    }
-
-    private func configuredContainerResetPrimarySpan(
-        _ settings: ResolvedNiriSettings
-    ) -> (proportion: CGFloat, presetWidthIdx: Int?) {
-        guard !usesAutomaticContainerSpan(settings), let defaultSpan = settings.defaultContainerPrimarySpan else {
-            return (1.0 / CGFloat(settings.visibleContainerCount), nil)
-        }
-        let span = CGFloat(defaultSpan)
-        return (span, matchingPresetIndex(for: span))
-    }
-
     func initialContainerSizingState(for proportion: CGFloat) -> NiriContainerSizingState {
         precondition(proportion.isFinite && (0.05 ... 1.0).contains(proportion))
         return initialContainerSizingState(
@@ -489,7 +455,7 @@ extension NiriLayoutEngine {
         )
     }
 
-    private func matchingPresetIndex(for width: CGFloat) -> Int? {
+    func matchingPresetIndex(for width: CGFloat) -> Int? {
         presetContainerPrimarySpans.firstIndex { preset in
             guard case let .proportion(presetWidth) = preset.kind else { return false }
             return abs(presetWidth - width) <= Self.presetMatchTolerance
