@@ -90,6 +90,23 @@ final class ScratchpadCommandTests: XCTestCase {
     }
 
     @MainActor
+    func testAutoHideFollowsAppliedSettingsAndIsExported() {
+        let settings = makeSettingsStore()
+        XCTAssertFalse(settings.scratchpadAutoHide)
+
+        var export = SettingsExport.defaults()
+        export.scratchpads.autoHide = true
+        settings.applyExport(export)
+
+        XCTAssertTrue(settings.scratchpadAutoHide)
+        XCTAssertTrue(settings.toExport().scratchpads.autoHide)
+
+        settings.scratchpadAutoHide = false
+
+        XCTAssertFalse(settings.toExport().scratchpads.autoHide)
+    }
+
+    @MainActor
     func testLabelNormalizationDropsUnusableEntries() {
         let settings = makeSettingsStore()
         var export = SettingsExport.defaults()
