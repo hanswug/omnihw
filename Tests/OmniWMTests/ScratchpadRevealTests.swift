@@ -198,6 +198,50 @@ final class ScratchpadRevealTests: XCTestCase {
         return (fixture, member, outside)
     }
 
+    func testSwitchingStraightToAnotherSlotDoesNotRecoverFocusToATile() throws {
+        let fixture = try makeFixture()
+        let controller = fixture.controller
+        let manager = controller.workspaceManager
+        let tile = addTilingWindow(pid: 971_231, windowId: 971_331, to: fixture)
+        let first = addFloatingWindow(pid: 971_232, windowId: 971_332, to: fixture)
+        let second = addFloatingWindow(pid: 971_233, windowId: 971_333, to: fixture)
+        XCTAssertEqual(assign(first, to: 1, in: fixture), .executed)
+        XCTAssertEqual(assign(second, to: 2, in: fixture), .executed)
+        XCTAssertEqual(controller.toggleScratchpad(1), .executed)
+        try completeReveal(first, in: fixture)
+        try focusByUser(first, in: fixture)
+        fixture.focusRecorder.reset()
+
+        XCTAssertEqual(controller.toggleScratchpad(2), .executed)
+
+        XCTAssertFalse(fixture.focusRecorder.focusedWindowIds.contains(UInt32(tile.windowId)))
+        XCTAssertEqual(manager.revealedScratchpadIndex(), 2)
+        XCTAssertEqual(manager.hiddenState(for: first)?.isScratchpad, true)
+    }
+
+    func testHidingASlotStillRecoversFocusWhenAnotherWorkspaceIsRevealing() throws {
+        let fixture = try makeFixture()
+        let controller = fixture.controller
+        let manager = controller.workspaceManager
+        let tile = addTilingWindow(pid: 971_241, windowId: 971_341, to: fixture)
+        let member = addFloatingWindow(pid: 971_242, windowId: 971_342, to: fixture)
+        XCTAssertEqual(assign(member, to: 1, in: fixture), .executed)
+        XCTAssertEqual(controller.toggleScratchpad(1), .executed)
+        try completeReveal(member, in: fixture)
+        try focusByUser(member, in: fixture)
+        let otherWorkspace = try XCTUnwrap(manager.workspaceId(for: "2", createIfMissing: true))
+        fixture.focusRecorder.reset()
+
+        let keptFocus = controller.hideRevealedScratchpad(
+            1,
+            fallbackMonitor: fixture.monitor,
+            keepingFocusIn: otherWorkspace
+        )
+
+        XCTAssertFalse(keptFocus)
+        XCTAssertTrue(fixture.focusRecorder.focusedWindowIds.contains(UInt32(tile.windowId)))
+    }
+
     func testFocusingAFloatingWindowNeverHidesTheSlot() throws {
         let (fixture, member, _) = try makeAutoHideFixture()
         let controller = fixture.controller

@@ -179,9 +179,10 @@ extension WMController {
             cancelScratchpadReveals(for: members)
         }
 
+        var recoverFocusIfRevealFails: () -> Void = {}
         if let revealed = workspaceManager.revealedScratchpadIndex(), revealed != index {
             layoutRefreshController.revealGroups.discardAll()
-            hideRevealedScratchpad(revealed, fallbackMonitor: target.monitor, focusOrigin: focusOrigin)
+            recoverFocusIfRevealFails = hideForSwitch(from: revealed, to: target, focusOrigin: focusOrigin)
         }
 
         let revealedBeforeAttempt = workspaceManager.revealedScratchpadIndex()
@@ -196,6 +197,7 @@ extension WMController {
             if workspaceManager.revealedScratchpadIndex() == index {
                 workspaceManager.setRevealedScratchpad(revealedBeforeAttempt)
             }
+            recoverFocusIfRevealFails()
             return .notFound
         }
         return .executed
@@ -236,9 +238,10 @@ extension WMController {
                 }
             }
         }
+        var recoverFocusIfRevealFails: () -> Void = {}
         if let revealed = workspaceManager.revealedScratchpadIndex(), revealed != index {
             layoutRefreshController.revealGroups.discardAll()
-            hideRevealedScratchpad(revealed, fallbackMonitor: target.monitor, focusOrigin: focusOrigin)
+            recoverFocusIfRevealFails = hideForSwitch(from: revealed, to: target, focusOrigin: focusOrigin)
         }
         let revealedBeforeAttempt = workspaceManager.revealedScratchpadIndex()
         workspaceManager.setRevealedScratchpad(index)
@@ -253,6 +256,7 @@ extension WMController {
             if workspaceManager.revealedScratchpadIndex() == index {
                 workspaceManager.setRevealedScratchpad(revealedBeforeAttempt)
             }
+            recoverFocusIfRevealFails()
             return .notFound
         }
         return .executed
@@ -334,6 +338,29 @@ extension WMController {
         cancelScratchpadReveals(for: members)
         hideScratchpadMembers(members, fallbackMonitor: monitor, focusOrigin: focusOrigin)
         workspaceManager.setRevealedScratchpad(nil)
+    }
+
+    private func hideForSwitch(
+        from revealed: ScratchpadIndex,
+        to target: (workspaceId: WorkspaceDescriptor.ID, monitor: Monitor),
+        focusOrigin: ManagedFocusOrigin
+    ) -> () -> Void {
+        let hidden = Set(scratchpadEntries(in: revealed).map(\.token))
+        let keptFocus = hideRevealedScratchpad(
+            revealed,
+            fallbackMonitor: target.monitor,
+            focusOrigin: focusOrigin,
+            keepingFocusIn: target.workspaceId
+        )
+        return { [weak self] in
+            guard keptFocus else { return }
+            self?.recoverFocusAfterScratchpadHide(
+                in: target.workspaceId,
+                excluding: hidden,
+                on: target.monitor.id,
+                focusOrigin: focusOrigin
+            )
+        }
     }
 
     private func cancelScratchpadReveals(for entries: [WindowState]) {

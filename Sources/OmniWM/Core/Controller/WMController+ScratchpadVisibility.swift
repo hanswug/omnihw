@@ -70,12 +70,14 @@ extension WMController {
         return parked
     }
 
+    @discardableResult
     func hideScratchpadMembers(
         _ entries: [WindowState],
         fallbackMonitor: Monitor,
         captureGeometry: Bool = true,
-        focusOrigin: ManagedFocusOrigin = .keyboardOrProgrammatic
-    ) {
+        focusOrigin: ManagedFocusOrigin = .keyboardOrProgrammatic,
+        keepingFocusIn revealingWorkspaceId: WorkspaceDescriptor.ID? = nil
+    ) -> Bool {
         let focusedEntry = workspaceManager.selectedManagedToken.flatMap { focusedToken in
             entries.first { $0.token == focusedToken }
         }
@@ -87,14 +89,16 @@ extension WMController {
             )
         }
         requestWorkspaceBarRefresh()
-        if let focusedEntry {
-            recoverFocusAfterScratchpadHide(
-                in: workspaceManager.workspace(for: focusedEntry.token) ?? focusedEntry.workspaceId,
-                excluding: Set(entries.map(\.token)),
-                on: (workspaceManager.monitor(for: focusedEntry.workspaceId) ?? fallbackMonitor).id,
-                focusOrigin: focusOrigin
-            )
-        }
+        guard let focusedEntry else { return false }
+        let recoveryWorkspaceId = workspaceManager.workspace(for: focusedEntry.token) ?? focusedEntry.workspaceId
+        guard recoveryWorkspaceId != revealingWorkspaceId else { return true }
+        recoverFocusAfterScratchpadHide(
+            in: recoveryWorkspaceId,
+            excluding: Set(entries.map(\.token)),
+            on: (workspaceManager.monitor(for: focusedEntry.workspaceId) ?? fallbackMonitor).id,
+            focusOrigin: focusOrigin
+        )
+        return false
     }
 
     @discardableResult
@@ -245,17 +249,25 @@ extension WMController {
         return true
     }
 
+    @discardableResult
     func hideRevealedScratchpad(
         _ index: ScratchpadIndex,
         fallbackMonitor: Monitor,
-        focusOrigin: ManagedFocusOrigin = .keyboardOrProgrammatic
-    ) {
+        focusOrigin: ManagedFocusOrigin = .keyboardOrProgrammatic,
+        keepingFocusIn revealingWorkspaceId: WorkspaceDescriptor.ID? = nil
+    ) -> Bool {
         let entries = scratchpadEntries(in: index).filter { entry in
             workspaceManager.hiddenState(for: entry.token) == nil
                 || workspaceManager.isWindowSuppressedByMacOS(entry.token)
                 || isManagedWindowSuspendedForNativeFullscreen(entry.token)
         }
-        hideScratchpadMembers(entries, fallbackMonitor: fallbackMonitor, focusOrigin: focusOrigin)
+        let keptFocus = hideScratchpadMembers(
+            entries,
+            fallbackMonitor: fallbackMonitor,
+            focusOrigin: focusOrigin,
+            keepingFocusIn: revealingWorkspaceId
+        )
         workspaceManager.setRevealedScratchpad(nil)
+        return keptFocus
     }
 }
