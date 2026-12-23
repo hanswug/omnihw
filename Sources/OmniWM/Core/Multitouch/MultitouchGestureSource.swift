@@ -457,9 +457,7 @@ extension MultitouchGestureSource {
                 senderId: devices.senderId(at: delivery.slot)
             )
             handleRawFrame(
-                delivery.frame,
-                generation: delivery.generation,
-                location: cursorLocation,
+                delivery.frame, generation: delivery.generation, location: cursorLocation,
                 terminalPhase: delivery.kind == .cancelled ? .cancelled : .ended,
                 contactSession: contactSession,
                 lastBelowThreshold: delivery.lastBelowThreshold

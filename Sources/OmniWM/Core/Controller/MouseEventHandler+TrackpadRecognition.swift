@@ -28,6 +28,11 @@ extension MouseEventHandler {
                 && along > across * TrackpadGestureIntent.undecidedDirectionAxisRatio
         }
 
+        mutating func measureStep(from start: CGPoint, to end: CGPoint) {
+            rawDeltaX = (end.x - start.x) * GestureEventSnapshot.normalizedPositionToGestureUnits
+            rawDeltaY = (end.y - start.y) * GestureEventSnapshot.normalizedPositionToGestureUnits
+        }
+
         func traceRecognition(_ mode: TrackpadGestureMode, timestamp: TimeInterval) {
             TrackpadScrollTrace.record(.recognition(
                 mode: mode, x: Double(cumulativeX), y: Double(cumulativeY),
@@ -82,10 +87,8 @@ extension MouseEventHandler {
 
         if tapInputs.gesturePhase == .idle {
             armGestureIfPossible(
-                at: location,
-                activeTouchCount: activeTouchCount,
-                average: averageTouchPosition,
-                timestamp: snapshot.timestamp
+                at: location, activeTouchCount: activeTouchCount,
+                average: averageTouchPosition, timestamp: snapshot.timestamp
             )
             state.lockedGestureContext?.contactSession = snapshot.contactSession
             return
@@ -335,19 +338,13 @@ extension MouseEventHandler {
                 return
             }
             if state.activeGestureMode == .columnScroll, let lastBelowThreshold {
-                metrics.rawDeltaX = (average.x - lastBelowThreshold.x) * GestureEventSnapshot
-                    .normalizedPositionToGestureUnits
-                metrics.rawDeltaY = (average.y - lastBelowThreshold.y) * GestureEventSnapshot
-                    .normalizedPositionToGestureUnits
+                metrics.measureStep(from: lastBelowThreshold, to: average)
             }
         }
 
         rememberGestureSample(average, at: timestamp)
         dispatchCommittedGestureFrame(
-            metrics: metrics,
-            lockedContext: lockedContext,
-            monitor: monitor,
-            timestamp: timestamp
+            metrics: metrics, lockedContext: lockedContext, monitor: monitor, timestamp: timestamp
         )
     }
 

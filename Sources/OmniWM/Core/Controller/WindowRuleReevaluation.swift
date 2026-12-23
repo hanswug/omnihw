@@ -80,38 +80,6 @@ struct WindowRuleReevaluation {
         return outcome(stale: false)
     }
 
-    private mutating func prepareAutomaticFacts(into evidence: inout [WindowToken: Evidence]?) async -> Bool {
-        guard evidence != nil else { return true }
-        for token in tokensToReevaluate {
-            guard let entry = controller.workspaceManager.entry(for: token),
-                  entry.target.hostedMetadata == nil, let current = entry.axRef,
-                  let ref = liveWindowsByToken[token], sameAXWindowIdentity(current, ref),
-                  let worker = AppAXContextRegistry.contexts[token.pid]?.axThread
-            else { continue }
-            let app = controller.resolvedAppInfo(for: token.pid)
-            let policy = app?.activationPolicy
-            let bundleId = app?.bundleId
-            let needsTitle = controller.windowRuleEngine.requiresTitle(for: bundleId, appName: app?.name)
-            let read = controller.axEventHandler.ruleReevaluation.readWindowFacts
-            do {
-                let facts = try await worker.runInLoop { _ in
-                    read(ref, policy, bundleId, needsTitle)
-                }
-                evidence?[token, default: Evidence()].facts = facts
-            } catch {
-                guard isCurrent else { return false }
-                DiagnosticsEventRecorder.shared.recordLifecycle(name: "rules.windowFacts.failed")
-                tokensToReevaluate.remove(token)
-                continue
-            }
-            guard isCurrent, AppAXContextRegistry.contexts[token.pid]?.axThread === worker,
-                  let bound = controller.workspaceManager.entry(for: token)?.axRef,
-                  sameAXWindowIdentity(ref, bound)
-            else { return false }
-        }
-        return true
-    }
-
     private mutating func prepareWindow(
         _ token: WindowToken,
         evidence: Evidence?,
@@ -361,6 +329,38 @@ struct WindowRuleReevaluation {
 }
 
 extension WindowRuleReevaluation {
+    private mutating func prepareAutomaticFacts(into evidence: inout [WindowToken: Evidence]?) async -> Bool {
+        guard evidence != nil else { return true }
+        for token in tokensToReevaluate {
+            guard let entry = controller.workspaceManager.entry(for: token),
+                  entry.target.hostedMetadata == nil, let current = entry.axRef,
+                  let ref = liveWindowsByToken[token], sameAXWindowIdentity(current, ref),
+                  let worker = AppAXContextRegistry.contexts[token.pid]?.axThread
+            else { continue }
+            let app = controller.resolvedAppInfo(for: token.pid)
+            let policy = app?.activationPolicy
+            let bundleId = app?.bundleId
+            let needsTitle = controller.windowRuleEngine.requiresTitle(for: bundleId, appName: app?.name)
+            let read = controller.axEventHandler.ruleReevaluation.readWindowFacts
+            do {
+                let facts = try await worker.runInLoop { _ in
+                    read(ref, policy, bundleId, needsTitle)
+                }
+                evidence?[token, default: Evidence()].facts = facts
+            } catch {
+                guard isCurrent else { return false }
+                DiagnosticsEventRecorder.shared.recordLifecycle(name: "rules.windowFacts.failed")
+                tokensToReevaluate.remove(token)
+                continue
+            }
+            guard isCurrent, AppAXContextRegistry.contexts[token.pid]?.axThread === worker,
+                  let bound = controller.workspaceManager.entry(for: token)?.axRef,
+                  sameAXWindowIdentity(ref, bound)
+            else { return false }
+        }
+        return true
+    }
+
     private mutating func applyPreparedTargets(
         _ evidence: [WindowToken: Evidence]?,
         didApply: (borrowing WMController.WindowDecisionEvaluation) -> Void

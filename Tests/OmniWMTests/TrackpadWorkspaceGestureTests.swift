@@ -1970,14 +1970,14 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
             let source = try XCTUnwrap(windows.first)
             let target = try XCTUnwrap(windows.last)
             XCTAssertTrue(manager.setManagedFocus(source, in: fixture.ws1))
+
+            let time = beginCommittedColumnGesture(fixture)
             if parked {
                 manager.setHiddenState(
                     HiddenState(proportionalPosition: .zero, referenceMonitorId: nil, reason: .layoutTransient(.right)),
                     for: target
                 )
             }
-
-            let time = beginCommittedColumnGesture(fixture)
             sendFrame(fixture, phase: .ended, fingers: 0, x: 0, y: 0, at: time + Self.columnGestureSampleInterval)
 
             XCTAssertEqual(manager.animationDriver.hasMotion(in: fixture.ws1), animates)
@@ -2096,7 +2096,8 @@ final class TrackpadWorkspaceGestureTests: XCTestCase {
         let fingerCount = controller.settings.gestures.fingerCount.rawValue
         controller.settings.gestures.invertDirection = true
         let gain = units * CGFloat(controller.settings.gestures.scrollSensitivity)
-        let scale = controller.niriWorkingFrame(for: fixture.monitor).width / AnimationDriver.gestureWorkingAreaMovement
+        let scale = controller.niriWorkingFrame(for: fixture.ws1, on: fixture.monitor).width / AnimationDriver
+            .gestureWorkingAreaMovement
         let initial = controller.workspaceManager.niriViewportState(for: fixture.ws1).viewOffset
         let beforeCrossing = start - step
 

@@ -178,32 +178,33 @@ final class MultitouchFrameMailbox: @unchecked Sendable {
         if fingerCount != previousFingerCount { value.contactOrigin = frame.touches.centroid }
         let isSteadyBelowFloor = fingerCount == previousFingerCount && fingerCount < value.steadyFrameFloor
         guard !isSteadyBelowFloor else { return false }
-        let last = value.pending.count - 1
-        if last >= 0, value.pending[last].kind == .changed, value.pending[last].frame.touches.count == fingerCount {
-            let previous = value.pending[last].frame.touches.centroid
-            let units = MouseEventHandler.GestureEventSnapshot.normalizedPositionToGestureUnits
-            let x = (previous.x - value.contactOrigin.x) * units
-            let y = (previous.y - value.contactOrigin.y) * units
-            let lastBelowThreshold: CGPoint?
-            if x.isFinite, y.isFinite, !TrackpadGestureIntent.reachedRecognitionThreshold(x: x, y: y) {
-                lastBelowThreshold = previous
-            } else {
-                lastBelowThreshold = value.pending[last].lastBelowThreshold
-            }
-            value.pending[last] = Delivery(
-                frame: frame,
-                generation: generation,
-                lastBelowThreshold: lastBelowThreshold,
-                kind: .changed,
-                slot: slot,
-                contactSession: value.contacts.sessions[slot]
-            )
-            if let counters = value.performanceCounters {
-                _ = counters.overwrittenChanges.wrappingAdd(1, ordering: .relaxed)
-            }
+        if let last = value.pending.indices.last, value.pending[last].kind == .changed,
+           value.pending[last].frame.touches.count == fingerCount
+        {
+            coalesce(frame, at: last, generation: generation, slot: slot, in: &value)
             return scheduleDrainIfNeeded(in: &value)
         }
         return enqueue(.changed, frame, generation: generation, slot: slot, in: &value)
+    }
+
+    private func coalesce(
+        _ frame: MultitouchGestureSource.RawFrame,
+        at last: Int,
+        generation: UInt,
+        slot: Int,
+        in value: inout State
+    ) {
+        value.pending[last] = Delivery(
+            frame: frame,
+            generation: generation,
+            lastBelowThreshold: value.pending[last].latestPointBelowThreshold(from: value.contactOrigin),
+            kind: .changed,
+            slot: slot,
+            contactSession: value.contacts.sessions[slot]
+        )
+        if let counters = value.performanceCounters {
+            _ = counters.overwrittenChanges.wrappingAdd(1, ordering: .relaxed)
+        }
     }
 
     private func enqueue(
@@ -373,5 +374,18 @@ extension MultitouchFrameMailbox {
                 maximumPendingFrames: maximumPendingFrames
             )
         }
+    }
+}
+
+extension MultitouchFrameMailbox.Delivery {
+    fileprivate func latestPointBelowThreshold(from origin: CGPoint) -> CGPoint? {
+        let point = frame.touches.centroid
+        let units = MouseEventHandler.GestureEventSnapshot.normalizedPositionToGestureUnits
+        let x = (point.x - origin.x) * units
+        let y = (point.y - origin.y) * units
+        guard x.isFinite, y.isFinite, !TrackpadGestureIntent.reachedRecognitionThreshold(x: x, y: y) else {
+            return lastBelowThreshold
+        }
+        return point
     }
 }
