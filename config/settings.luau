@@ -28,6 +28,11 @@ local settings: OmniWMSettings = {
             id = "6792F4EB-FB0E-4C41-BE95-93744DB497A3",
             layout = "float",
         },
+        {
+            bundleId = "md.obsidian",
+            id = "A3085357-B491-4F28-B404-CA7670F0DDE5",
+            scratchpad = 2,
+        },
     },
     appearance = {
         tabRailAppIcons = true,
@@ -1134,7 +1139,7 @@ local settings: OmniWMSettings = {
         mode = "macOS",
     },
     scratchpads = {
-        autoHide = false,
+        autoHide = true,
         labels = {},
         autoMove = true,
         autoMoveSlots = {
@@ -1291,7 +1296,7 @@ local settings: OmniWMSettings = {
             },
             name = "1",
             visibleContainers = {},
-            padding = "Single",
+            padding = "Wide 1",
         },
         {
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
@@ -1300,6 +1305,7 @@ local settings: OmniWMSettings = {
                 type = "main",
             },
             name = "2",
+            padding = "Single",
         },
         {
             id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",
@@ -1316,24 +1322,6 @@ local settings: OmniWMSettings = {
                 type = "main",
             },
             name = "4",
-        },
-        {
-            id = "4081E96B-89DD-4225-9E95-6AE30585AACF",
-            layoutType = "default",
-            monitorAssignment = {
-                type = "secondary",
-            },
-            name = "5",
-            visibleContainers = {},
-            padding = "Wide 1",
-        },
-        {
-            id = "7093C3CB-9513-4AED-91F9-59F783800BB7",
-            layoutType = "default",
-            monitorAssignment = {
-                type = "secondary",
-            },
-            name = "6",
         },
     },
     centerFloatingWindow = {
