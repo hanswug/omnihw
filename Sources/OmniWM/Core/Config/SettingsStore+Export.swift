@@ -54,6 +54,7 @@ extension SettingsStore {
     private func exportAppearance(into export: inout SettingsExport) {
         export.tabRailAppIcons = tabRailAppIcons
         export.tabRailMode = tabRailMode
+        export.tabRailPosition = tabRailPosition
     }
 
     func applyServiceSettings(_ export: SettingsExport) {
@@ -73,6 +74,7 @@ extension SettingsStore {
 
         tabRailAppIcons = export.tabRailAppIcons
         tabRailMode = export.tabRailMode
+        tabRailPosition = export.tabRailPosition
         shellPermissions.apply(export.shellPermissions)
     }
 }

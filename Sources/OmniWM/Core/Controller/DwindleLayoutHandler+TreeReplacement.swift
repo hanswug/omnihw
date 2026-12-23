@@ -142,6 +142,7 @@ extension DwindleLayoutHandler {
         let ruleLimit = refresh.ruleMinimumLimit(for: frames, on: monitor)
         let probe = DwindleLayoutEngine()
         probe.tabRailWidth = engine.tabRailWidth
+        probe.tabRailEdge = engine.tabRailEdge
         for member in candidate.members {
             probe.updateWindowConstraints(
                 for: member.token,

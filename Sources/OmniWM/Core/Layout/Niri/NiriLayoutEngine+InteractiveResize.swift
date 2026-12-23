@@ -94,6 +94,7 @@ extension NiriLayoutEngine {
         }
         if let width = window.frame?.width, width > 0 {
             let tabOffset = projectedWindows(in: column, workspaceId: workspaceId).count > 1
+                && renderStyle.tabIndicatorEdge == .left
                 ? renderStyle.tabIndicatorWidth
                 : 0
             return width + tabOffset
@@ -116,7 +117,10 @@ extension NiriLayoutEngine {
             return height
         }
         if let height = window.frame?.height, height > 0 {
-            return height
+            let tabOffset = projectedWindows(in: column, workspaceId: workspaceId).count > 1
+                ? tabHeightInset(for: column)
+                : 0
+            return height + tabOffset
         }
         return projectedHeightBounds(for: column, workspaceId: workspaceId).min
     }
@@ -133,7 +137,7 @@ extension NiriLayoutEngine {
         let totalWeight = windows.reduce(CGFloat(0)) { $0 + $1.widthWeight }
         guard totalWeight > 0 else { return 0 }
 
-        let tabOffset = column.isTabbed && windows.count > 1 ? renderStyle.tabIndicatorWidth : 0
+        let tabOffset = windows.count > 1 ? tabContentInset(for: column) : 0
         let totalGaps = CGFloat(windows.count + 1) * gaps.horizontal
         let usableWidth = monitorFrame.width - tabOffset - totalGaps
 
@@ -309,7 +313,11 @@ extension NiriLayoutEngine {
                 maximum = min(maximum ?? constraints.maxSize.height, constraints.maxSize.height)
             }
         }
-        return (minimum, maximum.map { max($0, minimum) })
+        let contentInset = column.isTabbed && windows.count > 1 ? tabHeightInset(for: column) : 0
+        return (
+            minimum + contentInset,
+            maximum.map { max($0, minimum) + contentInset }
+        )
     }
 
     func clearInteractiveResize() {

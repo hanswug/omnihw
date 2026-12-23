@@ -46,7 +46,8 @@ extension SettingsExport {
             animationSpeed: 1,
             quakeTerminal: QuakeTerminal.defaults(),
             tabRailAppIcons: false,
-            tabRailMode: .reserved
+            tabRailMode: .reserved,
+            tabRailPosition: .left
         )
     }
 }

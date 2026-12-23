@@ -63,6 +63,7 @@ struct SettingsFileModel: Codable, Equatable {
     struct Appearance: Codable, Equatable {
         var tabRailAppIcons: Bool
         var tabRailMode: TabRailMode
+        var tabRailPosition: TabRailPosition
     }
 }
 
@@ -103,11 +104,13 @@ extension SettingsFileModel.Appearance {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         tabRailAppIcons = try container.decodeIfPresent(Bool.self, forKey: .tabRailAppIcons) ?? false
         tabRailMode = try container.decodeIfPresent(TabRailMode.self, forKey: .tabRailMode) ?? .reserved
+        tabRailPosition = try container.decodeIfPresent(TabRailPosition.self, forKey: .tabRailPosition) ?? .left
     }
 
     func apply(to export: inout SettingsExport) {
         export.tabRailAppIcons = tabRailAppIcons
         export.tabRailMode = tabRailMode
+        export.tabRailPosition = tabRailPosition
     }
 }
 
@@ -190,7 +193,8 @@ extension SettingsFileModel {
         scratchpads = export.scratchpads
         appearance = Appearance(
             tabRailAppIcons: export.tabRailAppIcons,
-            tabRailMode: export.tabRailMode
+            tabRailMode: export.tabRailMode,
+            tabRailPosition: export.tabRailPosition
         )
         hotkeys = export.hotkeyBindings
         workspaces = export.workspaceConfigurations

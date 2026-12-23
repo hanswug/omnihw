@@ -164,7 +164,7 @@ extension NiriLayoutEngine {
     ) -> CGFloat {
         let orientation = geometry.orientation
         let availableSpace = orientation == .horizontal ? geometry.workingFrame.width : geometry.workingFrame.height
-        let contentInset = orientation == .horizontal && windows.count > 1 ? tabContentInset(for: column) : 0
+        let contentInset = windows.count > 1 ? tabPrimaryInset(for: column, orientation: orientation) : 0
         let bounds = projectedPrimaryBounds(of: windows, orientation: orientation, contentInset: contentInset)
         let clamped = NiriContainer.packedPrimarySpan(
             max(span, bounds.min),
