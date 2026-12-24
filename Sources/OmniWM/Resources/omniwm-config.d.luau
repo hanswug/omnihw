@@ -115,6 +115,7 @@ export type OmniWMSettings = {
     dwindle: {
         defaultSplitRatio: number?,
         moveToRootStable: boolean?,
+        resizeStepPercent: number?,
         singleWindowFit: string?,
         smartSplit: boolean?,
         splitWidthMultiplier: number?,

@@ -39,6 +39,7 @@ enum SettingsFieldID: String, CaseIterable {
     case commandPaletteOpenExpanded = "commandPalette.openExpanded"
     case dwindleDefaultSplitRatio = "dwindle.defaultSplitRatio"
     case dwindleMoveToRootStable = "dwindle.moveToRootStable"
+    case dwindleResizeStepPercent = "dwindle.resizeStepPercent"
     case dwindleSingleWindowFit = "dwindle.singleWindowFit"
     case dwindleSmartSplit = "dwindle.smartSplit"
     case dwindleSplitWidthMultiplier = "dwindle.splitWidthMultiplier"

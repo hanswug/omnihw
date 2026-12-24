@@ -143,6 +143,7 @@ struct SettingsExport: Equatable {
         var singleWindowFit: SingleWindowFit
         var useGlobalGaps: Bool
         var moveToRootStable: Bool
+        var resizeStepPercent: Int?
     }
 
     struct Overview: Codable, Equatable {
