@@ -16,6 +16,11 @@ extension HotkeyCommand {
         case .toggleFloatingFocus: self = .toggleFloatingFocus
         case .workspaceLayout(.toggle): self = .workspace(.toggleLayout)
         case .workspaceLayout(.cyclePadding): self = .workspace(.cyclePadding)
+        case .workspaceLayout(.cycleNewWindowPlace): self = .workspace(.newWindows(.cyclePlace))
+        case let .workspaceLayout(.setNewWindowPlace(place)): self = .workspace(.newWindows(.setPlace(place)))
+        case .workspaceLayout(.cycleNewWindowJoin): self = .workspace(.newWindows(.cycleJoin))
+        case let .workspaceLayout(.setNewWindowJoin(join)): self = .workspace(.newWindows(.setJoin(join)))
+        case .workspaceLayout(.toggleJoinWhenVCFull): self = .workspace(.newWindows(.toggleJoinWhenFull))
         case let .fullscreen(command): self = .fullscreen(command)
         case let .presentation(command): self = .presentation(command)
         case let .inactiveDimming(command): self = .inactiveDimming(command)
@@ -189,8 +194,6 @@ extension HotkeyCommand {
             self = .sizing(.setWindowSecondarySpan(NiriSizeChange(ipc: change)))
         case let .setVisibleContainers(count):
             self = .sizing(.setVisibleContainers(count))
-        case .toggleTabWhenVCFull:
-            self = .sizing(.toggleTabWhenVCFull)
         }
     }
 

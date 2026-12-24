@@ -11,6 +11,8 @@ struct NiriInsertionTarget {
     let workspaceId: WorkspaceDescriptor.ID
     let selectedNodeId: NodeId?
     let focusedToken: WindowToken?
+    var anchor: WindowToken?
+    var join: NiriArrivalJoin?
 }
 
 extension NiriLayoutEngine {
@@ -55,13 +57,17 @@ extension NiriLayoutEngine {
             let placement = initialPlacements.removeValue(forKey: token)
             guard state.nodesByToken[token] == nil else { continue }
             var tabbed = false
+            var arrivalTarget = target
             if allowsInitialPlacement, let placement, placement.workspaceId == workspaceId,
                !isExcludedFromProjection(token, in: workspaceId)
             {
+                arrivalTarget.anchor = placement.anchor
                 let columnCount = state.nodesByToken.isEmpty ? 0 : state.root.children.count
                 switch placement.action.action(columnCount: columnCount) {
                 case .default: break
-                case let .ownColumn(isTabbed): tabbed = isTabbed
+                case let .ownColumn(isTabbed):
+                    tabbed = isTabbed
+                    arrivalTarget.join = nil
                 case .focusedTab:
                     if insertInitialTab(for: token, after: placement.anchor, in: workspaceId, state: state) {
                         _ = takeOpeningWindow(token)
@@ -71,7 +77,7 @@ extension NiriLayoutEngine {
             }
 
             let window = addSyncedWindow(
-                token, target: target, sizing: sizing(token), restore: unpositionedPlacements?[token]
+                token, target: arrivalTarget, sizing: sizing(token), restore: unpositionedPlacements?[token]
             )
             if tabbed, let column = window.parent as? NiriContainer {
                 column.displayMode = .tabbed

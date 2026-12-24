@@ -84,17 +84,6 @@ private struct GlobalNiriSettingsSection: View {
 
             SettingsCaption(PagesLockedText.visibleContainers)
 
-            Toggle(isOn: Bindable(settings.niri).tabWhenVCFull) {
-                Text(verbatim: "Tab When VC Full")
-            }
-            .id("Tab When VC Full")
-            .settingsField(.niriTabWhenVCFull)
-            .onChange(of: settings.niri.tabWhenVCFull) { controller.refreshStatusBar() }
-
-            SettingsCaption(
-                "Once a workspace has as many columns as its Visible Containers on its display, new windows open as tabs in the focused column instead of starting a new page."
-            )
-
             Toggle("Infinite Loop Navigation", isOn: Bindable(settings.niri).infiniteLoop)
                 .id("Infinite Loop Navigation")
                 .settingsField(.niriInfiniteLoop)

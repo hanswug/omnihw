@@ -56,6 +56,7 @@ final class NiriLayoutEngine {
     var chosenOpeningWindows: Set<WindowToken> = []
     var fullSpanViewportRestoreCount = 0
     var initialPlacements: [WindowToken: NiriInitialPlacement] = [:]
+    var arrivalNotes = NiriArrivalNotes()
     var liveColumnMove: LiveColumnMove?
     var liveStackDrop: LiveColumnMove.StackDrop?
 

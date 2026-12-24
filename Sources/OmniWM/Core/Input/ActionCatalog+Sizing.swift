@@ -162,14 +162,31 @@ extension ActionCatalog {
                 )
             )
         }
-        specs.append(
-            action(
-                id: "toggleTabWhenVCFull",
-                command: .sizing(.toggleTabWhenVCFull),
-                category: .layout,
-                binding: KeyBinding(keyCode: UInt32(kVK_ANSI_V), modifiers: UInt32(controlKey | optionKey)),
-                keywords: ["tab", "tabs", "visible containers", "full", "new windows", "placement"]
+        specs.append(contentsOf: [
+            newWindowAction(
+                id: "toggleJoinWhenVCFull", command: .toggleJoinWhenFull, key: kVK_ANSI_V,
+                keywords: ["tab", "tabs", "stack", "visible containers", "full"]
+            ),
+            newWindowAction(
+                id: "cycleNewWindowWhere", command: .cyclePlace, key: kVK_ANSI_Comma,
+                keywords: ["where", "first", "last", "left", "right", "focused"]
+            ),
+            newWindowAction(
+                id: "cycleNewWindowHow", command: .cycleJoin, key: kVK_ANSI_Period,
+                keywords: ["how", "column", "tab", "tabs", "stack", "join"]
             )
+        ])
+    }
+
+    private static func newWindowAction(
+        id: String, command: NewWindowAction, key: Int, keywords: [String]
+    ) -> ActionSpec {
+        action(
+            id: id,
+            command: .workspace(.newWindows(command)),
+            category: .layout,
+            binding: KeyBinding(keyCode: UInt32(key), modifiers: UInt32(controlKey | optionKey)),
+            keywords: keywords + ["new windows", "placement"]
         )
     }
 

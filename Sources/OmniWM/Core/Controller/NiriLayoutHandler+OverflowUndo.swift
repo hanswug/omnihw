@@ -59,6 +59,10 @@ extension NiriLayoutHandler {
             else { continue }
             switch overflowVerdict(for: token, reportedAt: reportedAt, in: workspaceId, engine: engine) {
             case let .keep(reason):
+                if unstackArrival(refusedBy: token, in: workspaceId, engine: engine) {
+                    undone.insert(workspaceId)
+                    continue
+                }
                 MouseTrace.record("overflow-kept win=\(token.windowId) \(reason)")
             case let .undo(columnId, joined, asked, shown, age):
                 guard stepLayoutHistory(.undo, in: workspaceId, keepingFocus: true) else {
@@ -137,7 +141,7 @@ extension NiriLayoutHandler {
         return .undo(columnId: column.id, joined: joined.first, asked: asked, shown: stacking(shownFrame), age: age)
     }
 
-    private func stackingExtent(in workspaceId: WorkspaceDescriptor.ID) -> ((CGRect) -> CGFloat)? {
+    func stackingExtent(in workspaceId: WorkspaceDescriptor.ID) -> ((CGRect) -> CGFloat)? {
         guard let controller, let monitor = controller.workspaceManager.monitor(for: workspaceId) else { return nil }
         return controller.settings.monitors.effectiveOrientation(for: monitor) == .horizontal ? \.height : \.width
     }

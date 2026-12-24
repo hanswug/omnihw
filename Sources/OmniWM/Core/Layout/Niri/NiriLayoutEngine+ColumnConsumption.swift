@@ -79,21 +79,21 @@ extension NiriLayoutEngine {
         in workspaceId: WorkspaceDescriptor.ID,
         geometry: NiriSizingGeometry
     ) -> Bool {
-        let workingFrame = geometry.workingFrame
-        let gaps = geometry.gaps
-        let orientation = geometry.orientation
         guard !column.isTabbed else { return true }
-        let axisSpace = orientation == .horizontal ? workingFrame.height : workingFrame.width
-        func axisMinimum(_ constraints: WindowSizeConstraints) -> CGFloat {
-            let minSize = constraints.normalized().minSize
-            return orientation == .horizontal ? minSize.height : minSize.width
-        }
         let remaining = projectedWindows(in: column, workspaceId: workspaceId).filter { $0 !== removedWindow }
-        let minSum = remaining.reduce(axisMinimum(addingConstraints ?? window.constraints)) {
-            $0 + axisMinimum($1.constraints)
+        return stackHasRoom(
+            for: remaining.map(\.constraints) + [addingConstraints ?? window.constraints], geometry: geometry
+        )
+    }
+
+    func stackHasRoom(for constraints: [WindowSizeConstraints], geometry: NiriSizingGeometry) -> Bool {
+        let isHorizontal = geometry.orientation == .horizontal
+        let axisSpace = isHorizontal ? geometry.workingFrame.height : geometry.workingFrame.width
+        let minSum = constraints.reduce(CGFloat(0)) { sum, constraint in
+            let minSize = constraint.normalized().minSize
+            return sum + (isHorizontal ? minSize.height : minSize.width)
         }
-        let gapSum = gaps * CGFloat(remaining.count + 2)
-        return minSum + gapSum <= axisSpace + 0.5
+        return minSum + geometry.gaps * CGFloat(constraints.count + 1) <= axisSpace + 0.5
     }
 
     @discardableResult

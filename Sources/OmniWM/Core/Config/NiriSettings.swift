@@ -83,14 +83,6 @@ final class NiriSettings {
         didSet { onChange?() }
     }
 
-    var tabWhenVCFull = NiriSettings.defaults.tabWhenVCFull ?? false {
-        didSet { onChange?() }
-    }
-
-    var tabWhenVCFullUntracked: Bool {
-        _tabWhenVCFull
-    }
-
     var showSharedEdgePreviewsUntracked: Bool {
         _showSharedEdgePreviews
     }
@@ -193,8 +185,7 @@ final class NiriSettings {
             keepSizesOnDisplayMove: keepSizesOnDisplayMove,
             keepSizesOnSettingsChange: keepSizesOnSettingsChange,
             keepStripEndsOnScreen: keepStripEndsOnScreen,
-            showSharedEdgePreviews: showSharedEdgePreviews,
-            tabWhenVCFull: tabWhenVCFull
+            showSharedEdgePreviews: showSharedEdgePreviews
         )
     }
 
@@ -229,7 +220,6 @@ final class NiriSettings {
         keepSizesOnSettingsChange = niri.keepSizesOnSettingsChange ?? baseline.keepSizesOnSettingsChange ?? false
         showSharedEdgePreviews = niri.showSharedEdgePreviews ?? baseline.showSharedEdgePreviews ?? false
         keepStripEndsOnScreen = niri.keepStripEndsOnScreen ?? baseline.keepStripEndsOnScreen ?? false
-        tabWhenVCFull = niri.tabWhenVCFull ?? baseline.tabWhenVCFull ?? false
     }
 
     func settings(for monitor: Monitor) -> MonitorNiriSettings? {

@@ -63,6 +63,20 @@ struct IPCCommandArgumentSource {
         return value
     }
 
+    func newWindowPlace() throws(IPCCommandRequestConstructionError) -> IPCNewWindowPlace {
+        guard values.count == 1, case let .newWindowPlace(value) = values[0] else {
+            throw .invalidArgumentType
+        }
+        return value
+    }
+
+    func newWindowJoin() throws(IPCCommandRequestConstructionError) -> IPCNewWindowJoin {
+        guard values.count == 1, case let .newWindowJoin(value) = values[0] else {
+            throw .invalidArgumentType
+        }
+        return value
+    }
+
     func dimmingStrength() throws(IPCCommandRequestConstructionError) -> Double {
         guard values.count == 1, case let .dimmingStrength(value) = values[0],
               IPCInactiveDimmingStrength.range.contains(value)

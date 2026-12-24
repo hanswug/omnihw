@@ -94,6 +94,7 @@ struct WorkspaceConfiguration: Codable, Identifiable, Equatable {
     var layoutType: LayoutType
     var padding: String?
     var visibleContainers: [WorkspaceVisibleContainerCount]?
+    var newWindows: [WorkspaceNewWindows]?
 
     var effectiveDisplayName: String {
         displayName.flatMap { $0.isEmpty ? nil : $0 } ?? name
@@ -106,7 +107,8 @@ struct WorkspaceConfiguration: Codable, Identifiable, Equatable {
         monitorAssignment: MonitorAssignment = .main,
         layoutType: LayoutType = .defaultLayout,
         padding: String? = nil,
-        visibleContainers: [WorkspaceVisibleContainerCount]? = nil
+        visibleContainers: [WorkspaceVisibleContainerCount]? = nil,
+        newWindows: [WorkspaceNewWindows]? = nil
     ) {
         self.id = id
         self.name = name
@@ -115,6 +117,7 @@ struct WorkspaceConfiguration: Codable, Identifiable, Equatable {
         self.layoutType = layoutType
         self.padding = padding
         self.visibleContainers = visibleContainers
+        self.newWindows = newWindows
     }
 
     func with(layoutType: LayoutType) -> WorkspaceConfiguration {
@@ -132,6 +135,12 @@ struct WorkspaceConfiguration: Codable, Identifiable, Equatable {
     func with(visibleContainers: [WorkspaceVisibleContainerCount]?) -> WorkspaceConfiguration {
         var copy = self
         copy.visibleContainers = visibleContainers?.isEmpty == true ? nil : visibleContainers
+        return copy
+    }
+
+    func with(newWindows: [WorkspaceNewWindows]?) -> WorkspaceConfiguration {
+        var copy = self
+        copy.newWindows = newWindows?.isEmpty == true ? nil : newWindows
         return copy
     }
 

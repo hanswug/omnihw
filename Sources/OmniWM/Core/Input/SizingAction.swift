@@ -23,7 +23,6 @@ enum SizingAction: Equatable, Hashable {
     case setWindowSecondarySpan(NiriSizeChange)
     case balanceSizes
     case setVisibleContainers(Int)
-    case toggleTabWhenVCFull
     case undo
     case redo
 }
@@ -39,7 +38,6 @@ extension SizingAction {
         case .cycleWindowSecondarySpanBackward: "Cycle Window Secondary Span Backward"
         case .balanceSizes: "Balance Sizes"
         case let .setVisibleContainers(count): Self.visibleContainersTitle(count)
-        case .toggleTabWhenVCFull: "Toggle Tab When VC Full"
         case .undo: "Undo"
         case .redo: "Redo"
         case .toggleContainerFullPrimarySpan,
@@ -82,7 +80,6 @@ extension SizingAction {
              .cycleWindowSecondarySpanBackward,
              .balanceSizes,
              .setVisibleContainers,
-             .toggleTabWhenVCFull,
              .undo,
              .redo:
             actionDisplayName()
@@ -111,7 +108,6 @@ extension SizingAction {
              .setWindowSecondarySpan,
              .balanceSizes,
              .setVisibleContainers,
-             .toggleTabWhenVCFull,
              .undo,
              .redo:
             spanTitle()
@@ -154,8 +150,6 @@ extension SizingAction {
             .dwindle(.balanceSizes)
         case .setVisibleContainers:
             .sizing(.setVisibleContainers)
-        case .toggleTabWhenVCFull:
-            .sizing(.toggleTabWhenVCFull)
         }
     }
 
@@ -165,7 +159,6 @@ extension SizingAction {
              .cycleSizeBackward,
              .balanceSizes,
              .setVisibleContainers,
-             .toggleTabWhenVCFull,
              .undo,
              .redo:
             .shared

@@ -12,7 +12,10 @@ extension NiriLayoutHandler {
         preferredFocusToken: WindowToken?
     ) {
         let hudArrivals = controller?.hudArrivals(among: pass.windowTokens, in: pass.wsId, engine: pass.engine)
-        defer { controller?.showArrivalHUD(hudArrivals, in: pass.wsId, engine: pass.engine) }
+        defer {
+            noteArrivals(pass: pass)
+            controller?.showArrivalHUD(hudArrivals, in: pass.wsId, engine: pass.engine)
+        }
         if !pass.engine.hasInitialPlacement(in: pass.wsId) {
             let containerSizingStates = containerSizingStatesForMissingWindows(pass: pass)
             _ = pass.engine.syncWindows(
@@ -21,7 +24,8 @@ extension NiriLayoutHandler {
                 selectedNodeId: selectedNodeId,
                 focusedToken: preferredFocusToken,
                 containerSizingStates: containerSizingStates,
-                unpositionedPlacements: unpositionedPlacements(pass: pass)
+                unpositionedPlacements: unpositionedPlacements(pass: pass),
+                join: arrivalJoin(pass)
             )
         } else {
             syncWindowsWithInitialPlacement(
@@ -63,26 +67,39 @@ extension NiriLayoutHandler {
         _ pass: NiriLayoutPass, selectedNodeId: NodeId?, preferredFocusToken: WindowToken?
     ) {
         guard let controller else { return }
+        pass.engine.syncWindowsWithInitialPlacement(
+            pass.windowTokens,
+            target: NiriInsertionTarget(
+                workspaceId: pass.wsId,
+                selectedNodeId: selectedNodeId,
+                focusedToken: preferredFocusToken,
+                join: arrivalJoin(pass)
+            ),
+            unpositionedPlacements: unpositionedPlacements(pass: pass),
+            allowsInitialPlacement: allowsArrivalJoin(pass, controller: controller)
+        ) { token in
+            sizingStateForMissingWindow(token, pass: pass, controller: controller)
+        }
+    }
+
+    private func allowsArrivalJoin(_ pass: NiriLayoutPass, controller: WMController) -> Bool {
         let engine = pass.engine
         let workspace = pass.wsId
-        let allowsInitialPlacement = engine.interactiveMove?.workspaceId != workspace
+        return engine.interactiveMove?.workspaceId != workspace
             && engine.interactiveResize?.workspaceId != workspace
             && !engine.isLiveColumnMoveActive(in: workspace)
             && !engine.isLiveStackDropPending(in: workspace)
             && !controller.workspaceManager.animationDriver.hasGesture(in: workspace)
             && controller.layoutRefreshController.workspaceSwipe.flights[pass.monitor.id] == nil
             && controller.workspaceManager.spaceTopology.isDisplayShowingFullscreenSpace(on: pass.monitor) != true
-        engine.syncWindowsWithInitialPlacement(
-            pass.windowTokens,
-            target: NiriInsertionTarget(
-                workspaceId: workspace,
-                selectedNodeId: selectedNodeId,
-                focusedToken: preferredFocusToken
-            ),
-            unpositionedPlacements: unpositionedPlacements(pass: pass),
-            allowsInitialPlacement: allowsInitialPlacement
-        ) { token in
-            sizingStateForMissingWindow(token, pass: pass, controller: controller)
+    }
+
+    private func arrivalJoin(_ pass: NiriLayoutPass) -> NiriArrivalJoin? {
+        guard let controller, pass.engine.newWindowRule(in: pass.wsId).effectiveJoin != .newColumn,
+              allowsArrivalJoin(pass, controller: controller)
+        else { return nil }
+        return NiriArrivalJoin(context: pass.interactionContext) { token in
+            pass.windows.first { $0.token == token }?.constraints
         }
     }
 

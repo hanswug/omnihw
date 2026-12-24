@@ -39,6 +39,8 @@ extension IPCAutomationManifest {
         case .sizeChange: .sizeChange
         case .dimmingStrength: .dimmingStrength
         case .focusFeedbackMode: .focusFeedbackMode
+        case .newWindowPlace: .newWindowPlace
+        case .newWindowJoin: .newWindowJoin
         case .workspaceNumber:
             switch command {
             case .workspace(.switchSlot),
@@ -112,7 +114,6 @@ extension IPCAutomationManifest {
         .sizing(.setWindowPrimarySpan): "Set or adjust the focused Niri window primary span.",
         .sizing(.setWindowSecondarySpan): "Set or adjust the focused Niri window secondary span.",
         .sizing(.setVisibleContainers): "Set how many Niri columns fit on screen for the workspace in view, on its display.",
-        .sizing(.toggleTabWhenVCFull): "Toggle Tab When VC Full: once a workspace has as many columns as its Visible Containers, new windows open as tabs in the focused column.",
         .swapWorkspaceWithMonitor: "Swap the active workspace with the active workspace on an adjacent monitor.",
         .dwindle(.balanceSizes): "Balance layout sizes in the active workspace.",
         .dwindle(.moveToRoot): "Move the selected Dwindle window to the root split.",
@@ -142,6 +143,11 @@ extension IPCAutomationManifest {
         .workspaceLayout(.toggle): "Toggle the current workspace between Niri and Dwindle.",
         .workspaceLayout(.set): "Set the current workspace layout explicitly.",
         .workspaceLayout(.cyclePadding): "Cycle the current workspace through the padding presets on its display.",
+        .workspaceLayout(.cycleNewWindowPlace): "Cycle where new windows open in the current workspace, on its display.",
+        .workspaceLayout(.setNewWindowPlace): "Set where new windows open in the current workspace, on its display.",
+        .workspaceLayout(.cycleNewWindowJoin): "Cycle how new windows open in the current workspace, on its display: own column, tabbed or stacked.",
+        .workspaceLayout(.setNewWindowJoin): "Set how new windows open in the current workspace, on its display: own column, tabbed or stacked.",
+        .workspaceLayout(.toggleJoinWhenVCFull): "Toggle Join When VC Full for the current workspace, on its display: new windows get their own column until it has as many columns as its Visible Containers, then join one.",
         .inactiveDimming(.cycleFocusFeedback): "Cycle focus feedback through border, dim and off, and save it.",
         .inactiveDimming(.setFocusFeedback): "Set focus feedback to border, dim or off, and save it.",
         .inactiveDimming(.setDarkModeStrength): "Set the Dim Inactive Windows strength used in Dark mode, from 0 to 1, and save it.",

@@ -103,6 +103,7 @@ final class WorkspaceSettings {
         guard left.count == right.count else { return true }
         return left.indices.contains {
             left[$0].padding != right[$0].padding || left[$0].visibleContainers != right[$0].visibleContainers
+                || left[$0].newWindows != right[$0].newWindows
         }
     }
 

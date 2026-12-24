@@ -95,6 +95,7 @@ enum WorkspaceVisibleContainers {
 struct WorkspaceVisibleContainersIndex {
     var revision: UInt64 = .max
     var entries: [String: [WorkspaceVisibleContainerCount]] = [:]
+    var newWindows: [String: [WorkspaceNewWindows]] = [:]
 }
 
 extension ResolvedNiriSettings {

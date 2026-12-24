@@ -146,7 +146,7 @@ struct ShellBarData: Equatable, Sendable {
     var badges = "off"
     var layout: ActiveLayoutKind?
     var padding: String?
-    var tabWhenVCFull = false
+    var newWindows: NewWindowRule?
     var style = ShellBarStyle()
     var barEnabled = true
     var workspaces: [ShellBarWorkspace] = []
@@ -210,7 +210,8 @@ struct ShellBarData: Equatable, Sendable {
     }
 
     private var optionalKeyCount: Int {
-        (layout == nil ? 0 : 1) + (padding == nil ? 0 : 1) + (tabWhenVCFull ? 1 : 0) + (workspacesRoom == nil ? 0 : 1)
+        (layout == nil ? 0 : 1) + (padding == nil ? 0 : 1) + (newWindows == nil ? 0 : 1)
+            + (workspacesRoom == nil ? 0 : 1)
     }
 
     private func writeOptionalKeys(to writer: inout ShellValueWriter) {
@@ -222,9 +223,15 @@ struct ShellBarData: Equatable, Sendable {
             writer.key("padding")
             writer.string(padding)
         }
-        if tabWhenVCFull {
-            writer.key("tabWhenVCFull")
-            writer.bool(true)
+        if let newWindows {
+            writer.key("newWindows")
+            writer.map(3)
+            writer.key("where")
+            writer.string(newWindows.place.rawValue)
+            writer.key("how")
+            writer.string(newWindows.effectiveJoin.rawValue)
+            writer.key("joinWhenFull")
+            writer.bool(newWindows.joinsWhenFull)
         }
         if let workspacesRoom {
             writer.key("workspacesRoom")

@@ -93,6 +93,8 @@ extension CommandHandler {
             return setWorkspaceLayout(layout, on: source.originatingMonitor)
         case .cyclePadding:
             return cycleWorkspacePadding(on: source.originatingMonitor)
+        case let .newWindows(action):
+            return performNewWindowAction(action, on: source.originatingMonitor)
         }
         return .executed
     }
@@ -154,7 +156,8 @@ extension CommandHandler {
              .swapWithMonitor,
              .backAndForth,
              .toggleLayout,
-             .cyclePadding:
+             .cyclePadding,
+             .newWindows:
             false
         }
     }
@@ -237,7 +240,7 @@ extension CommandHandler {
         return .executed
     }
 
-    func perform(_ action: SizingAction, controller: WMController) -> ExternalCommandResult {
+    func perform(_ action: SizingAction, source: Source, controller: WMController) -> ExternalCommandResult {
         switch action {
         case .cycleSizeForward:
             layoutHandler(as: LayoutSizable.self)?.cycleSize(forward: true)
@@ -278,9 +281,7 @@ extension CommandHandler {
         case .balanceSizes:
             layoutHandler(as: LayoutSizable.self)?.balanceSizes()
         case let .setVisibleContainers(count):
-            return setWorkspaceVisibleContainers(count)
-        case .toggleTabWhenVCFull:
-            return controller.toggleTabWhenVCFull()
+            return setWorkspaceVisibleContainers(count, on: source.originatingMonitor)
         case .undo:
             stepLayoutHistory(undo: true, controller: controller)
         case .redo:

@@ -61,7 +61,6 @@ set-container-primary-span
 set-window-primary-span
 set-window-secondary-span
 set-visible-containers
-toggle-tab-when-vc-full
 swap-workspace-with-monitor
 balance-sizes
 move-to-root
@@ -80,6 +79,11 @@ rescue-offscreen-windows
 toggle-workspace-layout
 set-workspace-layout
 cycle-workspace-padding
+cycle-new-window-where
+set-new-window-where
+cycle-new-window-how
+set-new-window-how
+toggle-join-when-vc-full
 cycle-focus-feedback
 set-focus-feedback
 set-inactive-dimming-dark-mode-strength

@@ -55,6 +55,22 @@ extension IPCCommandArgumentValue {
         case .dimmingStrength,
              .focusFeedbackMode:
             self.init(inactiveDimmingToken: token, kind: kind)
+        case .newWindowPlace,
+             .newWindowJoin:
+            self.init(newWindowToken: token, kind: kind)
+        }
+    }
+
+    private init?(newWindowToken token: String, kind: IPCCommandArgumentKind) {
+        switch kind {
+        case .newWindowPlace:
+            guard let place = IPCNewWindowPlace(rawValue: token) else { return nil }
+            self = .newWindowPlace(place)
+        case .newWindowJoin:
+            guard let join = IPCNewWindowJoin(rawValue: token) else { return nil }
+            self = .newWindowJoin(join)
+        default:
+            return nil
         }
     }
 

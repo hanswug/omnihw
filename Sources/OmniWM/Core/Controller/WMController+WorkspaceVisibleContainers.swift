@@ -43,9 +43,39 @@ extension WMController {
         let revision = settings.layoutConfigurationRevision
         guard workspaceVisibleContainersIndex.revision != revision else { return }
         var entries: [String: [WorkspaceVisibleContainerCount]] = [:]
+        var newWindows: [String: [WorkspaceNewWindows]] = [:]
         for workspace in settings.workspaces.configurationsUntracked {
             if let own = workspace.visibleContainers { entries[workspace.name] = own }
+            if let own = workspace.newWindows { newWindows[workspace.name] = own }
         }
-        workspaceVisibleContainersIndex = WorkspaceVisibleContainersIndex(revision: revision, entries: entries)
+        workspaceVisibleContainersIndex = WorkspaceVisibleContainersIndex(
+            revision: revision,
+            entries: entries,
+            newWindows: newWindows
+        )
+    }
+
+    func applyNewWindowRules() {
+        guard niriEngine != nil else { return }
+        niriLayoutHandler.refreshResolvedMonitorSettings()
+        surfaceReconciler.noteBordersAndBarsChanged()
+    }
+
+    var hasNewWindowRules: Bool {
+        refreshVisibleContainersIndex()
+        return !workspaceVisibleContainersIndex.newWindows.isEmpty
+    }
+
+    func newWindowRule(forWorkspaceNamed name: String, on monitor: Monitor) -> NewWindowRule {
+        refreshVisibleContainersIndex()
+        return WorkspaceNewWindows.rule(in: workspaceVisibleContainersIndex.newWindows[name], on: monitor) ?? .standard
+    }
+
+    func newWindowRule(shownOn monitor: Monitor) -> NewWindowRule? {
+        guard let workspaceId = workspaceManager.visibleWorkspaceId(on: monitor.id),
+              workspaceManager.activeLayoutKind(for: workspaceId) == .niri,
+              let name = workspaceManager.descriptor(for: workspaceId)?.name
+        else { return nil }
+        return newWindowRule(forWorkspaceNamed: name, on: monitor)
     }
 }

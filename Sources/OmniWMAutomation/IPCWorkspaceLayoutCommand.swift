@@ -5,12 +5,22 @@ public enum IPCWorkspaceLayoutCommandName: String, CaseIterable, Hashable, Senda
     case toggle = "toggle-workspace-layout"
     case set = "set-workspace-layout"
     case cyclePadding = "cycle-workspace-padding"
+    case cycleNewWindowPlace = "cycle-new-window-where"
+    case setNewWindowPlace = "set-new-window-where"
+    case cycleNewWindowJoin = "cycle-new-window-how"
+    case setNewWindowJoin = "set-new-window-how"
+    case toggleJoinWhenVCFull = "toggle-join-when-vc-full"
 }
 
 public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
     case toggle
     case set(layout: IPCWorkspaceLayout)
     case cyclePadding
+    case cycleNewWindowPlace
+    case setNewWindowPlace(IPCNewWindowPlace)
+    case cycleNewWindowJoin
+    case setNewWindowJoin(IPCNewWindowJoin)
+    case toggleJoinWhenVCFull
 
     public var name: IPCWorkspaceLayoutCommandName {
         switch self {
@@ -20,6 +30,16 @@ public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
             .set
         case .cyclePadding:
             .cyclePadding
+        case .cycleNewWindowPlace:
+            .cycleNewWindowPlace
+        case .setNewWindowPlace:
+            .setNewWindowPlace
+        case .cycleNewWindowJoin:
+            .cycleNewWindowJoin
+        case .setNewWindowJoin:
+            .setNewWindowJoin
+        case .toggleJoinWhenVCFull:
+            .toggleJoinWhenVCFull
         }
     }
 
@@ -33,6 +53,16 @@ public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
             self = try .set(layout: arguments.layout())
         case .cyclePadding:
             self = try arguments.requireNoArguments(.cyclePadding)
+        case .cycleNewWindowPlace:
+            self = try arguments.requireNoArguments(.cycleNewWindowPlace)
+        case .setNewWindowPlace:
+            self = try .setNewWindowPlace(arguments.newWindowPlace())
+        case .cycleNewWindowJoin:
+            self = try arguments.requireNoArguments(.cycleNewWindowJoin)
+        case .setNewWindowJoin:
+            self = try .setNewWindowJoin(arguments.newWindowJoin())
+        case .toggleJoinWhenVCFull:
+            self = try arguments.requireNoArguments(.toggleJoinWhenVCFull)
         }
     }
 }

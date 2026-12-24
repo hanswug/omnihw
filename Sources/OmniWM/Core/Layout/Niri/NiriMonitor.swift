@@ -28,6 +28,8 @@ final class NiriMonitor {
 
     var workspaceVisibleContainerCounts: [WorkspaceDescriptor.ID: Int] = [:]
 
+    var newWindowRules: [WorkspaceDescriptor.ID: NewWindowRule] = [:]
+
     var workspaceCount: Int {
         workspaceRoots.count
     }

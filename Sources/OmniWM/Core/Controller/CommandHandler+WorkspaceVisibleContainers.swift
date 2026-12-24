@@ -17,7 +17,7 @@ extension CommandHandler {
         guard entries.flatMap({ MonitorSettingsStore.get(for: monitor, in: $0) })?.count != count else {
             return .noChange
         }
-        guard controller.settings.permitsWorkspaceVisibleContainersEdit(for: configs[index].id)
+        guard controller.settings.permitsWorkspaceEdit(for: configs[index].id, leaf: "visibleContainers")
         else { return .workspaceStateConflict }
         configs[index] = configs[index].with(
             visibleContainers: WorkspaceVisibleContainers.setting(count, on: monitor, in: entries)

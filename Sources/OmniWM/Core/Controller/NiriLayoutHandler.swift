@@ -52,6 +52,7 @@ enum StructuralMutationOutcome: Equatable {
     var layoutStepClock: @MainActor () -> TimeInterval = { CACurrentMediaTime() }
     var overflowReports: [WindowToken: TimeInterval] = [:]
     var isOverflowCheckScheduled = false
+    var newestArrivalStack: ArrivalStack?
     var pendingColumnMessage: PendingColumnMessage?
     var preservedOverviewViewports: Set<WorkspaceDescriptor.ID> = []
 

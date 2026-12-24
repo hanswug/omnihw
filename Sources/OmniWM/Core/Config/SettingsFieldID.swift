@@ -128,7 +128,6 @@ enum SettingsFieldID: String, CaseIterable {
     case niriShowSharedEdgePreviews = "niri.showSharedEdgePreviews"
     case niriShrinkToFit = "niri.shrinkToFit"
     case niriSingleWindowFit = "niri.singleWindowFit"
-    case niriTabWhenVCFull = "niri.tabWhenVCFull"
     case niriVisibleContainerCount = "niri.visibleContainerCount"
     case overviewBackdrop = "overview.backdrop"
     case overviewEnabled = "overview.enabled"

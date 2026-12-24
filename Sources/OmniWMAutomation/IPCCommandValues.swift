@@ -72,6 +72,8 @@ public enum IPCCommandArgumentValue: Equatable, Sendable {
     case sizeChange(IPCSizeChange)
     case dimmingStrength(Double)
     case focusFeedbackMode(IPCFocusFeedbackMode)
+    case newWindowPlace(IPCNewWindowPlace)
+    case newWindowJoin(IPCNewWindowJoin)
 }
 
 public enum IPCCommandRequestConstructionError: Error, Equatable, Sendable {
@@ -94,6 +96,8 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
     case sizeChange = "size-change"
     case dimmingStrength = "dimming-strength"
     case focusFeedbackMode = "focus-feedback-mode"
+    case newWindowPlace = "new-window-where"
+    case newWindowJoin = "new-window-how"
 
     public var literalValues: [String]? {
         switch self {
@@ -105,6 +109,8 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
         case .scratchpadIndex: IPCScratchpadSlots.range.map(String.init)
         case .visibleContainerCount: IPCVisibleContainerCounts.range.map(String.init)
         case .focusFeedbackMode: IPCFocusFeedbackMode.allCases.map(\.rawValue)
+        case .newWindowPlace: IPCNewWindowPlace.allCases.map(\.rawValue)
+        case .newWindowJoin: IPCNewWindowJoin.allCases.map(\.rawValue)
         case .appID,
              .workspaceNumber,
              .columnIndex,

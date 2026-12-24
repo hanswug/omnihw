@@ -15,6 +15,10 @@ extension NiriLayoutHandler {
             }
         }
         engine.updateWorkspaceVisibleContainerCounts(counts, for: monitor.id)
+        for workspace in controller.workspaceManager.workspaces {
+            let rule = controller.newWindowRule(forWorkspaceNamed: workspace.name, on: monitor)
+            engine.setNewWindowRule(rule, for: workspace.id, on: monitor.id)
+        }
     }
 
     func syncWorkspaceVisibleContainerCount(
@@ -25,5 +29,7 @@ extension NiriLayoutHandler {
         guard let controller else { return }
         let count = controller.ownVisibleContainerCount(forWorkspaceNamed: workspace.name, on: monitor)
         engine.setWorkspaceVisibleContainerCount(count, for: workspace.id, on: monitor.id)
+        let rule = controller.newWindowRule(forWorkspaceNamed: workspace.name, on: monitor)
+        engine.setNewWindowRule(rule, for: workspace.id, on: monitor.id)
     }
 }

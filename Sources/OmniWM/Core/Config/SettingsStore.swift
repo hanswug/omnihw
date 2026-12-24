@@ -288,8 +288,8 @@ final class SettingsStore {
         persistence.permitsWorkspaceEdit(for: id, leaf: "padding")
     }
 
-    func permitsWorkspaceVisibleContainersEdit(for id: UUID) -> Bool {
-        persistence.permitsWorkspaceEdit(for: id, leaf: "visibleContainers")
+    func permitsWorkspaceEdit(for id: UUID, leaf: String) -> Bool {
+        persistence.permitsWorkspaceEdit(for: id, leaf: leaf)
     }
 
     func recordFailedIPCStart() {

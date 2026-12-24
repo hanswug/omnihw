@@ -44,6 +44,10 @@ extension KeyedDecodingContainer where Key == IPCCommandCodingKeys {
             )]
         case .focusFeedbackMode:
             return try [.focusFeedbackMode(decode(IPCFocusFeedbackModeArguments.self, forKey: .arguments).mode)]
+        case .newWindowPlace:
+            return try [.newWindowPlace(decode(IPCNewWindowPlaceArguments.self, forKey: .arguments).place)]
+        case .newWindowJoin:
+            return try [.newWindowJoin(decode(IPCNewWindowJoinArguments.self, forKey: .arguments).join)]
         case .dimmingStrength:
             return try [.dimmingStrength(decode(IPCDimmingStrengthArguments.self, forKey: .arguments).strength)]
         }
@@ -101,6 +105,14 @@ struct IPCCommandArgumentWriter {
 
     mutating func encode(focusFeedbackMode value: IPCFocusFeedbackMode) throws {
         try container.encode(IPCFocusFeedbackModeArguments(mode: value), forKey: .arguments)
+    }
+
+    mutating func encode(newWindowPlace value: IPCNewWindowPlace) throws {
+        try container.encode(IPCNewWindowPlaceArguments(place: value), forKey: .arguments)
+    }
+
+    mutating func encode(newWindowJoin value: IPCNewWindowJoin) throws {
+        try container.encode(IPCNewWindowJoinArguments(join: value), forKey: .arguments)
     }
 
     mutating func encode(strength value: Double) throws {
@@ -200,6 +212,14 @@ private struct IPCVisibleContainerCountArguments: Codable, Equatable, Sendable {
 
 private struct IPCFocusFeedbackModeArguments: Codable, Equatable, Sendable {
     let mode: IPCFocusFeedbackMode
+}
+
+private struct IPCNewWindowPlaceArguments: Codable, Equatable, Sendable {
+    let place: IPCNewWindowPlace
+}
+
+private struct IPCNewWindowJoinArguments: Codable, Equatable, Sendable {
+    let join: IPCNewWindowJoin
 }
 
 private struct IPCDimmingStrengthArguments: Codable, Equatable, Sendable {

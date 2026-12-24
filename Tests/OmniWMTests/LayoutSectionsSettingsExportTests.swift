@@ -38,8 +38,7 @@ final class LayoutSectionsSettingsExportTests: XCTestCase {
             "keepSizesOnDisplayMove": .boolean(false),
             "keepSizesOnSettingsChange": .boolean(false),
             "keepStripEndsOnScreen": .boolean(false),
-            "showSharedEdgePreviews": .boolean(false),
-            "tabWhenVCFull": .boolean(false)
+            "showSharedEdgePreviews": .boolean(false)
         ]))
         XCTAssertEqual(tree["dwindle"], .record([
             "smartSplit": .boolean(false),

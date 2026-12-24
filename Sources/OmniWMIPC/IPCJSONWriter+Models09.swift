@@ -217,8 +217,7 @@ extension IPCJSONWriter {
              .cycleWindowSecondarySpanBackward,
              .toggleContainerFullPrimarySpan,
              .expandContainerToAvailablePrimarySpan,
-             .resetWindowSecondarySpan,
-             .toggleTabWhenVCFull:
+             .resetWindowSecondarySpan:
             break
         }
     }

@@ -33,11 +33,12 @@ def scrub(text: str) -> str:
     text, gaps = empty_block(text, "monitorGapOverrides")
     text, presets = empty_block(text, "displays")
     text, counts = empty_block(text, "visibleContainers")
+    text, rules = empty_block(text, "newWindows")
     for key in ("monitorBarOverrides", "monitorDwindleOverrides", "monitorNiriOverrides", "monitorOrientationOverrides"):
         text, _ = empty_block(text, key)
     if "monitorDisplayUUID" in text:
         sys.exit("snapshot_config: a display reference is left; scrub it by hand")
-    print(f"scrubbed: gap overrides {gaps}, preset display lists {presets}, workspace count lists {counts}")
+    print(f"scrubbed: gap overrides {gaps}, preset display lists {presets}, workspace count lists {counts}, new window lists {rules}")
     return text
 
 

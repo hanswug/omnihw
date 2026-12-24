@@ -88,6 +88,8 @@ extension NiriLayoutHandler {
             pass.engine.updateTabbedColumnVisibility(column: column)
         }
 
+        let joinsActiveColumn = state.activeColumnIndex == columnIndex
+        let previousColumnIndex = state.activeColumnIndex
         state.activeColumnIndex = columnIndex
         state.activatePrevColumnOnRemoval = nil
         state.fullscreenViewportRestore = nil
@@ -97,6 +99,10 @@ extension NiriLayoutHandler {
         } else {
             state.jumpOffset(to: state.viewOffset)
         }
+        guard !joinsActiveColumn else { return }
+        pass.engine.ensureSelectionVisible(
+            node: node, context: pass.interactionContext, state: &state, fromContainerIndex: previousColumnIndex
+        )
     }
 
     private func restoreViewOrigin(_ viewOrigin: CGFloat, pass: NiriLayoutPass, state: inout ViewportState) {

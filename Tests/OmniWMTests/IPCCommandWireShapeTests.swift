@@ -56,6 +56,10 @@ final class IPCCommandWireShapeTests: XCTestCase {
             .sizeChange(.setProportion(0.5))
         case .focusFeedbackMode:
             .focusFeedbackMode(.dim)
+        case .newWindowPlace:
+            .newWindowPlace(.focused)
+        case .newWindowJoin:
+            .newWindowJoin(.stacked)
         case .dimmingStrength:
             .dimmingStrength(IPCInactiveDimmingStrength.range.upperBound)
         }
@@ -125,7 +129,6 @@ final class IPCCommandWireShapeTests: XCTestCase {
         #"{"arguments":{"change":{"kind":"set-proportion","value":0.5}},"name":"set-window-primary-span"}"#,
         #"{"arguments":{"change":{"kind":"set-proportion","value":0.5}},"name":"set-window-secondary-span"}"#,
         #"{"arguments":{"visibleContainerCount":2},"name":"set-visible-containers"}"#,
-        #"{"name":"toggle-tab-when-vc-full"}"#,
         #"{"arguments":{"direction":"left"},"name":"swap-workspace-with-monitor"}"#,
         #"{"name":"balance-sizes"}"#,
         #"{"name":"move-to-root"}"#,
@@ -144,6 +147,11 @@ final class IPCCommandWireShapeTests: XCTestCase {
         #"{"name":"toggle-workspace-layout"}"#,
         #"{"arguments":{"layout":"niri"},"name":"set-workspace-layout"}"#,
         #"{"name":"cycle-workspace-padding"}"#,
+        #"{"name":"cycle-new-window-where"}"#,
+        #"{"arguments":{"place":"focused"},"name":"set-new-window-where"}"#,
+        #"{"name":"cycle-new-window-how"}"#,
+        #"{"arguments":{"join":"stacked"},"name":"set-new-window-how"}"#,
+        #"{"name":"toggle-join-when-vc-full"}"#,
         #"{"name":"cycle-focus-feedback"}"#,
         #"{"arguments":{"mode":"dim"},"name":"set-focus-feedback"}"#,
         #"{"arguments":{"strength":1},"name":"set-inactive-dimming-dark-mode-strength"}"#,

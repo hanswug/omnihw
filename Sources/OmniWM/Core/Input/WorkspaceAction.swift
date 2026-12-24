@@ -23,6 +23,7 @@ enum WorkspaceAction: Equatable, Hashable {
     case toggleLayout
     case setLayout(LayoutType)
     case cyclePadding
+    case newWindows(NewWindowAction)
 }
 
 extension WorkspaceAction {
@@ -45,6 +46,7 @@ extension WorkspaceAction {
         case let .setLayout(layout): Self.layoutTitle(layout)
         case .toggleLayout: Self.layoutTitle(nil)
         case .cyclePadding: "Cycle Workspace Padding"
+        case let .newWindows(action): action.displayName
         }
     }
 
@@ -129,6 +131,8 @@ extension WorkspaceAction {
             .workspaceLayout(.toggle)
         case .cyclePadding:
             .workspaceLayout(.cyclePadding)
+        case let .newWindows(action):
+            .workspaceLayout(action.ipcName)
         }
     }
 

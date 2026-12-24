@@ -134,7 +134,9 @@ enum HotkeyBindingRegistry {
         return staticBindings + workspaceNumberBindings
     }
 
-    static let idsGivenTheirDefaultWhenMissing: Set<String> = ["undo", "redo", "toggleTabWhenVCFull"]
+    static let idsGivenTheirDefaultWhenMissing: Set<String> = [
+        "undo", "redo", "toggleJoinWhenVCFull", "cycleNewWindowWhere", "cycleNewWindowHow"
+    ]
 
     private static func triggerForMissingEntry(_ binding: HotkeyBinding, taken: [HotkeyTrigger]) -> HotkeyTrigger {
         if binding.command.isPresentationLocal { return binding.binding }
@@ -156,7 +158,11 @@ enum HotkeyBindingRegistry {
     }
 
     static func canonicalizeSavedID(_ id: String) -> String {
-        id == "centerColumn" ? "alignColumn.center" : id
+        switch id {
+        case "centerColumn": "alignColumn.center"
+        case "toggleTabWhenVCFull": "toggleJoinWhenVCFull"
+        default: id
+        }
     }
 
     static func canonicalizeTrigger(_ trigger: HotkeyTrigger) -> HotkeyTrigger {

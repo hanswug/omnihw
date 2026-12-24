@@ -52,7 +52,7 @@ extension ShellWidgetHost {
                 monitorId: target.monitor.id.displayIdentifier,
                 layout: bar?.layout,
                 padding: bar?.padding,
-                tabWhenVCFull: bar?.tabWhenVCFull == true,
+                newWindows: bar?.newWindows,
                 style: bar?.style ?? ShellBarStyle(),
                 barEnabled: bar != nil,
                 workspaces: bar?.workspaces ?? [],

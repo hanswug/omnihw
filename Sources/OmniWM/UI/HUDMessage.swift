@@ -8,7 +8,10 @@ enum HUDMessage: Equatable {
     case columnMode(isTabbed: Bool, columnId: NodeId)
     case overflowUndone(columnId: NodeId, window: WindowToken?)
     case focusFeedback(IPCFocusFeedbackMode)
-    case tabWhenVCFull(Bool)
+    case newWindowPlace(IPCNewWindowPlace)
+    case newWindowJoin(IPCNewWindowJoin)
+    case joinWhenVCFull(IPCNewWindowJoin?)
+    case arrivalWithoutRoom
     case fullscreen(Bool)
     case fullContainer(Bool)
     case visibleContainers(Int)
@@ -19,19 +22,23 @@ enum HUDMessage: Equatable {
     case floating(Bool)
     case refusedMinimum(app: String, width: Int)
     case newTab(app: String)
+    case newInStack(app: String)
     case newPage(app: String, page: Int)
 
     var symbol: String {
         switch self {
         case let .columnMode(isTabbed, _): isTabbed ? "rectangle.topthird.inset.filled" : "rectangle.split.2x1"
-        case .overflowUndone: "arrow.uturn.backward.circle"
+        case .overflowUndone,
+             .arrivalWithoutRoom: "arrow.uturn.backward.circle"
         case let .focusFeedback(mode):
             switch mode {
             case .border: "square"
             case .dim: "sun.min"
             case .off: "square.dashed"
             }
-        case let .tabWhenVCFull(isOn): isOn ? "rectangle.stack.fill" : "rectangle.stack"
+        case let .newWindowPlace(place): place.symbol
+        case let .newWindowJoin(join): join.symbol
+        case let .joinWhenVCFull(join): join == nil ? "rectangle.stack" : "rectangle.stack.fill"
         case let .fullscreen(isOn): isOn ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left"
         case let .fullContainer(isOn): isOn ? "arrow.left.and.right" : "arrow.right.and.line.vertical.and.arrow.left"
         case .visibleContainers: "inset.filled.leftthird.middlethird.rightthird.rectangle"
@@ -42,6 +49,7 @@ enum HUDMessage: Equatable {
         case let .floating(isFloating): isFloating ? "macwindow.on.rectangle" : "rectangle.split.2x1"
         case .refusedMinimum: "arrow.right.and.line.vertical.and.arrow.left"
         case .newTab: "plus.rectangle.on.rectangle"
+        case .newInStack: IPCNewWindowJoin.stacked.symbol
         case .newPage: "rectangle.badge.plus"
         }
     }
@@ -49,9 +57,12 @@ enum HUDMessage: Equatable {
     var text: String {
         switch self {
         case let .columnMode(isTabbed, _): isTabbed ? "Tabbed on" : "Tabbed off"
-        case .overflowUndone: "Not enough room"
+        case .overflowUndone,
+             .arrivalWithoutRoom: "Not enough room"
         case let .focusFeedback(mode): "Focus feedback: \(mode.displayName)"
-        case let .tabWhenVCFull(isOn): isOn ? "Tab When VC Full on" : "Tab When VC Full off"
+        case let .newWindowPlace(place): "New windows: \(place.displayName)"
+        case let .newWindowJoin(join): "New windows: \(join.displayName)"
+        case let .joinWhenVCFull(join): join.map { "When VC full: \($0.displayName)" } ?? "When VC full: off"
         case let .fullscreen(isOn): isOn ? "Fullscreen on" : "Fullscreen off"
         case let .fullContainer(isOn): isOn ? "Full container on" : "Full container off"
         case let .visibleContainers(count): "VC \(count)"
@@ -63,6 +74,7 @@ enum HUDMessage: Equatable {
         case let .floating(isFloating): isFloating ? "Floating" : "Tiled"
         case let .refusedMinimum(app, width): "\(app): minimum \(width)"
         case let .newTab(app): "\(app): new tab"
+        case let .newInStack(app): "\(app): stacked"
         case let .newPage(app, page): "\(app) → page \(page)"
         }
     }

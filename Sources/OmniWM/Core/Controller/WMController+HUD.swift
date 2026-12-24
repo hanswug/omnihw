@@ -56,7 +56,7 @@ extension WMController {
         else { return }
         let app = hudAppName(for: window.token)
         if let column = window.parent as? NiriContainer, column.children.count > 1 {
-            showHUD(.newTab(app: app), in: workspaceId)
+            showHUD(column.isTabbed ? .newTab(app: app) : .newInStack(app: app), in: workspaceId)
         } else if let geometry = hudSizingGeometry(in: workspaceId),
                   let page = engine.pagePosition(ofColumnHolding: window.token, geometry: geometry, in: workspaceId),
                   page.count > 1, page.number != arrivals.pageBefore?.number

@@ -34,7 +34,7 @@ extension WMController {
         else { return nil }
         guard !initialPlacementPolicies.isEmpty,
               let index = matchingInitialPlacement(for: metadata, resolvedMonitorId: &resolvedMonitorId)
-        else { return tabWhenVCFullPlacement(for: token, metadata: metadata, context: context) }
+        else { return newWindowPlacement(for: token, metadata: metadata, context: context) }
         let policy = initialPlacementPolicies.decision(at: index)
         let manager = workspaceManager
         let originalWorkspace = metadata.workspaceId
@@ -63,7 +63,7 @@ extension WMController {
             let anchor = context.tabAnchor(for: token, in: workspaceId)
             niri = NiriInitialPlacement(workspaceId: workspaceId, action: action, anchor: anchor)
         } else {
-            niri = tabWhenVCFullNiriPlacement(for: token, in: workspaceId, context: context)
+            niri = newWindowAnchor(for: token, in: workspaceId, context: context)
         }
         guard workspaceId != originalWorkspace || niri != nil else { return nil }
         guard !manager.hasPreparedAdmissionRestore(for: token, metadata: metadata) else { return nil }

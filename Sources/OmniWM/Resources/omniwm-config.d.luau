@@ -327,7 +327,6 @@ export type OmniWMSettings = {
         showSharedEdgePreviews: boolean?,
         shrinkToFit: boolean?,
         singleWindowFit: string?,
-        tabWhenVCFull: boolean?,
         visibleContainerCount: number?,
     }?,
     overview: {
@@ -526,6 +525,15 @@ export type OmniWMSettings = {
             type: "specificDisplay",
         },
         name: string,
+        newWindows: { {
+            how: "new-column" | "tabbed" | "stacked",
+            id: string,
+            joinWhenFull: boolean,
+            monitorDisplayId: number?,
+            monitorDisplayUUID: string?,
+            monitorName: string,
+            where: "first" | "last" | "left" | "right" | "focused",
+        } }?,
         padding: string?,
         visibleContainers: { {
             count: number,
@@ -772,6 +780,8 @@ export type ConfigCommands = {
     read consumeOrExpelWindowRight: () -> ConfigAction,
     read consumeWindowIntoColumn: () -> ConfigAction,
     read cycleFocusFeedback: () -> ConfigAction,
+    read cycleNewWindowHow: () -> ConfigAction,
+    read cycleNewWindowWhere: () -> ConfigAction,
     read cycleSize: ((word2: "backward") -> ConfigAction)
         & ((word2: "forward") -> ConfigAction),
     read cycleWindowPrimarySpan: ((word2: "backward") -> ConfigAction)
@@ -839,6 +849,8 @@ export type ConfigCommands = {
     read setFocusFeedback: (focus_feedback_mode: "border" | "dim" | "off") -> ConfigAction,
     read setInactiveDimming: ((word2: "dark-mode-strength", dimming_strength: number) -> ConfigAction)
         & ((word2: "light-mode-strength", dimming_strength: number) -> ConfigAction),
+    read setNewWindowHow: (new_window_how: "new-column" | "tabbed" | "stacked") -> ConfigAction,
+    read setNewWindowWhere: (new_window_where: "first" | "last" | "left" | "right" | "focused") -> ConfigAction,
     read setVisibleContainers: (visible_container_count: "0" | "1" | "2" | "3" | "4" | "5") -> ConfigAction,
     read setWindowPrimarySpan: (size_change: string) -> ConfigAction,
     read setWindowSecondarySpan: (size_change: string) -> ConfigAction,
@@ -857,13 +869,13 @@ export type ConfigCommands = {
     read toggleFloatingFocus: () -> ConfigAction,
     read toggleFocusedWindowFloating: () -> ConfigAction,
     read toggleFullscreen: () -> ConfigAction,
+    read toggleJoinWhenVcFull: () -> ConfigAction,
     read toggleNativeFullscreen: () -> ConfigAction,
     read toggleOverview: () -> ConfigAction,
     read toggleQuakeTerminal: () -> ConfigAction,
     read toggleShortcutPause: () -> ConfigAction,
     read toggleSplit: () -> ConfigAction,
     read toggleSystemStats: () -> ConfigAction,
-    read toggleTabWhenVcFull: () -> ConfigAction,
     read toggleWindowMode: () -> ConfigAction,
     read toggleWorkspaceBar: () -> ConfigAction,
     read toggleWorkspaceLayout: () -> ConfigAction,

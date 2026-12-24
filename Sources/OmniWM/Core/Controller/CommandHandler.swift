@@ -117,7 +117,7 @@ final class CommandHandler {
         case let .monitorFocus(action): return handler.perform(action, source: source, controller: controller)
         case let .fullscreen(action): return handler.perform(action, controller: controller)
         case let .moveColumn(direction): handler.moveContainer(direction: direction)
-        case let .sizing(action): return handler.perform(action, controller: controller)
+        case let .sizing(action): return handler.perform(action, source: source, controller: controller)
         case let .dwindle(action): return handler.perform(action, controller: controller)
         case .paletteShortcut,
              .overviewShortcut: return .notFound

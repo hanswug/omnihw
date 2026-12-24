@@ -228,7 +228,8 @@ extension NiriLayoutEngine {
         selectedNodeId: NodeId?,
         focusedToken: WindowToken? = nil,
         containerSizingStates: [WindowToken: NiriContainerSizingState]? = nil,
-        unpositionedPlacements: [WindowToken: PersistedNiriPlacement]? = nil
+        unpositionedPlacements: [WindowToken: PersistedNiriPlacement]? = nil,
+        join: NiriArrivalJoin? = nil
     ) -> Set<WindowToken> {
         assertSanctionedMutation()
         let state = ensureState(for: workspaceId)
@@ -237,7 +238,8 @@ extension NiriLayoutEngine {
         let target = NiriInsertionTarget(
             workspaceId: workspaceId,
             selectedNodeId: selectedNodeId,
-            focusedToken: focusedToken
+            focusedToken: focusedToken,
+            join: join
         )
         for token in tokens where state.nodesByToken[token] == nil {
             _ = addSyncedWindow(
@@ -265,20 +267,11 @@ extension NiriLayoutEngine {
         sizing: NiriContainerSizingState?,
         restore: PersistedNiriPlacement?
     ) -> NiriWindow {
-        let window = addWindow(
-            token: token,
-            to: target.workspaceId,
-            afterSelection: target.selectedNodeId,
-            focusedToken: target.focusedToken,
-            containerSizingState: sizing,
-            placement: .append
-        )
-        if let restore {
+        let window = placeArrival(token, target: target, sizing: sizing)
+        if let restore, let column = window.parent as? NiriContainer, column.children.count == 1 {
             applyPersistedWindowState(restore.window, to: window)
-            if let column = window.parent as? NiriContainer {
-                column.displayMode = restore.column.displayMode
-                updateTabbedColumnVisibility(column: column)
-            }
+            column.displayMode = restore.column.displayMode
+            updateTabbedColumnVisibility(column: column)
         }
         return window
     }

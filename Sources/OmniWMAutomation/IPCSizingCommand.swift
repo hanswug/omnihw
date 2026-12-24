@@ -15,7 +15,6 @@ public enum IPCSizingCommandName: String, CaseIterable, Hashable, Sendable {
     case setWindowPrimarySpan = "set-window-primary-span"
     case setWindowSecondarySpan = "set-window-secondary-span"
     case setVisibleContainers = "set-visible-containers"
-    case toggleTabWhenVCFull = "toggle-tab-when-vc-full"
 }
 
 public enum IPCSizingCommand: Equatable, Sendable {
@@ -32,7 +31,6 @@ public enum IPCSizingCommand: Equatable, Sendable {
     case setWindowPrimarySpan(change: IPCSizeChange)
     case setWindowSecondarySpan(change: IPCSizeChange)
     case setVisibleContainers(count: Int)
-    case toggleTabWhenVCFull
 
     public var name: IPCSizingCommandName {
         switch self {
@@ -62,8 +60,6 @@ public enum IPCSizingCommand: Equatable, Sendable {
             .setWindowSecondarySpan
         case .setVisibleContainers:
             .setVisibleContainers
-        case .toggleTabWhenVCFull:
-            .toggleTabWhenVCFull
         }
     }
 
@@ -101,8 +97,6 @@ public enum IPCSizingCommand: Equatable, Sendable {
                 throw IPCCommandRequestConstructionError.invalidArgumentType
             }
             self = .setVisibleContainers(count: count)
-        case .toggleTabWhenVCFull:
-            self = try arguments.requireNoArguments(.toggleTabWhenVCFull)
         }
     }
 }

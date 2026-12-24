@@ -15,7 +15,7 @@ final class HUDControllerTests: XCTestCase {
         let hud = HUDController(ownedWindowRegistry: registry, sleep: { _ in })
         defer { hud.destroy() }
 
-        hud.show(.tabWhenVCFull(true), on: display, motion: .disabled, source: source())
+        hud.show(.joinWhenVCFull(.tabbed), on: display, motion: .disabled, source: source())
 
         let panel = try XCTUnwrap(registry.visibleWindows(kind: .hud).first as? NSPanel)
         XCTAssertEqual(panel.frame.size, HUDController.size)
@@ -88,12 +88,12 @@ final class HUDControllerTests: XCTestCase {
         defer { controller.hud.destroy() }
 
         controller.settings.hud = false
-        controller.showHUD(.tabWhenVCFull(true), in: workspace)
+        controller.showHUD(.joinWhenVCFull(.tabbed), in: workspace)
         XCTAssertNil(controller.hud.message)
 
         controller.settings.hud = true
-        controller.showHUD(.tabWhenVCFull(true), in: workspace)
-        XCTAssertEqual(controller.hud.message, .tabWhenVCFull(true))
+        controller.showHUD(.joinWhenVCFull(.tabbed), in: workspace)
+        XCTAssertEqual(controller.hud.message, .joinWhenVCFull(.tabbed))
         XCTAssertEqual(controller.hud.source, .init(workspaceId: workspace, monitorId: monitor.id))
         let panel = try XCTUnwrap(controller.ownedWindowRegistry.visibleWindows(kind: .hud).first as? NSPanel)
         XCTAssertEqual(panel.frame, HUDController.panelFrame(on: monitor.frame))

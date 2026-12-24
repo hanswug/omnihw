@@ -59,7 +59,8 @@ final class IPCCommandBoundaryTests: XCTestCase {
             ("open-command-palette-mode", "mode"),
             ("resize", "axis"), ("resize-focused", "operation"), ("set-container-primary-span", "change"),
             ("app-open", "appId"), ("app-new-window", "appId"),
-            ("set-focus-feedback", "mode"), ("set-inactive-dimming-dark-mode-strength", "strength"),
+            ("set-focus-feedback", "mode"), ("set-new-window-where", "place"),
+            ("set-new-window-how", "join"), ("set-inactive-dimming-dark-mode-strength", "strength"),
             ("set-inactive-dimming-light-mode-strength", "strength")
         ]
         for payload in payloads {
@@ -176,6 +177,10 @@ final class IPCCommandBoundaryTests: XCTestCase {
             .sizeChange(.setFixed(100))
         case .focusFeedbackMode:
             .focusFeedbackMode(.off)
+        case .newWindowPlace:
+            .newWindowPlace(.first)
+        case .newWindowJoin:
+            .newWindowJoin(.tabbed)
         case .dimmingStrength:
             .dimmingStrength(IPCInactiveDimmingStrength.range.lowerBound)
         }

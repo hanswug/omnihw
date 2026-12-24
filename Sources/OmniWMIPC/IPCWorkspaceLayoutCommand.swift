@@ -8,8 +8,15 @@ extension IPCWorkspaceLayoutCommand {
         switch self {
         case let .set(layout):
             try writer.encode(layout: layout)
+        case let .setNewWindowPlace(place):
+            try writer.encode(newWindowPlace: place)
+        case let .setNewWindowJoin(join):
+            try writer.encode(newWindowJoin: join)
         case .toggle,
-             .cyclePadding:
+             .cyclePadding,
+             .cycleNewWindowPlace,
+             .cycleNewWindowJoin,
+             .toggleJoinWhenVCFull:
             break
         }
     }

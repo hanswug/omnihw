@@ -14,12 +14,45 @@ extension IPCJSONWriter {
         end(125)
     }
 
+    mutating func value(_ value: borrowing IPCNewWindowPlace) throws {
+        try self.value(value.rawValue)
+    }
+
+    mutating func argument(_ name: StaticString, _ value: borrowing IPCNewWindowPlace, _ first: inout Bool) throws {
+        self.key("arguments", &first)
+        begin(123)
+        var argumentFirst = true
+        self.key(name, &argumentFirst)
+        try self.value(value)
+        end(125)
+    }
+
+    mutating func value(_ value: borrowing IPCNewWindowJoin) throws {
+        try self.value(value.rawValue)
+    }
+
+    mutating func argument(_ name: StaticString, _ value: borrowing IPCNewWindowJoin, _ first: inout Bool) throws {
+        self.key("arguments", &first)
+        begin(123)
+        var argumentFirst = true
+        self.key(name, &argumentFirst)
+        try self.value(value)
+        end(125)
+    }
+
     mutating func arguments(_ value: borrowing IPCWorkspaceLayoutCommand, _ first: inout Bool) throws {
         switch value {
         case let .set(layout):
             try argument("layout", layout, &first)
+        case let .setNewWindowPlace(place):
+            try argument("place", place, &first)
+        case let .setNewWindowJoin(join):
+            try argument("join", join, &first)
         case .toggle,
-             .cyclePadding:
+             .cyclePadding,
+             .cycleNewWindowPlace,
+             .cycleNewWindowJoin,
+             .toggleJoinWhenVCFull:
             break
         }
     }
@@ -228,32 +261,5 @@ extension IPCJSONWriter {
             try self.value(fieldValue)
         }
         end(125)
-    }
-
-    mutating func fields0(_ value: borrowing IPCRuleDefinition, _ first: inout Bool) throws {
-        if let fieldValue = value.appNameSubstring {
-            self.key("appNameSubstring", &first)
-            try self.value(fieldValue)
-        }
-        if let fieldValue = value.assignToWorkspace {
-            self.key("assignToWorkspace", &first)
-            try self.value(fieldValue)
-        }
-        if let fieldValue = value.assignToWorkspaceForAllWindows {
-            self.key("assignToWorkspaceForAllWindows", &first)
-            try self.value(fieldValue)
-        }
-        if let fieldValue = value.axRole {
-            self.key("axRole", &first)
-            try self.value(fieldValue)
-        }
-        if let fieldValue = value.axSubrole {
-            self.key("axSubrole", &first)
-            try self.value(fieldValue)
-        }
-        if let fieldValue = value.borderPlacement {
-            self.key("borderPlacement", &first)
-            try self.value(fieldValue)
-        }
     }
 }

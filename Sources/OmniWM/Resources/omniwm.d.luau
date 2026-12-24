@@ -269,7 +269,11 @@ export type Bar = {
     badges: "off" | "dot" | "text",
     layout: ("niri" | "dwindle")?,
     padding: string?,
-    tabWhenVCFull: boolean?,
+    newWindows: {
+        where: "first" | "last" | "left" | "right" | "focused",
+        how: "new-column" | "tabbed" | "stacked",
+        joinWhenFull: boolean,
+    }?,
     workspacesRoom: number?,
     style: BarStyle?,
     workspaces: { BarWorkspace },

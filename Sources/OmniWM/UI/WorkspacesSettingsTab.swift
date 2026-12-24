@@ -459,6 +459,10 @@ struct WorkspaceEditSheet: View {
                     displayDefaults: visibleContainerDefaults,
                     row: row
                 )
+
+                WorkspaceNewWindowsEditor(
+                    entries: $configuration.newWindows, connectedMonitors: connectedMonitors, row: row
+                )
             }
 
             HStack {

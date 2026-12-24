@@ -67,6 +67,10 @@ extension IPCCommandArgumentKind {
             "<0-1>"
         case .focusFeedbackMode:
             "<border|dim|off>"
+        case .newWindowPlace:
+            "<first|last|left|right|focused>"
+        case .newWindowJoin:
+            "<new-column|tabbed|stacked>"
         }
     }
 }
@@ -161,6 +165,16 @@ public struct IPCCommandArgumentDescriptor: Codable, Equatable, Sendable {
     static let focusFeedbackMode = Self(
         kind: .focusFeedbackMode,
         summary: "How focus shows: border, dim or off."
+    )
+
+    static let newWindowPlace = Self(
+        kind: .newWindowPlace,
+        summary: "Where new windows open: first, last, left or right of the focused column, or in the focused column."
+    )
+
+    static let newWindowJoin = Self(
+        kind: .newWindowJoin,
+        summary: "How new windows open: own column, tabbed or stacked."
     )
 
     public init(kind: IPCCommandArgumentKind, summary: String) {
