@@ -633,6 +633,53 @@ final class WorkspaceBarActionsTests: XCTestCase {
         XCTAssertEqual(Set(restoredApp.windows.map(\.id)), Set(appWindowIds))
     }
 
+    func testABarWidgetChangesTheWorkspaceOnItsOwnDisplay() async throws {
+        let fixture = try makeFixture(followsFocus: false)
+        let controller = fixture.controller
+        let bars = controller.workspaceBarManager
+        let settings = controller.settings
+        defer {
+            bars.cleanup()
+            controller.layoutRefreshController.resetState()
+        }
+        bars.setup(controller: controller, settings: settings)
+        settings.gaps.paddingPresets = [WorkspacePaddingPreset(name: "Both", displays: [
+            fixture.mainMonitor, fixture.sideMonitor
+        ].map {
+            WorkspacePaddingDisplayValues(monitorName: $0.name, monitorDisplayId: $0.displayId, left: 10)
+        })]
+        let manager = controller.workspaceManager
+        let shown = try XCTUnwrap(manager.activeWorkspace(on: fixture.sideMonitor.id))
+        let focused = try XCTUnwrap(controller.activeWorkspace())
+        XCTAssertEqual(manager.monitorId(for: focused.id), fixture.mainMonitor.id)
+        func row(_ workspace: WorkspaceDescriptor) throws -> WorkspaceConfiguration {
+            try XCTUnwrap(settings.workspaces.configurations.first { $0.name == workspace.name })
+        }
+        let before = try row(focused)
+        let count = controller.visibleContainerCount(shownOn: fixture.sideMonitor) + 1
+
+        for command in [
+            "set-visible-containers \(count)", "set-workspace-padding 1", "cycle-new-window-where",
+            "toggle-join-when-vc-full"
+        ] {
+            bars.performShellRequest(
+                try XCTUnwrap(ShellRequest(command), command), origin: .init(monitor: fixture.sideMonitor.id)
+            )
+            await WindowAdmissionTestSupport.drainLayoutRefreshes(controller)
+            XCTAssertEqual(try row(focused), before, command)
+        }
+
+        let changed = try row(shown)
+        let rule = WorkspaceNewWindows.rule(in: changed.newWindows, on: fixture.sideMonitor)
+        XCTAssertEqual(
+            WorkspaceVisibleContainers.ownCount(in: changed.visibleContainers, on: fixture.sideMonitor),
+            count
+        )
+        XCTAssertEqual(changed.padding, "Both")
+        XCTAssertEqual(rule?.place, NewWindowRule.standard.place.next)
+        XCTAssertEqual(rule?.joinsWhenFull, true)
+    }
+
     func testVisibleContainersReachEachBarOnlyWhileAWidgetReadsThem() async throws {
         let fixture = try makeFixture(followsFocus: false)
         let controller = fixture.controller

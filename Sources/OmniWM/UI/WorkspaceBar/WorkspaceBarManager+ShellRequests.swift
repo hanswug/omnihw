@@ -71,7 +71,7 @@ extension WorkspaceBarManager {
             }
             return
         case let .command(command):
-            let monitor = useOriginMonitor ? origin.monitor : nil
+            let monitor = useOriginMonitor || command.command.changesWorkspaceSettings ? origin.monitor : nil
             route = { $0.handle(command, originatingMonitor: monitor) }
         case let .window(window): route = { $0.handle(window) }
         }
@@ -264,5 +264,15 @@ extension WorkspaceBarManager {
             key: key,
             scale: screenProvider(instance.monitor.displayId)?.backingScaleFactor ?? 2
         )
+    }
+}
+
+extension IPCCommand {
+    fileprivate var changesWorkspaceSettings: Bool {
+        switch self {
+        case .workspaceLayout,
+             .sizing(.setVisibleContainers): true
+        default: false
+        }
     }
 }
