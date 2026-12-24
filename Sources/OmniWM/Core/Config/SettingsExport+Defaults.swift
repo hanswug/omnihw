@@ -132,8 +132,7 @@ extension SettingsExport.Dwindle {
             splitWidthMultiplier: 1.0,
             singleWindowFit: .fullScreen,
             useGlobalGaps: true,
-            moveToRootStable: true,
-            resizeStepPercent: BuiltInSettingsDefaults.dwindleResizeStepPercent
+            moveToRootStable: true
         )
     }
 }
