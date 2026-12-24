@@ -12,3 +12,4 @@ Display settings match a display by its UUID, which differs from Mac to Mac, so 
   - Wide 1: top 720, the rest 8
   - Wide 2: top 840, the rest 8
 - **Visible Containers per workspace** are per display too, so they're left out as well. Set them again with Control+Option+1…4 on each workspace (mine: 4 on workspace 1 on the Ark).
+- **Where and how new windows open** is per workspace and display as well. Set it with Control+Option+, and Control+Option+. or from the bar, and Join When VC Full with Control+Option+V.

@@ -46,6 +46,8 @@ return {
             },
             trailing = {
                 "padding",
+                "new-window-where",
+                "new-window-how",
                 "visible-containers",
             },
         },

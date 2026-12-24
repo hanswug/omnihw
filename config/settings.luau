@@ -990,7 +990,7 @@ local settings: OmniWMSettings = {
             id = "closeFocusedWindow",
         },
         {
-            binding = "Control+Option+Comma",
+            binding = "Hyper+Comma",
             id = "openSettings",
         },
         {
@@ -1087,7 +1087,6 @@ local settings: OmniWMSettings = {
         singleWindowFit = "fill",
         visibleContainerCount = 2,
         defaultContainerPrimarySpan = "auto",
-        tabWhenVCFull = false,
     },
     overview = {
         backdrop = {
@@ -1296,6 +1295,7 @@ local settings: OmniWMSettings = {
             },
             name = "1",
             visibleContainers = {},
+            newWindows = {},
             padding = "Wide 1",
         },
         {
