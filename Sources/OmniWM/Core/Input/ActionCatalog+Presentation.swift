@@ -62,7 +62,7 @@ extension ActionCatalog {
     private static var cycleWorkspacePaddingActionSpec: ActionSpec {
         action(
             id: "cycleWorkspacePadding",
-            command: .workspace(.cyclePadding),
+            command: .workspace(.padding(.cycle)),
             category: .layout,
             binding: .unassigned,
             keywords: ["padding", "preset", "margins", "area"]

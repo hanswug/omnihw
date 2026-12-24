@@ -42,7 +42,8 @@ final class IPCCommandWireShapeTests: XCTestCase {
              .columnIndex,
              .windowIndex,
              .scratchpadIndex,
-             .visibleContainerCount:
+             .visibleContainerCount,
+             .paddingPosition:
             .integer(2)
         case .layout:
             .layout(.niri)
@@ -147,6 +148,7 @@ final class IPCCommandWireShapeTests: XCTestCase {
         #"{"name":"toggle-workspace-layout"}"#,
         #"{"arguments":{"layout":"niri"},"name":"set-workspace-layout"}"#,
         #"{"name":"cycle-workspace-padding"}"#,
+        #"{"arguments":{"paddingPosition":2},"name":"set-workspace-padding"}"#,
         #"{"name":"cycle-new-window-where"}"#,
         #"{"arguments":{"place":"focused"},"name":"set-new-window-where"}"#,
         #"{"name":"cycle-new-window-how"}"#,

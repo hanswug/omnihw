@@ -45,6 +45,7 @@ def scrub(text: str) -> str:
 def shell_files() -> list[str]:
     shell = SOURCE / "shell"
     files = [path for path in (shell / "widgets").rglob("*") if path.is_file() and path.name != ".DS_Store"]
+    files += (shell / "lib").glob("*.luau")
     files += [path for path in (shell / "themes").glob("*.luau") if path.name != "wallpaper.luau"]
     return sorted(str(path.relative_to(SOURCE)) for path in files)
 

@@ -855,6 +855,7 @@ export type ConfigCommands = {
     read setWindowPrimarySpan: (size_change: string) -> ConfigAction,
     read setWindowSecondarySpan: (size_change: string) -> ConfigAction,
     read setWorkspaceLayout: (layout: "default" | "niri" | "dwindle") -> ConfigAction,
+    read setWorkspacePadding: (padding_position: "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9") -> ConfigAction,
     read sizeAndCenterFloatingWindow: () -> ConfigAction,
     read swapSplit: () -> ConfigAction,
     read swapWorkspaceWithMonitor: (direction: "left" | "right" | "up" | "down") -> ConfigAction,

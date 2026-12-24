@@ -26,6 +26,10 @@ extension WMController {
         return areaSource(for: workspaceId, on: monitor)
     }
 
+    func paddingNames(on monitor: Monitor) -> [String] {
+        settings.gaps.paddingPresets.filter { $0.values(for: monitor) != nil }.map(\.name)
+    }
+
     func paddingName(for workspaceId: WorkspaceDescriptor.ID, on monitor: Monitor) -> String? {
         guard let preset = paddingPreset(for: workspaceId), preset.values(for: monitor) != nil else { return nil }
         return preset.name

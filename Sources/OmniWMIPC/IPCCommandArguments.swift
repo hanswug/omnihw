@@ -11,6 +11,7 @@ enum IPCCommandIntegerField {
     case scratchpadIndex
     case windowIndex
     case visibleContainerCount
+    case paddingPosition
 }
 
 enum IPCCommandCodingKeys: String, CodingKey {
@@ -42,6 +43,8 @@ extension KeyedDecodingContainer where Key == IPCCommandCodingKeys {
                 decode(IPCVisibleContainerCountArguments.self, forKey: .arguments)
                     .visibleContainerCount
             )]
+        case .paddingPosition:
+            return try [.integer(decode(IPCPaddingPositionArguments.self, forKey: .arguments).paddingPosition)]
         case .focusFeedbackMode:
             return try [.focusFeedbackMode(decode(IPCFocusFeedbackModeArguments.self, forKey: .arguments).mode)]
         case .newWindowPlace:
@@ -137,6 +140,8 @@ struct IPCCommandArgumentWriter {
             try container.encode(IPCWindowIndexArguments(windowIndex: value), forKey: .arguments)
         case .visibleContainerCount:
             try container.encode(IPCVisibleContainerCountArguments(visibleContainerCount: value), forKey: .arguments)
+        case .paddingPosition:
+            try container.encode(IPCPaddingPositionArguments(paddingPosition: value), forKey: .arguments)
         }
     }
 
@@ -208,6 +213,10 @@ private struct IPCSizeChangeArguments: Codable, Equatable, Sendable {
 
 private struct IPCVisibleContainerCountArguments: Codable, Equatable, Sendable {
     let visibleContainerCount: Int
+}
+
+private struct IPCPaddingPositionArguments: Codable, Equatable, Sendable {
+    let paddingPosition: Int
 }
 
 private struct IPCFocusFeedbackModeArguments: Codable, Equatable, Sendable {

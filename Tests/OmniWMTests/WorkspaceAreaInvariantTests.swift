@@ -192,7 +192,7 @@ final class WorkspacePaddingCommandTests: XCTestCase {
         let expected: [String?] = onDisplay.map(Optional.some) + [nil, onDisplay.first]
         var seen: [String?] = []
         for _ in expected {
-            XCTAssertEqual(fixture.controller.commandHandler.performCommand(.workspace(.cyclePadding)), .executed)
+            XCTAssertEqual(fixture.controller.commandHandler.performCommand(.workspace(.padding(.cycle))), .executed)
             seen.append(fixture.padding(of: "1"))
         }
         XCTAssertEqual(seen, expected)
@@ -203,6 +203,25 @@ final class WorkspacePaddingCommandTests: XCTestCase {
         )
     }
 
+    func testPickingAPresetByItsPositionOnTheDisplay() throws {
+        let fixture = try makeAreaFixture(geometry, options: AreaFixtureOptions(), testCase: self)
+        defer { fixture.controller.layoutRefreshController.resetState() }
+        try fixture.show("1")
+        let names = fixture.controller.paddingNames(on: fixture.monitor)
+        let handler = fixture.controller.commandHandler
+        XCTAssertFalse(names.isEmpty)
+
+        XCTAssertEqual(handler.performCommand(.workspace(.padding(.set(position: 0)))), .executed)
+        XCTAssertNil(fixture.padding(of: "1"))
+        XCTAssertEqual(handler.performCommand(.workspace(.padding(.set(position: 0)))), .noChange)
+        for (index, name) in names.enumerated() {
+            XCTAssertEqual(handler.performCommand(.workspace(.padding(.set(position: index + 1)))), .executed)
+            XCTAssertEqual(fixture.padding(of: "1"), name)
+        }
+        XCTAssertEqual(handler.performCommand(.workspace(.padding(.set(position: names.count + 1)))), .noChange)
+        XCTAssertEqual(fixture.padding(of: "1"), names.last)
+    }
+
     func testCyclingWithNoPresetOnTheDisplayChangesNothing() throws {
         let fixture = try makeAreaFixture(
             geometry,
@@ -210,7 +229,7 @@ final class WorkspacePaddingCommandTests: XCTestCase {
             testCase: self
         )
         try fixture.show("1")
-        XCTAssertEqual(fixture.controller.commandHandler.performCommand(.workspace(.cyclePadding)), .noChange)
+        XCTAssertEqual(fixture.controller.commandHandler.performCommand(.workspace(.padding(.cycle))), .noChange)
         XCTAssertNil(fixture.padding(of: "1"))
     }
 

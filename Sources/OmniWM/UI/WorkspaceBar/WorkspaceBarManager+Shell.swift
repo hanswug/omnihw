@@ -325,6 +325,7 @@ extension WorkspaceBarManager {
             if let workspaceId = controller.workspaceManager.visibleWorkspaceId(on: bar.monitor.id) {
                 if showsLayout { data.layout = controller.workspaceManager.activeLayoutKind(for: workspaceId) }
                 data.padding = controller.paddingName(for: workspaceId, on: bar.monitor)
+                data.paddings = controller.paddingNames(on: bar.monitor)
                 data.newWindows = controller.newWindowRule(shownOn: bar.monitor)
             }
             if controller.visibleContainersDemanded {

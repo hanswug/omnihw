@@ -146,6 +146,7 @@ struct ShellBarData: Equatable, Sendable {
     var badges = "off"
     var layout: ActiveLayoutKind?
     var padding: String?
+    var paddings: [String] = []
     var newWindows: NewWindowRule?
     var style = ShellBarStyle()
     var barEnabled = true
@@ -210,7 +211,7 @@ struct ShellBarData: Equatable, Sendable {
     }
 
     private var optionalKeyCount: Int {
-        (layout == nil ? 0 : 1) + (padding == nil ? 0 : 1) + (newWindows == nil ? 0 : 1)
+        (layout == nil ? 0 : 1) + (padding == nil ? 0 : 1) + (paddings.isEmpty ? 0 : 1) + (newWindows == nil ? 0 : 1)
             + (workspacesRoom == nil ? 0 : 1)
     }
 
@@ -222,6 +223,13 @@ struct ShellBarData: Equatable, Sendable {
         if let padding {
             writer.key("padding")
             writer.string(padding)
+        }
+        if !paddings.isEmpty {
+            writer.key("paddings")
+            writer.array(paddings.count)
+            for name in paddings {
+                writer.string(name)
+            }
         }
         if let newWindows {
             writer.key("newWindows")

@@ -138,6 +138,7 @@ package struct IPCCommandForm: Sendable {
         .init(.workspaceLayout(.toggle)),
         .init(.workspaceLayout(.set), arguments: [.layout]),
         .init(.workspaceLayout(.cyclePadding)),
+        .init(.workspaceLayout(.setPadding), arguments: [.paddingPosition]),
         .init(.workspaceLayout(.cycleNewWindowPlace)),
         .init(.workspaceLayout(.setNewWindowPlace), arguments: [.newWindowPlace]),
         .init(.workspaceLayout(.cycleNewWindowJoin)),

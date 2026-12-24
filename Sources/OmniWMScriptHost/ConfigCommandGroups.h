@@ -69,6 +69,7 @@ constexpr std::array commandGroups{
     CommandGroup{"setWindowPrimarySpan", 23, false},
     CommandGroup{"setWindowSecondarySpan", 25, false},
     CommandGroup{"setWorkspaceLayout", 20, false},
+    CommandGroup{"setWorkspacePadding", 21, false},
     CommandGroup{"sizeAndCenterFloatingWindow", 31, false},
     CommandGroup{"swapSplit", 10, false},
     CommandGroup{"swapWorkspaceWithMonitor", 27, false},

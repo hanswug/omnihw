@@ -91,8 +91,8 @@ extension CommandHandler {
             return toggleWorkspaceLayout(on: source.originatingMonitor)
         case let .setLayout(layout):
             return setWorkspaceLayout(layout, on: source.originatingMonitor)
-        case .cyclePadding:
-            return cycleWorkspacePadding(on: source.originatingMonitor)
+        case let .padding(action):
+            return performPaddingAction(action, on: source.originatingMonitor)
         case let .newWindows(action):
             return performNewWindowAction(action, on: source.originatingMonitor)
         }
@@ -156,7 +156,7 @@ extension CommandHandler {
              .swapWithMonitor,
              .backAndForth,
              .toggleLayout,
-             .cyclePadding,
+             .padding,
              .newWindows:
             false
         }

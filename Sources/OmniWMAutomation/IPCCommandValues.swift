@@ -89,6 +89,7 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
     case windowIndex = "window-index"
     case scratchpadIndex = "scratchpad-index"
     case visibleContainerCount = "visible-container-count"
+    case paddingPosition = "padding-position"
     case layout
     case paletteMode = "palette-mode"
     case resizeAxis = "resize-axis"
@@ -108,6 +109,7 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
         case .resizeOperation: IPCResizeOperation.allCases.map(\.rawValue)
         case .scratchpadIndex: IPCScratchpadSlots.range.map(String.init)
         case .visibleContainerCount: IPCVisibleContainerCounts.range.map(String.init)
+        case .paddingPosition: IPCPaddingPositions.range.map(String.init)
         case .focusFeedbackMode: IPCFocusFeedbackMode.allCases.map(\.rawValue)
         case .newWindowPlace: IPCNewWindowPlace.allCases.map(\.rawValue)
         case .newWindowJoin: IPCNewWindowJoin.allCases.map(\.rawValue)

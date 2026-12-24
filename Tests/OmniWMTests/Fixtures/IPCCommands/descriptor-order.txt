@@ -90,6 +90,7 @@ toggle-quake-terminal
 toggle-workspace-layout
 set-workspace-layout
 cycle-workspace-padding
+set-workspace-padding
 cycle-new-window-where
 set-new-window-where
 cycle-new-window-how

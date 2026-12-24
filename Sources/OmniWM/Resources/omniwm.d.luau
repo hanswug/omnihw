@@ -269,6 +269,7 @@ export type Bar = {
     badges: "off" | "dot" | "text",
     layout: ("niri" | "dwindle")?,
     padding: string?,
+    paddings: { string }?,
     newWindows: {
         where: "first" | "last" | "left" | "right" | "focused",
         how: "new-column" | "tabbed" | "stacked",

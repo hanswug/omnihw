@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 OmniNull — https://github.com/OmniNull/OmniWM
 
+public enum IPCPaddingPositions {
+    public static let range = 0 ... 9
+}
+
 public enum IPCWorkspaceLayoutCommandName: String, CaseIterable, Hashable, Sendable {
     case toggle = "toggle-workspace-layout"
     case set = "set-workspace-layout"
     case cyclePadding = "cycle-workspace-padding"
+    case setPadding = "set-workspace-padding"
     case cycleNewWindowPlace = "cycle-new-window-where"
     case setNewWindowPlace = "set-new-window-where"
     case cycleNewWindowJoin = "cycle-new-window-how"
@@ -16,6 +21,7 @@ public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
     case toggle
     case set(layout: IPCWorkspaceLayout)
     case cyclePadding
+    case setPadding(position: Int)
     case cycleNewWindowPlace
     case setNewWindowPlace(IPCNewWindowPlace)
     case cycleNewWindowJoin
@@ -30,6 +36,8 @@ public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
             .set
         case .cyclePadding:
             .cyclePadding
+        case .setPadding:
+            .setPadding
         case .cycleNewWindowPlace:
             .cycleNewWindowPlace
         case .setNewWindowPlace:
@@ -53,6 +61,10 @@ public enum IPCWorkspaceLayoutCommand: Equatable, Sendable {
             self = try .set(layout: arguments.layout())
         case .cyclePadding:
             self = try arguments.requireNoArguments(.cyclePadding)
+        case .setPadding:
+            let position = try arguments.integer()
+            guard IPCPaddingPositions.range.contains(position) else { throw .invalidArgumentType }
+            self = .setPadding(position: position)
         case .cycleNewWindowPlace:
             self = try arguments.requireNoArguments(.cycleNewWindowPlace)
         case .setNewWindowPlace:

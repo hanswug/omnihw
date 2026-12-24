@@ -51,7 +51,8 @@ extension IPCCommandArgumentKind {
              .columnIndex,
              .windowIndex,
              .scratchpadIndex,
-             .visibleContainerCount:
+             .visibleContainerCount,
+             .paddingPosition:
             "<number>"
         case .layout:
             "<default|niri|dwindle>"
@@ -136,6 +137,10 @@ public struct IPCCommandArgumentDescriptor: Codable, Equatable, Sendable {
     static let visibleContainerCount = Self(
         kind: .visibleContainerCount,
         summary: "Number of columns that fit on screen, from 1 to 5, or 0 for Off."
+    )
+    static let paddingPosition = Self(
+        kind: .paddingPosition,
+        summary: "Position in the display's list of padding presets, from 1, or 0 for none."
     )
     static let layout = Self(
         kind: .layout,

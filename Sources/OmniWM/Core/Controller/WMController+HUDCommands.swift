@@ -47,7 +47,7 @@ extension WMController {
             focusedNiriColumnSpansFully().map(HUDMessage.fullContainer)
         case .sizing(.setVisibleContainers):
             activeWorkspace().map { .visibleContainers(visibleContainerCount(for: $0.id)) }
-        case .workspace(.cyclePadding):
+        case .workspace(.padding):
             activeWorkspace().map { workspace in
                 .padding(paddingPreset(for: workspace.id)?.name)
             }

@@ -4,7 +4,20 @@
 import Foundation
 
 extension CommandHandler {
-    func cycleWorkspacePadding(on monitorId: Monitor.ID? = nil) -> ExternalCommandResult {
+    func performPaddingAction(_ action: WorkspacePaddingAction, on monitorId: Monitor.ID?) -> ExternalCommandResult {
+        changeWorkspacePadding(on: monitorId) { current, names in
+            switch action {
+            case .cycle: Self.nextPadding(after: current, in: names)
+            case .set(position: 0): nil
+            case let .set(position): names.indices.contains(position - 1) ? names[position - 1] : current
+            }
+        }
+    }
+
+    private func changeWorkspacePadding(
+        on monitorId: Monitor.ID?,
+        _ change: (_ current: String?, _ names: [String]) -> String?
+    ) -> ExternalCommandResult {
         guard let controller,
               let workspace = activeWorkspaceForCommand(controller: controller, on: monitorId),
               let monitor = controller.workspaceManager.monitor(for: workspace.id),
@@ -12,14 +25,9 @@ extension CommandHandler {
                   $0.name == workspace.name
               })
         else { return .noChange }
-        let names = controller.settings.gaps.paddingPresets
-            .filter { $0.values(for: monitor) != nil }
-            .map(\.name)
+        let names = controller.paddingNames(on: monitor)
         guard !names.isEmpty else { return .noChange }
-        return setWorkspacePadding(
-            Self.nextPadding(after: configuration.padding, in: names),
-            forWorkspaceNamed: workspace.name
-        )
+        return setWorkspacePadding(change(configuration.padding, names), forWorkspaceNamed: workspace.name)
     }
 
     static func nextPadding(after current: String?, in names: [String]) -> String? {

@@ -5,6 +5,11 @@ import Foundation
 import OmniWMAutomation
 import OmniWMIPC
 
+enum WorkspacePaddingAction: Equatable, Hashable {
+    case cycle
+    case set(position: Int)
+}
+
 enum WorkspaceAction: Equatable, Hashable {
     case moveTo(Int)
     case moveToOnMonitor(Int, Direction)
@@ -22,7 +27,7 @@ enum WorkspaceAction: Equatable, Hashable {
     case backAndForth
     case toggleLayout
     case setLayout(LayoutType)
-    case cyclePadding
+    case padding(WorkspacePaddingAction)
     case newWindows(NewWindowAction)
 }
 
@@ -45,7 +50,9 @@ extension WorkspaceAction {
         case .backAndForth: "Switch to Last Active Workspace"
         case let .setLayout(layout): Self.layoutTitle(layout)
         case .toggleLayout: Self.layoutTitle(nil)
-        case .cyclePadding: "Cycle Workspace Padding"
+        case .padding(.cycle): "Cycle Workspace Padding"
+        case let .padding(.set(position)):
+            position == 0 ? "Turn Workspace Padding Off" : "Set Workspace Padding \(position)"
         case let .newWindows(action): action.displayName
         }
     }
@@ -129,8 +136,10 @@ extension WorkspaceAction {
             .workspaceLayout(.set)
         case .toggleLayout:
             .workspaceLayout(.toggle)
-        case .cyclePadding:
+        case .padding(.cycle):
             .workspaceLayout(.cyclePadding)
+        case .padding(.set):
+            .workspaceLayout(.setPadding)
         case let .newWindows(action):
             .workspaceLayout(action.ipcName)
         }

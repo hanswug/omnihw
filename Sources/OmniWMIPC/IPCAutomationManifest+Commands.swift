@@ -32,6 +32,7 @@ extension IPCAutomationManifest {
         case .windowIndex: .windowIndex
         case .scratchpadIndex: .scratchpadIndex
         case .visibleContainerCount: .visibleContainerCount
+        case .paddingPosition: .paddingPosition
         case .layout: .layout
         case .paletteMode: .paletteMode
         case .resizeAxis: .resizeAxis
@@ -143,6 +144,7 @@ extension IPCAutomationManifest {
         .workspaceLayout(.toggle): "Toggle the current workspace between Niri and Dwindle.",
         .workspaceLayout(.set): "Set the current workspace layout explicitly.",
         .workspaceLayout(.cyclePadding): "Cycle the current workspace through the padding presets on its display.",
+        .workspaceLayout(.setPadding): "Set the current workspace's padding preset by its position on that display's list, or 0 for none.",
         .workspaceLayout(.cycleNewWindowPlace): "Cycle where new windows open in the current workspace, on its display.",
         .workspaceLayout(.setNewWindowPlace): "Set where new windows open in the current workspace, on its display.",
         .workspaceLayout(.cycleNewWindowJoin): "Cycle how new windows open in the current workspace, on its display: own column, tabbed or stacked.",

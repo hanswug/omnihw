@@ -44,6 +44,8 @@ extension IPCJSONWriter {
         switch value {
         case let .set(layout):
             try argument("layout", layout, &first)
+        case let .setPadding(position):
+            try argument("paddingPosition", position, &first)
         case let .setNewWindowPlace(place):
             try argument("place", place, &first)
         case let .setNewWindowJoin(join):
