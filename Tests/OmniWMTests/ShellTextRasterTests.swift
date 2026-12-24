@@ -130,6 +130,7 @@ final class ShellTextRasterTests: XCTestCase {
     }
 
     func testFontSmoothingDefaultsOnAndCanBeDisabled() throws {
+        try skipWhenThisMacTurnsFontSmoothingOff()
         try ShellLayerScene.engineQueue.sync {
             let scene = ShellLayerScene(container: CALayer(), scale: 2)
             let color = CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
@@ -154,11 +155,18 @@ final class ShellTextRasterTests: XCTestCase {
     }
 
     func testSingleLineTextRestoresDefaultSmoothingAfterOptOut() throws {
+        try skipWhenThisMacTurnsFontSmoothingOff()
         try assertSmoothingRestored(lines: ["Workspaces 123"])
     }
 
     func testWrappedTextHonorsSmoothingAndRestoresTheDefault() throws {
+        try skipWhenThisMacTurnsFontSmoothingOff()
         try assertSmoothingRestored(lines: ["Workspaces 123", "Active window"])
+    }
+
+    private func skipWhenThisMacTurnsFontSmoothingOff() throws {
+        let setting = CFPreferencesCopyAppValue("AppleFontSmoothing" as CFString, kCFPreferencesCurrentApplication)
+        try XCTSkipIf((setting as? Int) == 0, "AppleFontSmoothing is 0 on this Mac, so all text is drawn unsmoothed")
     }
 
     private func assertSmoothingRestored(lines: [String]) throws {
