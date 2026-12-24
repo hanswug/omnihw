@@ -73,6 +73,39 @@ final class ScratchpadDisplayRemovalTests: XCTestCase {
         XCTAssertEqual(hiddenState.referenceMonitorId, removedDisplay)
     }
 
+    func testScratchpadMovedIntoViewByADisplayComingBackStaysHidden() throws {
+        let controller = WindowAdmissionTestSupport.controller()
+        let manager = controller.workspaceManager
+        let monitor = try XCTUnwrap(manager.monitors.first)
+        let token = try hiddenScratchpad(
+            in: controller, pid: 72_105, windowId: 72_106, referenceMonitorId: monitor.id
+        )
+        let frame = monitor.frame
+        let returning = Monitor(
+            id: removedDisplay, displayId: removedDisplay.displayId,
+            frame: frame.offsetBy(dx: frame.width, dy: 0), visibleFrame: frame.offsetBy(dx: frame.width, dy: 0),
+            hasNotch: false, name: "Returning"
+        )
+        let moved = CGRect(x: frame.midX - 320, y: frame.midY - 240, width: 640, height: 480)
+        let parked = CGRect(origin: CGPoint(x: returning.frame.maxX - 1, y: frame.midY), size: moved.size)
+
+        MonitorConfigurationHandler(
+            controller: controller, inventory: NativeSpaceInventoryController(controller: controller)
+        ).applyMonitorConfigurationChanged(currentMonitors: manager.monitors + [returning])
+        defer { controller.layoutRefreshController.resetState() }
+
+        XCTAssertNotNil(manager.monitor(byId: monitor.id))
+        XCTAssertEqual(rescan(controller, token: token, frame: moved), [token])
+        XCTAssertEqual(manager.hiddenState(for: token)?.isScratchpad, true)
+        XCTAssertEqual(rescan(controller, token: token, frame: moved), [token])
+        XCTAssertEqual(manager.hiddenState(for: token)?.isScratchpad, true)
+
+        controller.axManager.parkLedger.clearParkPending(for: token.windowId, pid: token.pid)
+        _ = rescan(controller, token: token, frame: parked)
+        _ = rescan(controller, token: token, frame: moved)
+        XCTAssertNil(manager.hiddenState(for: token))
+    }
+
     func testScratchpadShownOnAConnectedDisplayIsAdoptedAsVisible() throws {
         let controller = WindowAdmissionTestSupport.controller()
         let monitor = try XCTUnwrap(controller.workspaceManager.monitors.first)

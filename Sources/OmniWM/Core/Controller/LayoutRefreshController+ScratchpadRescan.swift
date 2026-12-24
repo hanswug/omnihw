@@ -43,8 +43,10 @@ extension LayoutRefreshController {
                     parkedAtSnapshot: parkingWindowIdsAtSnapshot.contains(entry.windowId)
                 )
                 seenKeys.insert(entry.token)
-            case .windowServer,
-                 .pinnedAX:
+            case .windowServer:
+                scratchpadsHiddenBeforeDisplayChange.remove(entry.token)
+                seenKeys.insert(entry.token)
+            case .pinnedAX:
                 seenKeys.insert(entry.token)
             case nil:
                 break
@@ -59,7 +61,7 @@ extension LayoutRefreshController {
             return
         }
         if parkedAtSnapshot || controller.axManager.pendingParkWindowIds.contains(entry.windowId) { return }
-        if let visibleFrame, wasRelocatedOffRemovedDisplay(entry) {
+        if let visibleFrame, wasRelocatedByDisplayChange(entry) {
             let monitor = controller.workspaceManager.monitor(for: entry.workspaceId)
                 ?? controller.workspaceManager.monitors.first
             if let monitor {
@@ -77,7 +79,15 @@ extension LayoutRefreshController {
         controller.axManager.unsuppressFrameWrites([(entry.pid, entry.windowId)])
     }
 
-    private func wasRelocatedOffRemovedDisplay(_ entry: WindowState) -> Bool {
+    func noteScratchpadsHiddenBeforeDisplayChange() {
+        guard let manager = controller?.workspaceManager else { return }
+        scratchpadsHiddenBeforeDisplayChange = Set(
+            manager.allEntries().lazy.map(\.token).filter { manager.hiddenState(for: $0)?.isScratchpad == true }
+        )
+    }
+
+    private func wasRelocatedByDisplayChange(_ entry: WindowState) -> Bool {
+        if scratchpadsHiddenBeforeDisplayChange.contains(entry.token) { return true }
         guard let controller,
               let referenceMonitorId = controller.workspaceManager.hiddenState(for: entry.token)?.referenceMonitorId
         else {

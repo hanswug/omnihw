@@ -80,6 +80,7 @@ struct MonitorConfigurationHandler {
         if topologyChanged {
             controller.workspaceManager.borderBoundsObservation.invalidate()
             controller.axEventHandler.frameObservations.parkedWindowGeometryRevision &+= 1
+            controller.layoutRefreshController.noteScratchpadsHiddenBeforeDisplayChange()
         }
         controller.workspaceManager.applyMonitorConfigurationChange(currentMonitors)
         controller.resetMouseWarpTransientState()
