@@ -169,21 +169,13 @@ extension NiriLayoutEngine {
                         : 0
                 )
             case .vertical:
-                guard projectedColumn.column.cachedHeight <= 0,
-                      projectedColumn.windows.count == projectedColumn.column.windowNodes.count
-                else { continue }
-                projectedColumn.column.resolveAndCacheHeight(
-                    workingAreaHeight: area.workingFrame.height,
-                    gaps: primaryGap,
-                    contentInset: projectedColumn.windows.count > 1
-                        ? tabHeightInset(for: projectedColumn.column)
-                        : 0
-                )
+                prepareColumnHeight(projectedColumn, area: area, primaryGap: primaryGap)
             }
         }
 
         var columns: [NiriPreparedLayoutColumn] = []
         columns.reserveCapacity(projectedColumns.count)
+        let usesTopBarHeight = orientation == .vertical && renderStyle.tabIndicatorEdge == .top
         var runningPos: CGFloat = 0
         for projectedColumn in projectedColumns {
             let span = projectedPrimarySpan(
@@ -192,6 +184,11 @@ extension NiriLayoutEngine {
                 gap: primaryGap,
                 orientation: orientation
             )
+            if usesTopBarHeight, projectedColumn.windows.count == 1, projectedColumn.column.isTabbed,
+               projectedColumn.column.liveSlotSpan == nil, projectedColumn.column.cachedHeight != span
+            {
+                projectedColumn.column.cachedHeight = span
+            }
             columns.append(NiriPreparedLayoutColumn(
                 span: span,
                 renderOffset: projectedColumn.column.renderOffset(at: time),
@@ -201,6 +198,29 @@ extension NiriLayoutEngine {
         }
 
         return columns
+    }
+
+    private func prepareColumnHeight(
+        _ projected: borrowing NiriProjectedColumn,
+        area: WorkingAreaContext,
+        primaryGap: CGFloat
+    ) {
+        let column = projected.column
+        if column.cachedHeight <= 0 {
+            guard projected.windows.count == column.windowNodes.count else { return }
+            column.resolveAndCacheHeight(
+                workingAreaHeight: area.workingFrame.height,
+                gaps: primaryGap,
+                contentInset: projected.windows.count > 1 ? tabHeightInset(for: column) : 0
+            )
+            return
+        }
+        guard renderStyle.tabIndicatorEdge == .top, column.isTabbed, projected.windows.count > 1,
+              column.targetHeight == nil, column.liveSlotSpan == nil else { return }
+        let minimum = projectedPrimaryBounds(
+            of: projected.windows, orientation: .vertical, contentInset: renderStyle.tabIndicatorWidth
+        ).min
+        if column.cachedHeight < minimum { column.cachedHeight = minimum }
     }
 
     func layoutContainer(
