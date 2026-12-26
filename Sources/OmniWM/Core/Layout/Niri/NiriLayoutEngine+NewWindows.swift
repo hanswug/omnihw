@@ -140,6 +140,10 @@ extension NiriLayoutEngine {
         return stackHasRoom(for: joined.windows.map(\.constraints) + [arriving], geometry: context.sizingGeometry)
     }
 
+    var newTabInsertionPolicy: TargetColumnInsertionPolicy {
+        renderStyle.tabIndicatorEdge == .top ? .visualBottom : .append
+    }
+
     private func joinArrival(
         _ token: WindowToken,
         into column: NiriContainer,
@@ -156,7 +160,7 @@ extension NiriLayoutEngine {
             )
         }
         let window = NiriWindow(token: token)
-        let policy: TargetColumnInsertionPolicy = join == .tabbed ? .append : .visualBottom
+        let policy = join == .tabbed ? newTabInsertionPolicy : .visualBottom
         let index = policy.insertionIndex(in: column)
         column.insertChild(window, at: index)
         state.index(window)

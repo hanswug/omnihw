@@ -199,16 +199,8 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
-    var tabRailModeUntracked: TabRailMode {
-        _tabRailMode
-    }
-
     var tabRailPosition = SettingsStore.defaultExport.tabRailPosition {
         didSet { scheduleSave() }
-    }
-
-    var tabRailPositionUntracked: TabRailPosition {
-        _tabRailPosition
     }
 
     var monitorSetupStatus = RuntimeStateStore.defaultMonitorSetupStatus {
@@ -374,6 +366,14 @@ final class SettingsStore {
 }
 
 extension SettingsStore {
+    var tabRailModeUntracked: TabRailMode {
+        _tabRailMode
+    }
+
+    var tabRailPositionUntracked: TabRailPosition {
+        _tabRailPosition
+    }
+
     private func layoutConfigurationDidChange() {
         layoutConfigurationRevision &+= 1
         scheduleSave()

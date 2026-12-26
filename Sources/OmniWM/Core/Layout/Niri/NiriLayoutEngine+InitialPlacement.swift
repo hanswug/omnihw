@@ -98,10 +98,11 @@ extension NiriLayoutEngine {
         else { return false }
 
         let tab = NiriWindow(token: token)
-        column.appendChild(tab)
+        let index = newTabInsertionPolicy.insertionIndex(in: column)
+        column.insertChild(tab, at: index)
         state.index(tab)
         column.displayMode = .tabbed
-        column.setActiveTileIdx(column.children.count - 1)
+        column.setActiveTileIdx(index)
         updateTabbedColumnVisibility(column: column)
         return true
     }
