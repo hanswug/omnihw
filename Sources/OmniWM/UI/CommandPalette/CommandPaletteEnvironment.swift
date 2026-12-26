@@ -30,7 +30,7 @@ struct CommandPaletteEnvironment {
 
     var restoreCommandFocus: ((CommandPaletteFocusTarget) -> Bool)?
     var isAccessibilityTrusted: () -> Bool = {
-        AXIsProcessTrusted()
+        AccessibilityAccess.isGranted
     }
 
     var isLockScreenActive: (WMController) -> Bool = { controller in

@@ -173,7 +173,7 @@ struct DiagnosticsIssue: Identifiable, Equatable {
     var remediation: String {
         switch kind {
         case .accessibilityNotGranted:
-            "Open System Settings → Privacy & Security → Accessibility and enable OmniHW."
+            "Open System Settings → Privacy & Security → Accessibility and let OmniHW control all apps. Newer versions of macOS 27 call that page System & App Protection Override."
         case let .hotkeyRegistration(_, reason):
             switch reason {
             case .duplicateBinding: "Assign a unique chord to one of the commands in Hotkeys."
@@ -317,7 +317,7 @@ extension DiagnosticsIssue {
     var localizedRemediation: String {
         switch kind {
         case .accessibilityNotGranted:
-            "Open System Settings → Privacy & Security → Accessibility and enable OmniHW."
+            "Open System Settings → Privacy & Security → Accessibility and let OmniHW control all apps. Newer versions of macOS 27 call that page System & App Protection Override."
         case let .hotkeyRegistration(_, reason):
             switch reason {
             case .duplicateBinding:

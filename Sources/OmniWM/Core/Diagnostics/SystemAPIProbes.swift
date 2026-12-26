@@ -10,8 +10,12 @@ import ScreenCaptureKit
 @MainActor
 enum SystemAPIProbes {
     static func axProbes() -> [PrivateAPISelfTest] {
-        let trusted = AXIsProcessTrusted()
-        var tests = [PrivateAPISelfTest("AXIsProcessTrusted", trusted ? .works : .failed, "trusted=\(trusted)")]
+        let trusted = AccessibilityAccess.isGranted
+        var tests = [PrivateAPISelfTest(
+            "AXIsProcessTrustedWithOptions",
+            trusted ? .works : .failed,
+            "allApps=\(trusted) anyApp=\(AXIsProcessTrusted())"
+        )]
         let app = AXUIElementCreateApplication(getpid())
         var roleValue: CFTypeRef?
         let copyErr = AXUIElementCopyAttributeValue(app, kAXRoleAttribute as CFString, &roleValue)
