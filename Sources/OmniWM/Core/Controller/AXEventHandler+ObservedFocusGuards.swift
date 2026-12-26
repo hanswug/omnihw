@@ -33,6 +33,7 @@ extension AXEventHandler {
         guard source == .focusedWindowChanged, origin == .external else { return false }
         guard case .unrelatedNoRequest = requestDisposition else { return false }
         guard observedEntry.mode == .tiling, let controller,
+              !hasRecentMouseFocusIntent(for: observedEntry.token),
               let focusedToken = controller.workspaceManager.selectedManagedToken,
               focusedToken != observedEntry.token,
               focusedToken.pid == observedEntry.pid,
@@ -49,11 +50,6 @@ extension AXEventHandler {
                 focusedToken,
                 closeOnly: true
             )
-            guard awaitingCloseQuery || hasPendingManagedReplacementDestroy(
-                focusedToken,
-                workspaceId: focused.workspace
-            )
-            else { return false }
         case .tiling:
             awaitingCloseQuery = false
             guard isLayoutTile(focusedToken, in: focused.workspace, controller: controller) else { return false }
