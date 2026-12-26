@@ -1814,7 +1814,7 @@ final class FocusWithoutRaiseTests: XCTestCase {
 
         fixture.controller.axEventHandler.handleAppActivation(
             pid: 820_017,
-            source: .cgsFrontAppChanged,
+            source: .workspaceDidActivateApplication,
             origin: .external
         )
 
