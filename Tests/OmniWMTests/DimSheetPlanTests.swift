@@ -71,4 +71,11 @@ final class DimSheetPlanTests: XCTestCase {
         XCTAssertFalse(DimSheets.holdsPlacement(for: .none))
         XCTAssertFalse(DimSheets.holdsPlacement(for: .ownedSurface))
     }
+
+    func testABarBehindItsWindowIsCovered() {
+        let rail: UInt32 = 9
+        XCTAssertTrue(DimSheets.isCovered(rail, by: focused, in: [focused, sheet, rail, other]))
+        XCTAssertFalse(DimSheets.isCovered(rail, by: focused, in: [rail, focused, sheet, other]))
+        XCTAssertFalse(DimSheets.isCovered(rail, by: focused, in: [focused, sheet, other]))
+    }
 }

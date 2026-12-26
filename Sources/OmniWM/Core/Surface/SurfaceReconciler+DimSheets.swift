@@ -41,6 +41,12 @@ final class DimSheets {
         return Plan(raisesTarget: frontmost != target && placedTarget != target, reordersSheet: !directlyBelow)
     }
 
+    nonisolated static func isCovered(_ rail: UInt32, by target: UInt32, in stack: [UInt32]) -> Bool {
+        guard let railIndex = stack.firstIndex(of: rail), let targetIndex = stack.firstIndex(of: target)
+        else { return false }
+        return railIndex > targetIndex
+    }
+
     nonisolated static func holdsPlacement(for owner: NativeFocusOwner) -> Bool {
         guard case let .external(identity) = owner else { return false }
         return identity.pid != nil && identity.windowId == nil
@@ -113,7 +119,12 @@ extension SurfaceReconciler {
         let sheetId = UInt32(sheet.windowNumber)
         let stack = DimSheets.stack(on: monitor.frame)
             .filter { !DimSheets.shared.sheetIds.contains($0) || $0 == sheetId }
-        let plan = DimSheets.shared.placement(stack: stack, target: target, sheet: sheetId)
+        let rail = controller.tabRailManager.rail(orderedAbove: Int(target), at: nil)
+        let railId = rail.flatMap { UInt32(exactly: $0.windowNumber) }
+        if let rail, let railId, DimSheets.isCovered(railId, by: target, in: stack) {
+            rail.restoreOrdering(coveredRing: nil)
+        }
+        let plan = DimSheets.shared.placement(stack: stack.filter { $0 != railId }, target: target, sheet: sheetId)
         if plan.raisesTarget {
             if let token = controller.workspaceManager.nativeManagedFocusToken,
                let axRef = controller.workspaceManager.entry(for: token)?.axRef
