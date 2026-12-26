@@ -96,7 +96,7 @@ final class FloatingCloseFocusTests: XCTestCase {
         }
     }
 
-    func testNativeSwitchAndExplicitFocusStayImmediate() async throws {
+    func testExplicitFocusIsImmediateAndANativeSwitchFollowsAfterTheHold() async throws {
         for intent in [Intent.nativeSwitch, .click, .managed] {
             let test = try await Popup(.otherNiri)
             defer { test.stop() }
@@ -122,6 +122,7 @@ final class FloatingCloseFocusTests: XCTestCase {
                 )
             }
             test.observeFocus()
+            if intent == .nativeSwitch { try test.expireHold() }
             test.assertBrowserFocused()
             if intent == .nativeSwitch {
                 test.postClose()
@@ -133,7 +134,7 @@ final class FloatingCloseFocusTests: XCTestCase {
         }
     }
 
-    func testFailedCloseReleasesFocusAndSpaceChangeDoesNotHoldIt() async throws {
+    func testFailedCloseAndSpaceChangeReleaseFocusOnceChecked() async throws {
         for closed in [false, true] {
             let test = try await Popup(.otherNiri)
             defer { test.stop() }
@@ -141,11 +142,8 @@ final class FloatingCloseFocusTests: XCTestCase {
             test.handler.lifecycleQueries.query = { _ in throw AXEventHandler.LifecycleQueryError.unavailable }
             test.handler.enqueueLifecycleQuery(windowId: id, kind: closed ? .closed : .spaceDestroyed)
             test.observeFocus()
-            if closed {
-                XCTAssertEqual(test.controller.workspaceManager.selectedManagedToken, test.popup)
-            } else {
-                test.assertBrowserFocused()
-            }
+            XCTAssertEqual(test.controller.workspaceManager.selectedManagedToken, test.popup)
+            if !closed { try test.expireHold() }
             await test.handler.lifecycleQueries.task?.value
             test.controller.eventIntake.drainNow()
             XCTAssertNotNil(test.controller.workspaceManager.entry(for: test.popup))
@@ -240,6 +238,15 @@ final class FloatingCloseFocusTests: XCTestCase {
 
         func observeFocus() {
             XCTAssertTrue(handler.handleAppActivation(pid: browser.pid, source: .focusedWindowChanged))
+            controller.eventIntake.drainNow()
+        }
+
+        func expireHold() throws {
+            XCTAssertEqual(controller.workspaceManager.selectedManagedToken, popup)
+            let probe = try XCTUnwrap(controller.intentLedger.openSameAppCloseProbe()).intent.id
+            XCTAssertNil(handler.lifecycleQueries.deferredCloseProbeExpiration)
+            controller.deadlineWheel.cancel(intentId: probe)
+            handler.handleIntentExpired(probe)
             controller.eventIntake.drainNow()
         }
 

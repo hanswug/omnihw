@@ -123,7 +123,7 @@ struct SpacingPaddingPresetsSection: View {
                 Text(verbatim: label)
             }
             .labelsHidden()
-            .textFieldStyle(.roundedBorder)
+            .textFieldStyle(.bordered)
             .multilineTextAlignment(.trailing)
             .frame(width: 72)
         }
@@ -170,7 +170,7 @@ private struct PaddingPresetNameField: View {
             Text(verbatim: "Preset Name")
         }
         .labelsHidden()
-        .textFieldStyle(.roundedBorder)
+        .textFieldStyle(.bordered)
         .onSubmit {
             if draft != name { onCommit(draft) }
             draft = name
