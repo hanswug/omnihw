@@ -197,7 +197,7 @@ private struct GlobalNiriSettingsSection: View {
                     TextField("Resize Increment", value: Bindable(settings.niri).resizeStepPercent, format: .number)
                         .id("Resize Increment")
                         .labelsHidden()
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.bordered)
                         .frame(width: 48)
                         .multilineTextAlignment(.trailing)
                     Text("%")
@@ -243,7 +243,7 @@ private struct GlobalNiriSettingsSection: View {
                             }
                         ), format: .number)
                             .labelsHidden()
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(.bordered)
                             .frame(width: 48)
                             .multilineTextAlignment(.trailing)
                             .accessibilityLabel("Preset \(index + 1) primary span")

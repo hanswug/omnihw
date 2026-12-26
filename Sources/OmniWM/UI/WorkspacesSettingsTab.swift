@@ -111,7 +111,7 @@ struct WorkspacesSettingsTab: View {
             Section {
                 if settings.workspaces.configurations.isEmpty {
                     Text("No workspaces configured")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .italic()
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.vertical, 8)
@@ -145,7 +145,7 @@ struct WorkspacesSettingsTab: View {
             } footer: {
                 Text(WorkspaceConfigurationAddPolicy.footerText)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -306,7 +306,7 @@ struct WorkspaceConfigurationRow: View {
                 HStack(spacing: 6) {
                     Text("WS \(configuration.name)")
                         .font(.caption.monospaced())
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Text(configuration.effectiveDisplayName)
                         .font(.body.weight(.medium))
                 }
@@ -318,7 +318,7 @@ struct WorkspaceConfigurationRow: View {
 
             Text(homeMonitorName)
                 .font(.system(.caption, design: .monospaced))
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .frame(minWidth: 70, alignment: .leading)
 
             Divider()
@@ -328,8 +328,7 @@ struct WorkspaceConfigurationRow: View {
                 .font(.caption)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(Color.accentColor.opacity(0.1))
-                .cornerRadius(4)
+                .background(Color.accentColor.opacity(0.1), in: .rect(cornerRadius: 4))
 
             WorkspacePaddingTag(padding: configuration.padding)
 
@@ -346,7 +345,7 @@ struct WorkspaceConfigurationRow: View {
             Button(action: onDelete) {
                 Label("Delete \(configuration.effectiveDisplayName)", systemImage: "trash.circle")
                     .labelStyle(.iconOnly)
-                    .foregroundColor(.red)
+                    .foregroundStyle(.red)
             }
             .buttonStyle(.plain)
             .help(deleteHelp)
@@ -420,7 +419,7 @@ struct WorkspaceEditSheet: View {
                 LabeledContent("Workspace ID") {
                     Text(configuration.name)
                         .font(.system(.body, design: .monospaced))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
 
                 TextField("Display Name (optional)", text: Binding(
@@ -429,7 +428,7 @@ struct WorkspaceEditSheet: View {
                 ))
                 .settingsField(.workspaces, row: row, leaf: "displayName")
                 .id("Display Name (optional)")
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.bordered)
 
                 WorkspaceHomeMonitorPicker(
                     selection: $configuration.monitorAssignment,
@@ -441,7 +440,7 @@ struct WorkspaceEditSheet: View {
                     "Main, Secondary, and Tertiary follow the Monitor Roles order in Settings > Monitors; without a ranking, Main is the macOS main display and the others follow arrangement order. Specific Display pins this workspace to the selected monitor when available."
                 )
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
 
                 Picker("Layout", selection: $configuration.layoutType) {
                     ForEach(LayoutType.allCases) { layout in

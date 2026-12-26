@@ -39,7 +39,7 @@ struct ShellWidgetLibrary: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(target == .island ? "Add Island Widget" : "Add Widget")
                 .font(.title2.bold())
-            TextField("Search widgets", text: $query).textFieldStyle(.roundedBorder)
+            TextField("Search widgets", text: $query).textFieldStyle(.bordered)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(matches) { entry in row(entry, panel: values[entry.name]) }

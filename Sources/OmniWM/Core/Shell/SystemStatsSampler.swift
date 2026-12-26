@@ -4,6 +4,7 @@
 import Darwin
 import Foundation
 import IOKit
+import SystemConfiguration
 
 struct CPUTicks: Equatable, Sendable {
     var busy: UInt64
@@ -210,7 +211,7 @@ enum SystemStatsSampler {
             chip: sysctlString("machdep.cpu.brand_string") ?? "Apple Silicon",
             modelIdentifier: sysctlString("hw.product") ?? "Mac",
             osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
-            hostname: Host.current().localizedName ?? ProcessInfo.processInfo.hostName
+            hostname: SCDynamicStoreCopyComputerName(nil, nil) as String? ?? ProcessInfo.processInfo.hostName
         )
     }
 

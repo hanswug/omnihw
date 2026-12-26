@@ -254,7 +254,7 @@ struct StatusMenuPanelView: View {
         .padding(.horizontal, statusMenuScrollGutter)
         .frame(width: statusMenuWidth)
         .fixedSize(horizontal: false, vertical: true)
-        .coordinateSpace(name: StatusMenuPage.root)
+        .coordinateSpace(.named(StatusMenuPage.root))
         .background {
             let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
             if reduceTransparency {
