@@ -302,15 +302,15 @@ extension NiriLayoutHandler {
 
         var state = controller.workspaceManager.niriViewportState(for: workspaceId)
         revealSelectedTab(target, workspaceId: workspaceId, engine: engine, controller: controller, state: &state)
-        activateNode(
-            target, in: workspaceId, state: &state,
-            options: .init(
-                activateWindow: false,
-                ensureVisible: false,
-                focusOrigin: .pointerSelection,
-                startAnimation: false
-            )
+        let options = NodeActivationOptions(
+            activateWindow: false,
+            ensureVisible: false,
+            focusOrigin: .pointerSelection,
+            startAnimation: false
         )
+        controller.workspaceManager.withEngineMutationScope {
+            prepareNodeActivation(target, in: workspaceId, state: &state, options: options)
+        }
         _ = controller.workspaceManager.applySessionPatch(
             .init(
                 workspaceId: workspaceId,
@@ -319,6 +319,7 @@ extension NiriLayoutHandler {
                 plannedSeq: controller.workspaceManager.worldSeq
             )
         )
+        completeNodeActivation(target, in: workspaceId, state: state, options: options)
         if controller.workspaceManager.animationDriver.hasMotion(in: workspaceId)
             || engine.hasAnyWindowAnimationsRunning(in: workspaceId)
         {

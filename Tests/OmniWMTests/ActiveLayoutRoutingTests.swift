@@ -612,6 +612,52 @@ final class ActiveLayoutRoutingTests: XCTestCase {
         XCTAssertFalse(controller.intentLedger.allowsMouseToFocusedWarp(for: secondToken))
     }
 
+    func testSelectingATabInAnotherColumnFocusesItsWindow() async throws {
+        let controller = makeController()
+        controller.niriLayoutHandler.enableNiriLayout()
+        let engine = try XCTUnwrap(controller.niriEngine)
+        let manager = controller.workspaceManager
+        let monitor = Monitor(
+            id: .init(displayId: 20_004), displayId: 20_004,
+            frame: screenFrame, visibleFrame: screenFrame, hasNotch: false, name: "Other Column"
+        )
+        manager.applyMonitorConfigurationChange([monitor])
+        let workspaceId = try makeTransientWorkspace(named: "74", layoutType: .niri, controller: controller)
+        let focused = addManagedWindow(pid: 964, windowId: 1, to: workspaceId, controller: controller)
+        let hiddenTab = addManagedWindow(pid: 965, windowId: 2, to: workspaceId, controller: controller)
+        let shownTab = addManagedWindow(pid: 966, windowId: 3, to: workspaceId, controller: controller)
+        manager.withEngineMutationScope {
+            let first = engine.addWindow(token: focused, to: workspaceId, afterSelection: nil)
+            let second = engine.addWindow(token: hiddenTab, to: workspaceId, afterSelection: first.id)
+            guard let column = engine.column(of: second) else { return }
+            column.appendChild(NiriWindow(token: shownTab))
+            column.windowNodes.last.map { engine.ensureState(for: workspaceId).index($0) }
+            column.displayMode = .tabbed
+            column.setActiveTileIdx(1)
+            engine.updateTabbedColumnVisibility(column: column)
+        }
+        XCTAssertTrue(manager.setActiveWorkspace(workspaceId, on: monitor.id))
+        let node = try XCTUnwrap(engine.findNode(for: focused, in: workspaceId))
+        manager.withNiriViewportState(for: workspaceId) {
+            $0.selectedNodeId = node.id
+            $0.activeColumnIndex = 0
+        }
+        XCTAssertTrue(manager.setManagedFocus(focused, in: workspaceId, onMonitor: monitor.id))
+        await WindowAdmissionTestSupport.drainLayoutRefreshes(controller)
+        XCTAssertEqual(manager.niriViewportState(for: workspaceId).activeColumnIndex, 0)
+        let column = try XCTUnwrap(engine.columns(in: workspaceId).last)
+        let info = TabRailInfo(
+            workspaceId: workspaceId, owner: .niriColumn(column.id), plannedSeq: manager.worldSeq,
+            tileFrame: staleNiriFrame, tabCount: 2, activeVisualIndex: 0, activeWindowId: nil, tabs: []
+        )
+
+        controller.niriLayoutHandler.selectTabInNiri(info: info, visualIndex: 1, expectedToken: hiddenTab)
+        await WindowAdmissionTestSupport.drainLayoutRefreshes(controller)
+
+        XCTAssertEqual(controller.intentLedger.activeManagedRequest?.token, hiddenTab)
+        XCTAssertEqual(manager.niriViewportState(for: workspaceId).activeColumnIndex, 1)
+    }
+
     func testSelectTabInNiriIgnoresDwindleWorkspace() throws {
         let controller = makeController()
         controller.niriLayoutHandler.enableNiriLayout()
