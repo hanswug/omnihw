@@ -313,7 +313,7 @@ final class NiriPictureTabRailTests: XCTestCase {
             defer { controller.niriEdgePictures.reset() }
             controller.settings.niri.showSharedEdgePreviews = true
             let monitor = controller.layoutRefreshController.buildMonitorSnapshot(
-                for: fixture.monitor, orientation: orientation
+                for: fixture.workspaceId, on: fixture.monitor, orientation: orientation
             )
             let active = try XCTUnwrap(engine.projectedActiveWindow(in: column, workspaceId: fixture.workspaceId))
             let geometry = try XCTUnwrap(NiriEdgePictureGeometry(frame: display, displayFrame: display))

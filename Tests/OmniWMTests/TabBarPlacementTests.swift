@@ -288,7 +288,8 @@ extension TabBarPlacementTests {
         let controller = fixture.controller
         let owner = TabRailOwner.niriColumn(fixture.column.id)
         let snapshot = controller.layoutRefreshController.buildMonitorSnapshot(
-            for: fixture.monitor,
+            for: fixture.workspaceId,
+            on: fixture.monitor,
             orientation: controller.settings.monitors.effectiveOrientation(for: fixture.monitor)
         )
         let command = try XCTUnwrap(controller.niriLayoutHandler.niriTabRailGeometryCommands(

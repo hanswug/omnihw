@@ -36,7 +36,7 @@ final class TabBarIntegrationTests: NiriInteractionTestCase {
 
     func makeTitleFixture(layout: LayoutType, parked: Bool, pid: pid_t) throws -> TitleFixture {
         let controller = WindowAdmissionTestSupport.controller(prefix: "TabBarIntegrationTests")
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.workspaceBar.enabled = false
         controller.settings.island.enabled = false
         controller.motionPolicy.animationsEnabled = false
@@ -194,7 +194,7 @@ final class TabBarIntegrationTests: NiriInteractionTestCase {
         let (controller, workspaceId) = (fixture.controller, fixture.workspaceId)
         let engine = try XCTUnwrap(controller.dwindleEngine)
         let active = try XCTUnwrap(engine.groupedTileSnapshots(in: workspaceId).first).activeToken
-        let snapshot = controller.layoutRefreshController.buildMonitorSnapshot(for: fixture.monitor)
+        let snapshot = controller.layoutRefreshController.buildMonitorSnapshot(for: workspaceId, on: fixture.monitor)
         for edge in [TabRailPosition.left, .top] {
             controller.setTabRailPosition(edge)
             for fullscreen in [false, true] {

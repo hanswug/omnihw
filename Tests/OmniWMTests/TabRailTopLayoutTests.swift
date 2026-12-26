@@ -55,7 +55,7 @@ final class TabRailTopLayoutTests: XCTestCase {
     @MainActor
     func testControllerPositionAndModeSwitchesUpdateBothEngines() throws {
         let settings = makeSettings()
-        settings.borders.enabled = false
+        settings.borders.focusFeedback = .off
         settings.workspaceBar.enabled = false
         let controller = WMController(settings: settings)
         defer { controller.layoutRefreshController.resetState() }
@@ -71,6 +71,7 @@ final class TabRailTopLayoutTests: XCTestCase {
             hasNotch: false,
             name: "Display"
         )
+        let workspaceId = try XCTUnwrap(controller.workspaceManager.workspaceId(for: "1", createIfMissing: true))
         XCTAssertEqual(niri.renderStyle.tabIndicatorEdge, .left)
         XCTAssertEqual(dwindle.tabRailEdge, .left)
 
@@ -87,7 +88,7 @@ final class TabRailTopLayoutTests: XCTestCase {
             XCTAssertEqual(dwindle.tabRailWidth, expectedWidth)
             XCTAssertEqual(dwindle.tabRailEdge, position)
             let context = controller.dwindleLayoutHandler.geometryContext(
-                monitor: monitor,
+                for: workspaceId, on: monitor,
                 settings: controller.resolvedDwindleSettings(for: monitor)
             )
             XCTAssertEqual(context?.tabRailWidth, expectedWidth)

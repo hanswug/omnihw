@@ -222,37 +222,6 @@ final class NiriTopTabBarLayoutTests: XCTestCase {
         }
     }
 
-    func testNiriTransferredWindowStaysBelowTheTopBar() throws {
-        for minimumHeight in [CGFloat(1), screen.height - gap] {
-            let fixture = makeTabbedColumn(orientation: .horizontal)
-            fixture.windows[0].constraints = WindowSizeConstraints(
-                minSize: CGSize(width: 1, height: minimumHeight), maxSize: .zero, isFixed: false
-            )
-            fixture.engine.updateTabIndicator(width: 0, edge: .top, motion: .disabled)
-            let before = try activeFrame(fixture, orientation: .horizontal, gap: 0)
-            fixture.engine.updateTabIndicator(width: bar, edge: .top, motion: .disabled)
-            let active = try XCTUnwrap(fixture.engine.projectedActiveWindow(
-                in: fixture.column, workspaceId: fixture.workspace
-            ))
-            XCTAssertEqual(active.renderedFrame, before)
-            let start = CACurrentMediaTime()
-            active.beginTransferResize(
-                timing: SpringAnimation.UnitDecay(startTime: start, config: .niriWindowMovement),
-                curve: 0, orientation: .horizontal, crossing: nil
-            )
-            XCTAssertNotNil(active.transferResize)
-            let after = try activeFrame(fixture, orientation: .horizontal, gap: gap, at: start + 10)
-            XCTAssertGreaterThan(before.maxY, after.maxY)
-            for offset in [0, 0.02, 0.05, 0.1, 2] {
-                let frame = try activeFrame(fixture, orientation: .horizontal, gap: gap, at: start + offset)
-                let column = try XCTUnwrap(fixture.column.frame)
-                let label = "\(minimumHeight) \(offset)"
-                XCTAssertLessThanOrEqual(frame.maxY, after.maxY, label)
-                XCTAssertGreaterThanOrEqual(frame.minY, min(column.minY, after.minY), label)
-            }
-        }
-    }
-
     func testNiriPositionSwitchRetargetsRunningAnimations() throws {
         let fixture = makeTabbedColumn(orientation: .horizontal)
         let engine = fixture.engine

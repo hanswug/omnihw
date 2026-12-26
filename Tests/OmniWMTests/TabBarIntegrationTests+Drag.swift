@@ -62,7 +62,7 @@ extension TabBarIntegrationTests {
 
     func makeDragFixture(layout: LayoutType, pid: pid_t) throws -> DragFixture {
         let controller = WindowAdmissionTestSupport.controller(prefix: "TabBarIntegrationTests")
-        controller.settings.borders.enabled = false
+        controller.settings.borders.focusFeedback = .off
         controller.settings.workspaceBar.enabled = false
         controller.settings.animationsEnabled = false
         controller.motionPolicy.animationsEnabled = false
@@ -173,7 +173,7 @@ extension TabBarIntegrationTests {
         let frames = engine.calculateLayoutWithVisibility(
             state: controller.workspaceManager.niriViewportState(for: workspaceId),
             workspaceId: workspaceId,
-            monitorFrame: controller.insetWorkingFrame(for: monitor),
+            monitorFrame: controller.insetWorkingFrame(for: workspaceId, on: monitor),
             gaps: (horizontal: gap, vertical: gap),
             orientation: controller.settings.monitors.effectiveOrientation(for: monitor),
             animationTime: nil
