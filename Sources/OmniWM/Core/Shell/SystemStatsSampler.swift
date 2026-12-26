@@ -208,7 +208,7 @@ enum SystemStatsSampler {
     static func hostInfo() -> SystemStatsHostInfo {
         SystemStatsHostInfo(
             chip: sysctlString("machdep.cpu.brand_string") ?? "Apple Silicon",
-            modelIdentifier: sysctlString("hw.model") ?? "Mac",
+            modelIdentifier: sysctlString("hw.product") ?? "Mac",
             osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
             hostname: Host.current().localizedName ?? ProcessInfo.processInfo.hostName
         )
