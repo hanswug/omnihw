@@ -2,12 +2,6 @@
 local settings: OmniWMSettings = {
     appRules = {
         {
-            bundleId = "com.mitchellh.ghostty",
-            id = "7876C9EF-437E-4D4F-9C27-B1B02F4AABCE",
-            minHeight = 48,
-            minWidth = 90,
-        },
-        {
             axRole = "AXWindow",
             axSubrole = "AXStandardWindow",
             bundleId = "com.apple.finder",
@@ -29,14 +23,17 @@ local settings: OmniWMSettings = {
             layout = "float",
         },
         {
-            bundleId = "md.obsidian",
-            id = "A3085357-B491-4F28-B404-CA7670F0DDE5",
-            scratchpad = 2,
+            axRole = "AXWindow",
+            axSubrole = "AXStandardWindow",
+            bundleId = "com.sarensx.MacPacker",
+            id = "6FF87675-D4BA-4E8B-B03E-E22AE69945CD",
+            layout = "float",
         },
     },
     appearance = {
         tabRailAppIcons = true,
         tabRailMode = "overlay",
+        tabRailPosition = "left",
     },
     borders = {
         color = {
@@ -1131,7 +1128,7 @@ local settings: OmniWMSettings = {
         monitorMode = "focusedWindow",
         opacity = 0.9,
         position = "bottom",
-        widthPercent = 60,
+        widthPercent = 40,
     },
     routing = {
         arrangements = {},
@@ -1326,6 +1323,7 @@ local settings: OmniWMSettings = {
     },
     centerFloatingWindow = {
         newWindows = true,
+        widthPercent = 40,
     },
 }
 return settings
